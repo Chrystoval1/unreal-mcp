@@ -32,6 +32,14 @@ private:
     TSharedPtr<FJsonObject> HandleGetBlueprintVariableDetails(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleGetBlueprintFunctionDetails(const TSharedPtr<FJsonObject>& Params);
 
+    // Blueprint function lifecycle (Phase 1)
+    TSharedPtr<FJsonObject> HandleCreateBlueprintFunction(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleDeleteBlueprintFunction(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleRenameBlueprintFunction(const TSharedPtr<FJsonObject>& Params);
+
+    // Blueprint variable metadata (Phase 1)
+    TSharedPtr<FJsonObject> HandleSetBlueprintVariableProperties(const TSharedPtr<FJsonObject>& Params);
+
     // Helper functions
     TSharedPtr<FJsonObject> AddComponentToBlueprint(const FString& BlueprintName, const FString& ComponentType,
                                                    const FString& ComponentName, const FString& MeshType,

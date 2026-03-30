@@ -243,7 +243,27 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      CommandType == TEXT("create_material_instance") ||
                      CommandType == TEXT("set_material_instance_parameter") ||
                      CommandType == TEXT("apply_material_to_actor") ||
-                     CommandType == TEXT("set_world_settings"))
+                     CommandType == TEXT("set_world_settings") ||
+                     // Phase 1: Content Browser operations
+                     CommandType == TEXT("rename_asset") ||
+                     CommandType == TEXT("delete_asset") ||
+                     CommandType == TEXT("save_asset") ||
+                     CommandType == TEXT("save_all_dirty_assets") ||
+                     // Phase 1: Level operations
+                     CommandType == TEXT("open_level") ||
+                     CommandType == TEXT("save_current_level") ||
+                     CommandType == TEXT("create_level") ||
+                     // Phase 1: Editor/runtime control
+                     CommandType == TEXT("start_pie") ||
+                     CommandType == TEXT("stop_pie") ||
+                     CommandType == TEXT("execute_console_command") ||
+                     // Phase 1: Actor labels/folders/tags
+                     CommandType == TEXT("set_actor_label") ||
+                     CommandType == TEXT("set_actor_folder") ||
+                     CommandType == TEXT("set_actor_tags") ||
+                     // Phase 1: Actor queries
+                     CommandType == TEXT("find_actors_by_class") ||
+                     CommandType == TEXT("find_actors_by_tag"))
             {
                 ResultJson = EditorCommands->HandleCommand(CommandType, Params);
             }
@@ -261,7 +281,13 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      CommandType == TEXT("get_blueprint_variable_details") ||
                      CommandType == TEXT("get_blueprint_function_details") ||
                      CommandType == TEXT("attach_blueprint_component") ||
-                     CommandType == TEXT("apply_material_to_blueprint"))
+                     CommandType == TEXT("apply_material_to_blueprint") ||
+                     // Phase 1: Blueprint function lifecycle
+                     CommandType == TEXT("create_blueprint_function") ||
+                     CommandType == TEXT("delete_blueprint_function") ||
+                     CommandType == TEXT("rename_blueprint_function") ||
+                     // Phase 1: Blueprint variable metadata
+                     CommandType == TEXT("set_blueprint_variable_properties"))
             {
                 ResultJson = BlueprintCommands->HandleCommand(CommandType, Params);
             }
@@ -274,7 +300,11 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      CommandType == TEXT("add_blueprint_input_action_node") ||
                      CommandType == TEXT("add_blueprint_function_node") ||
                      CommandType == TEXT("add_blueprint_get_component_node") ||
-                     CommandType == TEXT("add_blueprint_variable"))
+                     CommandType == TEXT("add_blueprint_variable") ||
+                     // Phase 1: Node maintenance
+                     CommandType == TEXT("delete_blueprint_node") ||
+                     CommandType == TEXT("set_node_pin_value") ||
+                     CommandType == TEXT("disconnect_blueprint_node_pin"))
             {
                 ResultJson = BlueprintNodeCommands->HandleCommand(CommandType, Params);
             }

@@ -5,166 +5,123 @@ This module provides tools for creating and manipulating Blueprint assets in Unr
 """
 
 import logging
-from typing import Dict, List, Any
-from mcp.server.fastmcp import FastMCP, Context
+from typing import Any, Dict, List
 
-# Get logger
+from mcp.server.fastmcp import Context, FastMCP
+
+from tools.response import CONNECTION_ERROR, error, unwrap
+
 logger = logging.getLogger("UnrealMCP")
+
+
+def _get_connection():
+    from unreal_mcp_server import get_unreal_connection
+
+    return get_unreal_connection()
+
 
 def register_blueprint_tools(mcp: FastMCP):
     """Register Blueprint tools with the MCP server."""
-    
+
     @mcp.tool()
-    def create_blueprint(
-        ctx: Context,
-        name: str,
-        parent_class: str
-    ) -> Dict[str, Any]:
+    def create_blueprint(ctx: Context, name: str, parent_class: str) -> Dict[str, Any]:
         """Create a new Blueprint class."""
-        # Import inside function to avoid circular imports
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
-                
+                return CONNECTION_ERROR
+
             response = unreal.send_command("create_blueprint", {
-                "name": name,
-                "parent_class": parent_class
+                "name": name, "parent_class": parent_class
             })
-            
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-            
-            logger.info(f"Blueprint creation response: {response}")
-            return response or {}
-            
+            return unwrap(response)
+
         except Exception as e:
-            error_msg = f"Error creating blueprint: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
-    
+            return error(f"Error creating blueprint: {e}")
+
     @mcp.tool()
     def add_component_to_blueprint(
         ctx: Context,
         blueprint_name: str,
         component_type: str,
         component_name: str,
-        location: List[float] = [],
-        rotation: List[float] = [],
-        scale: List[float] = [],
-        component_properties: Dict[str, Any] = {}
+        location: List[float] = None,
+        rotation: List[float] = None,
+        scale: List[float] = None,
+        component_properties: Dict[str, Any] = None,
     ) -> Dict[str, Any]:
-        """
-        Add a component to a Blueprint.
-        
+        """Add a component to a Blueprint.
+
         Args:
             blueprint_name: Name of the target Blueprint
-            component_type: Type of component to add (use component class name without U prefix)
+            component_type: Type of component (class name without U prefix)
             component_name: Name for the new component
-            location: [X, Y, Z] coordinates for component's position
-            rotation: [Pitch, Yaw, Roll] values for component's rotation
-            scale: [X, Y, Z] values for component's scale
+            location: [X, Y, Z] position
+            rotation: [Pitch, Yaw, Roll] rotation
+            scale: [X, Y, Z] scale
             component_properties: Additional properties to set on the component
-        
-        Returns:
-            Information about the added component
         """
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            # Ensure all parameters are properly formatted
-            params = {
+            location = location or [0.0, 0.0, 0.0]
+            rotation = rotation or [0.0, 0.0, 0.0]
+            scale = scale or [1.0, 1.0, 1.0]
+
+            params: Dict[str, Any] = {
                 "blueprint_name": blueprint_name,
                 "component_type": component_type,
                 "component_name": component_name,
-                "location": location or [0.0, 0.0, 0.0],
-                "rotation": rotation or [0.0, 0.0, 0.0],
-                "scale": scale or [1.0, 1.0, 1.0]
+                "location": location,
+                "rotation": rotation,
+                "scale": scale,
             }
-            
-            # Add component_properties if provided
-            if component_properties and len(component_properties) > 0:
+
+            if component_properties:
                 params["component_properties"] = component_properties
-            
-            # Validate location, rotation, and scale formats
-            for param_name in ["location", "rotation", "scale"]:
-                param_value = params[param_name]
-                if not isinstance(param_value, list) or len(param_value) != 3:
-                    logger.error(f"Invalid {param_name} format: {param_value}. Must be a list of 3 float values.")
-                    return {"success": False, "message": f"Invalid {param_name} format. Must be a list of 3 float values."}
-                # Ensure all values are float
-                params[param_name] = [float(val) for val in param_value]
-            
-            unreal = get_unreal_connection()
+
+            for key in ("location", "rotation", "scale"):
+                val = params[key]
+                if not isinstance(val, list) or len(val) != 3:
+                    return error(f"Invalid {key} format. Must be a list of 3 float values.")
+                params[key] = [float(v) for v in val]
+
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
-                
-            logger.info(f"Adding component to blueprint with params: {params}")
+                return CONNECTION_ERROR
+
             response = unreal.send_command("add_component_to_blueprint", params)
-            
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-            
-            logger.info(f"Component addition response: {response}")
-            return response
-            
+            return unwrap(response)
+
         except Exception as e:
-            error_msg = f"Error adding component to blueprint: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
-    
+            return error(f"Error adding component to blueprint: {e}")
+
     @mcp.tool()
     def set_static_mesh_properties(
         ctx: Context,
         blueprint_name: str,
         component_name: str,
-        static_mesh: str = "/Engine/BasicShapes/Cube.Cube"
+        static_mesh: str = "/Engine/BasicShapes/Cube.Cube",
     ) -> Dict[str, Any]:
-        """
-        Set static mesh properties on a StaticMeshComponent.
-        
+        """Set static mesh properties on a StaticMeshComponent.
+
         Args:
             blueprint_name: Name of the target Blueprint
             component_name: Name of the StaticMeshComponent
-            static_mesh: Path to the static mesh asset (e.g., "/Engine/BasicShapes/Cube.Cube")
-            
-        Returns:
-            Response indicating success or failure
+            static_mesh: Path to the static mesh asset
         """
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
-            
-            params = {
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("set_static_mesh_properties", {
                 "blueprint_name": blueprint_name,
                 "component_name": component_name,
-                "static_mesh": static_mesh
-            }
-            
-            logger.info(f"Setting static mesh properties with params: {params}")
-            response = unreal.send_command("set_static_mesh_properties", params)
-            
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-            
-            logger.info(f"Set static mesh properties response: {response}")
-            return response
-            
+                "static_mesh": static_mesh,
+            })
+            return unwrap(response)
+
         except Exception as e:
-            error_msg = f"Error setting static mesh properties: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error setting static mesh properties: {e}")
 
     @mcp.tool()
     def apply_material_to_blueprint(
@@ -172,77 +129,50 @@ def register_blueprint_tools(mcp: FastMCP):
         blueprint_name: str,
         component_name: str,
         material_path: str,
-        material_slot: int = 0
+        material_slot: int = 0,
     ) -> Dict[str, Any]:
         """Apply a material to a mesh component in a Blueprint."""
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            params = {
+            response = unreal.send_command("apply_material_to_blueprint", {
                 "blueprint_name": blueprint_name,
                 "component_name": component_name,
                 "material_path": material_path,
-                "material_slot": int(material_slot)
-            }
-
-            logger.info(f"Applying material to blueprint with params: {params}")
-            response = unreal.send_command("apply_material_to_blueprint", params)
-
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-
-            return response
+                "material_slot": int(material_slot),
+            })
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error applying material to blueprint: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
-    
+            return error(f"Error applying material to blueprint: {e}")
+
     @mcp.tool()
     def set_component_property(
         ctx: Context,
         blueprint_name: str,
         component_name: str,
         property_name: str,
-        property_value,
+        property_value: Any,
     ) -> Dict[str, Any]:
         """Set a property on a component in a Blueprint."""
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
-            
-            params = {
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("set_component_property", {
                 "blueprint_name": blueprint_name,
                 "component_name": component_name,
                 "property_name": property_name,
-                "property_value": property_value
-            }
-            
-            logger.info(f"Setting component property with params: {params}")
-            response = unreal.send_command("set_component_property", params)
-            
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-            
-            logger.info(f"Set component property response: {response}")
-            return response
-            
+                "property_value": property_value,
+            })
+            return unwrap(response)
+
         except Exception as e:
-            error_msg = f"Error setting component property: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
-    
+            return error(f"Error setting component property: {e}")
+
     @mcp.tool()
     def set_physics_properties(
         ctx: Context,
@@ -252,307 +182,132 @@ def register_blueprint_tools(mcp: FastMCP):
         gravity_enabled: bool = True,
         mass: float = 1.0,
         linear_damping: float = 0.01,
-        angular_damping: float = 0.0
+        angular_damping: float = 0.0,
     ) -> Dict[str, Any]:
         """Set physics properties on a component."""
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
-            
-            params = {
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("set_physics_properties", {
                 "blueprint_name": blueprint_name,
                 "component_name": component_name,
                 "simulate_physics": simulate_physics,
                 "gravity_enabled": gravity_enabled,
                 "mass": float(mass),
                 "linear_damping": float(linear_damping),
-                "angular_damping": float(angular_damping)
-            }
-            
-            logger.info(f"Setting physics properties with params: {params}")
-            response = unreal.send_command("set_physics_properties", params)
-            
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-            
-            logger.info(f"Set physics properties response: {response}")
-            return response
-            
+                "angular_damping": float(angular_damping),
+            })
+            return unwrap(response)
+
         except Exception as e:
-            error_msg = f"Error setting physics properties: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
-    
+            return error(f"Error setting physics properties: {e}")
+
     @mcp.tool()
-    def compile_blueprint(
-        ctx: Context,
-        blueprint_name: str
-    ) -> Dict[str, Any]:
+    def compile_blueprint(ctx: Context, blueprint_name: str) -> Dict[str, Any]:
         """Compile a Blueprint."""
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
-            
-            params = {
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("compile_blueprint", {
                 "blueprint_name": blueprint_name
-            }
-            
-            logger.info(f"Compiling blueprint: {blueprint_name}")
-            response = unreal.send_command("compile_blueprint", params)
-            
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-            
-            logger.info(f"Compile blueprint response: {response}")
-            return response
-            
+            })
+            return unwrap(response)
+
         except Exception as e:
-            error_msg = f"Error compiling blueprint: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error compiling blueprint: {e}")
 
     @mcp.tool()
     def set_blueprint_property(
         ctx: Context,
         blueprint_name: str,
         property_name: str,
-        property_value
+        property_value: Any,
     ) -> Dict[str, Any]:
-        """
-        Set a property on a Blueprint class default object.
-        
+        """Set a property on a Blueprint class default object.
+
         Args:
             blueprint_name: Name of the target Blueprint
             property_name: Name of the property to set
             property_value: Value to set the property to
-            
-        Returns:
-            Response indicating success or failure
         """
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
-            
-            params = {
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("set_blueprint_property", {
                 "blueprint_name": blueprint_name,
                 "property_name": property_name,
-                "property_value": property_value
-            }
-            
-            logger.info(f"Setting blueprint property with params: {params}")
-            response = unreal.send_command("set_blueprint_property", params)
-            
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-            
-            logger.info(f"Set blueprint property response: {response}")
-            return response
-            
+                "property_value": property_value,
+            })
+            return unwrap(response)
+
         except Exception as e:
-            error_msg = f"Error setting blueprint property: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error setting blueprint property: {e}")
 
     @mcp.tool()
     def set_blueprint_class_property(
         ctx: Context,
         blueprint_name: str,
         property_name: str,
-        class_path: str
+        class_path: str,
     ) -> Dict[str, Any]:
-        """
-        Set a class reference property (TSubclassOf) on a Blueprint's CDO.
+        """Set a class reference property (TSubclassOf) on a Blueprint's CDO.
 
         Use this for properties like DefaultPawnClass, PlayerControllerClass, etc.
 
         Args:
-            blueprint_name: Name of the target Blueprint (e.g., "GM_SwayGameMode")
-            property_name: Name of the class property (e.g., "DefaultPawnClass")
-            class_path: Path or name of the class to set. Can be:
-                - A simple Blueprint name: "BP_FPSTestCharacter"
-                - A full asset path: "/Game/Blueprints/BP_FPSTestCharacter"
-                - A native class path: "/Script/Engine.ACharacter"
-
-        Returns:
-            Response indicating success or failure
+            blueprint_name: Name of the target Blueprint
+            property_name: Name of the class property (e.g. DefaultPawnClass)
+            class_path: Path or name of the class to set
         """
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            params = {
+            response = unreal.send_command("set_blueprint_property", {
                 "blueprint_name": blueprint_name,
                 "property_name": property_name,
-                "property_value": class_path
-            }
-
-            logger.info(f"Setting blueprint class property {property_name} to {class_path}")
-            response = unreal.send_command("set_blueprint_property", params)
-
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-
-            logger.info(f"Set blueprint class property response: {response}")
-            return response
+                "property_value": class_path,
+            })
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error setting blueprint class property: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error setting blueprint class property: {e}")
 
-    # @mcp.tool() commented out, just use set_component_property instead
-    def set_pawn_properties(
-        ctx: Context,
-        blueprint_name: str,
-        auto_possess_player: str = "",
-        use_controller_rotation_yaw: bool = None,
-        use_controller_rotation_pitch: bool = None,
-        use_controller_rotation_roll: bool = None,
-        can_be_damaged: bool = None
-    ) -> Dict[str, Any]:
-        """
-        Set common Pawn properties on a Blueprint.
-        This is a utility function that sets multiple pawn-related properties at once.
-        
-        Args:
-            blueprint_name: Name of the target Blueprint (must be a Pawn or Character)
-            auto_possess_player: Auto possess player setting (None, "Disabled", "Player0", "Player1", etc.)
-            use_controller_rotation_yaw: Whether the pawn should use the controller's yaw rotation
-            use_controller_rotation_pitch: Whether the pawn should use the controller's pitch rotation
-            use_controller_rotation_roll: Whether the pawn should use the controller's roll rotation
-            can_be_damaged: Whether the pawn can be damaged
-            
-        Returns:
-            Response indicating success or failure with detailed results for each property
-        """
-        from unreal_mcp_server import get_unreal_connection
-        
-        try:
-            unreal = get_unreal_connection()
-            if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
-            
-            # Define the properties to set
-            properties = {}
-            if auto_possess_player and auto_possess_player != "":
-                properties["auto_possess_player"] = auto_possess_player
-            
-            # Only include boolean properties if they were explicitly set
-            if use_controller_rotation_yaw is not None:
-                properties["bUseControllerRotationYaw"] = use_controller_rotation_yaw
-            if use_controller_rotation_pitch is not None:
-                properties["bUseControllerRotationPitch"] = use_controller_rotation_pitch
-            if use_controller_rotation_roll is not None:
-                properties["bUseControllerRotationRoll"] = use_controller_rotation_roll
-            if can_be_damaged is not None:
-                properties["bCanBeDamaged"] = can_be_damaged
-                
-            if not properties:
-                logger.warning("No properties specified to set")
-                return {"success": True, "message": "No properties specified to set", "results": {}}
-            
-            # Set each property using the generic set_blueprint_property function
-            results = {}
-            overall_success = True
-            
-            for prop_name, prop_value in properties.items():
-                params = {
-                    "blueprint_name": blueprint_name,
-                    "property_name": prop_name,
-                    "property_value": prop_value
-                }
-                
-                logger.info(f"Setting pawn property {prop_name} to {prop_value}")
-                response = unreal.send_command("set_blueprint_property", params)
-                
-                if not response:
-                    logger.error(f"No response from Unreal Engine for property {prop_name}")
-                    results[prop_name] = {"success": False, "message": "No response from Unreal Engine"}
-                    overall_success = False
-                    continue
-                
-                results[prop_name] = response
-                if not response.get("success", False):
-                    overall_success = False
-            
-            return {
-                "success": overall_success,
-                "message": "Pawn properties set" if overall_success else "Some pawn properties failed to set",
-                "results": results
-            }
-            
-        except Exception as e:
-            error_msg = f"Error setting pawn properties: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
-    
     @mcp.tool()
     def attach_blueprint_component(
         ctx: Context,
         blueprint_name: str,
         component_name: str,
-        parent_component_name: str
+        parent_component_name: str,
     ) -> Dict[str, Any]:
         """Attach a component to a parent component in a Blueprint's component hierarchy.
 
         Args:
-            ctx: The MCP context
             blueprint_name: Name of the target Blueprint
             component_name: Name of the child component to attach
             parent_component_name: Name of the parent component to attach to
-
-        Returns:
-            Dict containing the operation result
         """
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            params = {
+            response = unreal.send_command("attach_blueprint_component", {
                 "blueprint_name": blueprint_name,
                 "component_name": component_name,
-                "parent_component_name": parent_component_name
-            }
-
-            logger.info(f"Attaching blueprint component with params: {params}")
-            response = unreal.send_command("attach_blueprint_component", params)
-
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-
-            logger.info(f"Attach blueprint component response: {response}")
-            return response
+                "parent_component_name": parent_component_name,
+            })
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error attaching blueprint component: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error attaching blueprint component: {e}")
 
     @mcp.tool()
     def read_blueprint_content(
@@ -562,39 +317,26 @@ def register_blueprint_tools(mcp: FastMCP):
         include_functions: bool = True,
         include_variables: bool = True,
         include_components: bool = True,
-        include_interfaces: bool = True
+        include_interfaces: bool = True,
     ) -> Dict[str, Any]:
         """Read the complete content of a Blueprint asset."""
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            params = {
+            response = unreal.send_command("read_blueprint_content", {
                 "blueprint_path": blueprint_path,
                 "include_event_graph": include_event_graph,
                 "include_functions": include_functions,
                 "include_variables": include_variables,
                 "include_components": include_components,
                 "include_interfaces": include_interfaces,
-            }
-
-            logger.info(f"Reading blueprint content with params: {params}")
-            response = unreal.send_command("read_blueprint_content", params)
-
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-
-            return response
+            })
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error reading blueprint content: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error reading blueprint content: {e}")
 
     @mcp.tool()
     def analyze_blueprint_graph(
@@ -603,107 +345,223 @@ def register_blueprint_tools(mcp: FastMCP):
         graph_name: str = "EventGraph",
         include_node_details: bool = True,
         include_pin_connections: bool = True,
-        trace_execution_flow: bool = True
+        trace_execution_flow: bool = True,
     ) -> Dict[str, Any]:
         """Analyze a Blueprint graph and return node and connection information."""
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            params = {
+            response = unreal.send_command("analyze_blueprint_graph", {
                 "blueprint_path": blueprint_path,
                 "graph_name": graph_name,
                 "include_node_details": include_node_details,
                 "include_pin_connections": include_pin_connections,
                 "trace_execution_flow": trace_execution_flow,
-            }
-
-            logger.info(f"Analyzing blueprint graph with params: {params}")
-            response = unreal.send_command("analyze_blueprint_graph", params)
-
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-
-            return response
+            })
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error analyzing blueprint graph: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error analyzing blueprint graph: {e}")
 
     @mcp.tool()
     def get_blueprint_variable_details(
         ctx: Context,
         blueprint_path: str,
-        variable_name: str = ""
+        variable_name: str = "",
     ) -> Dict[str, Any]:
         """Get detailed information about Blueprint variables."""
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            params = {"blueprint_path": blueprint_path}
+            params: Dict[str, Any] = {"blueprint_path": blueprint_path}
             if variable_name:
                 params["variable_name"] = variable_name
 
-            logger.info(f"Getting blueprint variable details with params: {params}")
             response = unreal.send_command("get_blueprint_variable_details", params)
-
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-
-            return response
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error getting blueprint variable details: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error getting blueprint variable details: {e}")
 
     @mcp.tool()
     def get_blueprint_function_details(
         ctx: Context,
         blueprint_path: str,
         function_name: str = "",
-        include_graph: bool = True
+        include_graph: bool = True,
     ) -> Dict[str, Any]:
         """Get detailed information about Blueprint functions."""
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            params = {
+            params: Dict[str, Any] = {
                 "blueprint_path": blueprint_path,
                 "include_graph": include_graph,
             }
             if function_name:
                 params["function_name"] = function_name
 
-            logger.info(f"Getting blueprint function details with params: {params}")
             response = unreal.send_command("get_blueprint_function_details", params)
-
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-
-            return response
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error getting blueprint function details: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error getting blueprint function details: {e}")
+
+    # ------------------------------------------------------------------
+    # Blueprint function lifecycle (new Phase 1)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def create_blueprint_function(
+        ctx: Context,
+        blueprint_name: str,
+        function_name: str,
+        inputs: List[Dict[str, str]] = None,
+        outputs: List[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        """Create a new function in a Blueprint.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            function_name: Name for the new function
+            inputs: Optional list of input parameters, each as {"name": "...", "type": "..."}
+            outputs: Optional list of output parameters, each as {"name": "...", "type": "..."}
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "blueprint_name": blueprint_name,
+                "function_name": function_name,
+            }
+            if inputs:
+                params["inputs"] = inputs
+            if outputs:
+                params["outputs"] = outputs
+
+            response = unreal.send_command("create_blueprint_function", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating blueprint function: {e}")
+
+    @mcp.tool()
+    def delete_blueprint_function(
+        ctx: Context,
+        blueprint_name: str,
+        function_name: str,
+    ) -> Dict[str, Any]:
+        """Delete a function from a Blueprint.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            function_name: Name of the function to delete
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("delete_blueprint_function", {
+                "blueprint_name": blueprint_name,
+                "function_name": function_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error deleting blueprint function: {e}")
+
+    @mcp.tool()
+    def rename_blueprint_function(
+        ctx: Context,
+        blueprint_name: str,
+        old_name: str,
+        new_name: str,
+    ) -> Dict[str, Any]:
+        """Rename a function in a Blueprint.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            old_name: Current name of the function
+            new_name: New name for the function
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("rename_blueprint_function", {
+                "blueprint_name": blueprint_name,
+                "old_name": old_name,
+                "new_name": new_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error renaming blueprint function: {e}")
+
+    # ------------------------------------------------------------------
+    # Blueprint variable lifecycle (new Phase 1)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def set_blueprint_variable_properties(
+        ctx: Context,
+        blueprint_name: str,
+        variable_name: str,
+        category: str = "",
+        tooltip: str = "",
+        is_instance_editable: bool = None,
+        is_blueprint_read_only: bool = None,
+        expose_on_spawn: bool = None,
+        replicated: bool = None,
+    ) -> Dict[str, Any]:
+        """Set metadata properties on a Blueprint variable.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            variable_name: Name of the variable
+            category: Category for grouping in the details panel
+            tooltip: Tooltip description
+            is_instance_editable: Allow editing per instance
+            is_blueprint_read_only: Make read-only in Blueprint graph
+            expose_on_spawn: Expose as a pin when spawning
+            replicated: Enable replication
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "blueprint_name": blueprint_name,
+                "variable_name": variable_name,
+            }
+            if category:
+                params["category"] = category
+            if tooltip:
+                params["tooltip"] = tooltip
+            if is_instance_editable is not None:
+                params["is_instance_editable"] = is_instance_editable
+            if is_blueprint_read_only is not None:
+                params["is_blueprint_read_only"] = is_blueprint_read_only
+            if expose_on_spawn is not None:
+                params["expose_on_spawn"] = expose_on_spawn
+            if replicated is not None:
+                params["replicated"] = replicated
+
+            response = unreal.send_command("set_blueprint_variable_properties", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error setting blueprint variable properties: {e}")
 
     logger.info("Blueprint tools registered successfully")

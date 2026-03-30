@@ -313,6 +313,71 @@ TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleCommand(const FString& C
     {
         return HandleSetWorldSettings(Params);
     }
+    // Phase 1: Content Browser operations
+    else if (CommandType == TEXT("rename_asset"))
+    {
+        return HandleRenameAsset(Params);
+    }
+    else if (CommandType == TEXT("delete_asset"))
+    {
+        return HandleDeleteAsset(Params);
+    }
+    else if (CommandType == TEXT("save_asset"))
+    {
+        return HandleSaveAsset(Params);
+    }
+    else if (CommandType == TEXT("save_all_dirty_assets"))
+    {
+        return HandleSaveAllDirtyAssets(Params);
+    }
+    // Phase 1: Level operations
+    else if (CommandType == TEXT("open_level"))
+    {
+        return HandleOpenLevel(Params);
+    }
+    else if (CommandType == TEXT("save_current_level"))
+    {
+        return HandleSaveCurrentLevel(Params);
+    }
+    else if (CommandType == TEXT("create_level"))
+    {
+        return HandleCreateLevel(Params);
+    }
+    // Phase 1: Editor/runtime control
+    else if (CommandType == TEXT("start_pie"))
+    {
+        return HandleStartPIE(Params);
+    }
+    else if (CommandType == TEXT("stop_pie"))
+    {
+        return HandleStopPIE(Params);
+    }
+    else if (CommandType == TEXT("execute_console_command"))
+    {
+        return HandleExecuteConsoleCommand(Params);
+    }
+    // Phase 1: Actor labels/folders/tags
+    else if (CommandType == TEXT("set_actor_label"))
+    {
+        return HandleSetActorLabel(Params);
+    }
+    else if (CommandType == TEXT("set_actor_folder"))
+    {
+        return HandleSetActorFolder(Params);
+    }
+    else if (CommandType == TEXT("set_actor_tags"))
+    {
+        return HandleSetActorTags(Params);
+    }
+    // Phase 1: Actor queries
+    else if (CommandType == TEXT("find_actors_by_class"))
+    {
+        return HandleFindActorsByClass(Params);
+    }
+    else if (CommandType == TEXT("find_actors_by_tag"))
+    {
+        return HandleFindActorsByTag(Params);
+    }
 
     return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Unknown editor command: %s"), *CommandType));
 }
@@ -1404,4 +1469,413 @@ TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSetWorldSettings(const T
     ResultObj->SetStringField(TEXT("message"), FString::Printf(TEXT("Set DefaultGameMode to %s"), *GameModeOverride));
     ResultObj->SetStringField(TEXT("game_mode_class"), *GameModeClass->GetName());
     return ResultObj;
-} 
+}
+
+// =====================================================================
+// Phase 1: Content Browser operations
+// =====================================================================
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleRenameAsset(const TSharedPtr<FJsonObject>& Params)
+{
+    FString AssetPath, NewName;
+    if (!Params->TryGetStringField(TEXT("asset_path"), AssetPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'asset_path' parameter"));
+    }
+    if (!Params->TryGetStringField(TEXT("new_name"), NewName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'new_name' parameter"));
+    }
+
+    FString PackagePath = FPackageName::GetLongPackagePath(AssetPath);
+    FString NewPath = PackagePath / NewName;
+
+    if (!UEditorAssetLibrary::RenameAsset(AssetPath, NewPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Failed to rename asset '%s' to '%s'"), *AssetPath, *NewName));
+    }
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("message"), FString::Printf(TEXT("Renamed asset to '%s'"), *NewPath));
+    ResultObj->SetStringField(TEXT("new_path"), NewPath);
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleDeleteAsset(const TSharedPtr<FJsonObject>& Params)
+{
+    FString AssetPath;
+    if (!Params->TryGetStringField(TEXT("asset_path"), AssetPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'asset_path' parameter"));
+    }
+
+    if (!UEditorAssetLibrary::DeleteAsset(AssetPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Failed to delete asset '%s'"), *AssetPath));
+    }
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("message"), FString::Printf(TEXT("Deleted asset '%s'"), *AssetPath));
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSaveAsset(const TSharedPtr<FJsonObject>& Params)
+{
+    FString AssetPath;
+    if (!Params->TryGetStringField(TEXT("asset_path"), AssetPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'asset_path' parameter"));
+    }
+
+    if (!UEditorAssetLibrary::SaveAsset(AssetPath, false))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Failed to save asset '%s'"), *AssetPath));
+    }
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("message"), FString::Printf(TEXT("Saved asset '%s'"), *AssetPath));
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSaveAllDirtyAssets(const TSharedPtr<FJsonObject>& Params)
+{
+    bool bPromptUserToSave = false;
+    bool bSaveMapPackages = true;
+    bool bSaveContentPackages = true;
+    FEditorFileUtils::SaveDirtyPackages(bPromptUserToSave, bSaveMapPackages, bSaveContentPackages);
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("message"), TEXT("Saved all dirty assets"));
+    return ResultObj;
+}
+
+// =====================================================================
+// Phase 1: Level operations
+// =====================================================================
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleOpenLevel(const TSharedPtr<FJsonObject>& Params)
+{
+    FString LevelPath;
+    if (!Params->TryGetStringField(TEXT("level_path"), LevelPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'level_path' parameter"));
+    }
+
+    if (!FPackageName::DoesPackageExist(LevelPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Level '%s' does not exist"), *LevelPath));
+    }
+
+    FString MapFileName;
+    if (!FPackageName::TryConvertLongPackageNameToFilename(LevelPath, MapFileName, FPackageName::GetMapPackageExtension()))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Cannot resolve level path '%s'"), *LevelPath));
+    }
+
+    FEditorFileUtils::LoadMap(MapFileName, false, true);
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("message"), FString::Printf(TEXT("Opened level '%s'"), *LevelPath));
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSaveCurrentLevel(const TSharedPtr<FJsonObject>& Params)
+{
+    UWorld* World = GEditor->GetEditorWorldContext().World();
+    if (!World)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("No editor world available"));
+    }
+
+    FEditorFileUtils::SaveCurrentLevel();
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("message"), TEXT("Saved current level"));
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleCreateLevel(const TSharedPtr<FJsonObject>& Params)
+{
+    FString LevelPath;
+    if (!Params->TryGetStringField(TEXT("level_path"), LevelPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'level_path' parameter"));
+    }
+
+    FString TemplatePath;
+    Params->TryGetStringField(TEXT("template"), TemplatePath);
+
+    // Create a new map
+    UWorld* NewWorld = nullptr;
+    if (TemplatePath.IsEmpty())
+    {
+        NewWorld = GEditor->NewMap();
+    }
+    else
+    {
+        FString TemplateFileName;
+        if (FPackageName::TryConvertLongPackageNameToFilename(TemplatePath, TemplateFileName, FPackageName::GetMapPackageExtension()))
+        {
+            FEditorFileUtils::LoadMap(TemplateFileName, false, true);
+            NewWorld = GEditor->GetEditorWorldContext().World();
+        }
+    }
+
+    if (!NewWorld)
+    {
+        NewWorld = GEditor->GetEditorWorldContext().World();
+    }
+
+    if (!NewWorld)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to create new level"));
+    }
+
+    // Save the new level to the specified path
+    FString MapFileName;
+    if (FPackageName::TryConvertLongPackageNameToFilename(LevelPath, MapFileName, FPackageName::GetMapPackageExtension()))
+    {
+        FEditorFileUtils::SaveLevel(NewWorld->PersistentLevel, MapFileName);
+    }
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("message"), FString::Printf(TEXT("Created level '%s'"), *LevelPath));
+    return ResultObj;
+}
+
+// =====================================================================
+// Phase 1: Editor/runtime control
+// =====================================================================
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleStartPIE(const TSharedPtr<FJsonObject>& Params)
+{
+    if (!GEditor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("GEditor is not available"));
+    }
+
+    if (GEditor->PlayWorld)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("PIE session is already running"));
+    }
+
+    FRequestPlaySessionParams RequestParams;
+    GEditor->RequestPlaySession(RequestParams);
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("message"), TEXT("Started Play-In-Editor session"));
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleStopPIE(const TSharedPtr<FJsonObject>& Params)
+{
+    if (!GEditor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("GEditor is not available"));
+    }
+
+    if (!GEditor->PlayWorld)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("No PIE session is running"));
+    }
+
+    GEditor->RequestEndPlayMap();
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("message"), TEXT("Stopped Play-In-Editor session"));
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleExecuteConsoleCommand(const TSharedPtr<FJsonObject>& Params)
+{
+    FString Command;
+    if (!Params->TryGetStringField(TEXT("command"), Command))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'command' parameter"));
+    }
+
+    UWorld* World = GEditor->GetEditorWorldContext().World();
+    if (!World)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("No editor world available"));
+    }
+
+    GEditor->Exec(World, *Command, *GLog);
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("message"), FString::Printf(TEXT("Executed console command: %s"), *Command));
+    return ResultObj;
+}
+
+// =====================================================================
+// Phase 1: Actor labels, folders, tags
+// =====================================================================
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSetActorLabel(const TSharedPtr<FJsonObject>& Params)
+{
+    FString ActorName, Label;
+    if (!Params->TryGetStringField(TEXT("name"), ActorName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'name' parameter"));
+    }
+    if (!Params->TryGetStringField(TEXT("label"), Label))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'label' parameter"));
+    }
+
+    AActor* Actor = FindActorByNameExact(ActorName);
+    if (!Actor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Actor '%s' not found"), *ActorName));
+    }
+
+#if WITH_EDITOR
+    Actor->SetActorLabel(Label);
+#endif
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("message"), FString::Printf(TEXT("Set label to '%s' on actor '%s'"), *Label, *ActorName));
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSetActorFolder(const TSharedPtr<FJsonObject>& Params)
+{
+    FString ActorName, FolderPath;
+    if (!Params->TryGetStringField(TEXT("name"), ActorName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'name' parameter"));
+    }
+    if (!Params->TryGetStringField(TEXT("folder_path"), FolderPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'folder_path' parameter"));
+    }
+
+    AActor* Actor = FindActorByNameExact(ActorName);
+    if (!Actor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Actor '%s' not found"), *ActorName));
+    }
+
+    Actor->SetFolderPath(FName(*FolderPath));
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("message"), FString::Printf(TEXT("Set folder to '%s' on actor '%s'"), *FolderPath, *ActorName));
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSetActorTags(const TSharedPtr<FJsonObject>& Params)
+{
+    FString ActorName;
+    if (!Params->TryGetStringField(TEXT("name"), ActorName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'name' parameter"));
+    }
+
+    const TArray<TSharedPtr<FJsonValue>>* TagsArray = nullptr;
+    if (!Params->TryGetArrayField(TEXT("tags"), TagsArray))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'tags' parameter"));
+    }
+
+    AActor* Actor = FindActorByNameExact(ActorName);
+    if (!Actor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Actor '%s' not found"), *ActorName));
+    }
+
+    Actor->Tags.Empty();
+    for (const TSharedPtr<FJsonValue>& TagValue : *TagsArray)
+    {
+        FString Tag;
+        if (TagValue->TryGetString(Tag))
+        {
+            Actor->Tags.Add(FName(*Tag));
+        }
+    }
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("message"), FString::Printf(TEXT("Set %d tags on actor '%s'"), Actor->Tags.Num(), *ActorName));
+    return ResultObj;
+}
+
+// =====================================================================
+// Phase 1: Actor queries
+// =====================================================================
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleFindActorsByClass(const TSharedPtr<FJsonObject>& Params)
+{
+    FString ClassName;
+    if (!Params->TryGetStringField(TEXT("class_name"), ClassName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'class_name' parameter"));
+    }
+
+    if (!GWorld)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("No world available"));
+    }
+
+    TArray<TSharedPtr<FJsonValue>> ActorArray;
+    TArray<AActor*> AllActors;
+    UGameplayStatics::GetAllActorsOfClass(GWorld, AActor::StaticClass(), AllActors);
+
+    for (AActor* Actor : AllActors)
+    {
+        if (!Actor) continue;
+        if (Actor->GetClass()->GetName().Contains(ClassName))
+        {
+            ActorArray.Add(FUnrealMCPCommonUtils::ActorToJson(Actor));
+        }
+    }
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetArrayField(TEXT("actors"), ActorArray);
+    ResultObj->SetNumberField(TEXT("count"), ActorArray.Num());
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleFindActorsByTag(const TSharedPtr<FJsonObject>& Params)
+{
+    FString Tag;
+    if (!Params->TryGetStringField(TEXT("tag"), Tag))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'tag' parameter"));
+    }
+
+    if (!GWorld)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("No world available"));
+    }
+
+    TArray<TSharedPtr<FJsonValue>> ActorArray;
+    TArray<AActor*> AllActors;
+    UGameplayStatics::GetAllActorsWithTag(GWorld, FName(*Tag), AllActors);
+
+    for (AActor* Actor : AllActors)
+    {
+        if (Actor)
+        {
+            ActorArray.Add(FUnrealMCPCommonUtils::ActorToJson(Actor));
+        }
+    }
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetArrayField(TEXT("actors"), ActorArray);
+    ResultObj->SetNumberField(TEXT("count"), ActorArray.Num());
+    return ResultObj;
+}

@@ -1,63 +1,45 @@
 """
 Editor Tools for Unreal MCP.
 
-This module provides tools for controlling the Unreal Editor viewport and other editor functionality.
+This module provides tools for controlling the Unreal Editor viewport,
+managing actors, assets, and materials.
 """
 
 import logging
-from typing import Dict, List, Any, Optional
-from mcp.server.fastmcp import FastMCP, Context
+from typing import Any, Dict, List, Optional
 
-# Get logger
+from mcp.server.fastmcp import Context, FastMCP
+
+from tools.response import CONNECTION_ERROR, NO_RESPONSE_ERROR, error, success, unwrap, unwrap_list
+
 logger = logging.getLogger("UnrealMCP")
 
 
-def _unwrap_result(response: Optional[Dict[str, Any]]) -> Dict[str, Any]:
-    """Return the payload dict regardless of whether Unreal wrapped it in {status, result}."""
-    if not response:
-        return {}
+def _get_connection():
+    """Return the Unreal connection or None."""
+    from unreal_mcp_server import get_unreal_connection
 
-    if response.get("status") == "success" and isinstance(response.get("result"), dict):
-        return response["result"]
+    return get_unreal_connection()
 
-    return response
 
 def register_editor_tools(mcp: FastMCP):
     """Register editor tools with the MCP server."""
-    
+
+    # ------------------------------------------------------------------
+    # Actor queries
+    # ------------------------------------------------------------------
+
     @mcp.tool()
     def get_actors_in_level(ctx: Context) -> List[Dict[str, Any]]:
         """Get a list of all actors in the current level."""
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.warning("Failed to connect to Unreal Engine")
                 return []
-                
+
             response = unreal.send_command("get_actors_in_level", {})
-            
-            if not response:
-                logger.warning("No response from Unreal Engine")
-                return []
-                
-            # Log the complete response for debugging
-            logger.info(f"Complete response from Unreal: {response}")
-            
-            # Check response format
-            if "result" in response and "actors" in response["result"]:
-                actors = response["result"]["actors"]
-                logger.info(f"Found {len(actors)} actors in level")
-                return actors
-            elif "actors" in response:
-                actors = response["actors"]
-                logger.info(f"Found {len(actors)} actors in level")
-                return actors
-                
-            logger.warning(f"Unexpected response format: {response}")
-            return []
-            
+            return unwrap_list(response, "actors")
+
         except Exception as e:
             logger.error(f"Error getting actors: {e}")
             return []
@@ -65,27 +47,22 @@ def register_editor_tools(mcp: FastMCP):
     @mcp.tool()
     def find_actors_by_name(ctx: Context, pattern: str) -> List[str]:
         """Find actors by name pattern."""
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.warning("Failed to connect to Unreal Engine")
-                return []
-                
-            response = unreal.send_command("find_actors_by_name", {
-                "pattern": pattern
-            })
-            
-            if not response:
                 return []
 
-            return _unwrap_result(response).get("actors", [])
-            
+            response = unreal.send_command("find_actors_by_name", {"pattern": pattern})
+            return unwrap_list(response, "actors")
+
         except Exception as e:
             logger.error(f"Error finding actors: {e}")
             return []
-    
+
+    # ------------------------------------------------------------------
+    # Actor spawning
+    # ------------------------------------------------------------------
+
     @mcp.tool()
     def spawn_actor(
         ctx: Context,
@@ -95,196 +72,153 @@ def register_editor_tools(mcp: FastMCP):
         rotation: List[float] = None,
         scale: List[float] = None,
         static_mesh: str = "",
-        class_path: str = ""
+        class_path: str = "",
     ) -> Dict[str, Any]:
         """Create a new actor in the current level.
-        
+
         Args:
             ctx: The MCP context
-            name: The name to give the new actor (must be unique)
-            type: The type of actor to create (e.g. StaticMeshActor, PointLight, CineCameraActor)
-            location: The [x, y, z] world location to spawn at
-            rotation: The [pitch, yaw, roll] rotation in degrees
-            scale: Optional [x, y, z] scale
-            static_mesh: Optional static mesh asset path when spawning a StaticMeshActor
-            class_path: Optional explicit actor class path (native or Blueprint generated class)
-            
+            name: Unique name for the new actor
+            type: Actor type alias. Built-in aliases:
+                Actor, StaticMeshActor, PointLight, SpotLight,
+                DirectionalLight, CameraActor, CineCameraActor,
+                SkyLight, ExponentialHeightFog, SkyAtmosphere,
+                DecalActor, PostProcessVolume.
+                You can also pass any full class path (e.g. /Script/Engine.TriggerBox)
+                or a class name for dynamic lookup.
+            location: [X, Y, Z] world location (default [0,0,0])
+            rotation: [Pitch, Yaw, Roll] in degrees (default [0,0,0])
+            scale: [X, Y, Z] scale (default [1,1,1])
+            static_mesh: Asset path for StaticMeshActor meshes
+            class_path: Explicit actor class path (native or Blueprint generated class)
+
         Returns:
-            Dict containing the created actor's properties
+            Dict with the created actor's properties
         """
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
             location = location or [0.0, 0.0, 0.0]
             rotation = rotation or [0.0, 0.0, 0.0]
             scale = scale or [1.0, 1.0, 1.0]
-            
-            # Ensure all parameters are properly formatted
-            params = {
+
+            params: Dict[str, Any] = {
                 "name": name,
-                "type": type,  # Pass type as-is (C++ expects exact case e.g. StaticMeshActor)
+                "type": type,
                 "location": location,
                 "rotation": rotation,
-                "scale": scale
+                "scale": scale,
             }
-
             if static_mesh:
                 params["static_mesh"] = static_mesh
             if class_path:
                 params["class_path"] = class_path
-            
-            # Validate location and rotation formats
-            for param_name in ["location", "rotation", "scale"]:
-                param_value = params[param_name]
-                if not isinstance(param_value, list) or len(param_value) != 3:
-                    logger.error(f"Invalid {param_name} format: {param_value}. Must be a list of 3 float values.")
-                    return {"success": False, "message": f"Invalid {param_name} format. Must be a list of 3 float values."}
-                # Ensure all values are float
-                params[param_name] = [float(val) for val in param_value]
-            
-            logger.info(f"Creating actor '{name}' of type '{type}' with params: {params}")
+
+            for key in ("location", "rotation", "scale"):
+                val = params[key]
+                if not isinstance(val, list) or len(val) != 3:
+                    return error(f"Invalid {key} format. Must be a list of 3 float values.")
+                params[key] = [float(v) for v in val]
+
             response = unreal.send_command("spawn_actor", params)
-            
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-            
-            # Log the complete response for debugging
-            logger.info(f"Actor creation response: {response}")
-            
-            # Handle error responses correctly
-            if response.get("status") == "error":
-                error_message = response.get("error", "Unknown error")
-                logger.error(f"Error creating actor: {error_message}")
-                return {"success": False, "message": error_message}
-            
-            return response
-            
+            return unwrap(response)
+
         except Exception as e:
-            error_msg = f"Error creating actor: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
-    
+            return error(f"Error creating actor: {e}")
+
     @mcp.tool()
     def delete_actor(ctx: Context, name: str) -> Dict[str, Any]:
         """Delete an actor by name."""
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
-                
-            response = unreal.send_command("delete_actor", {
-                "name": name
-            })
-            return response or {}
-            
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("delete_actor", {"name": name})
+            return unwrap(response)
+
         except Exception as e:
-            logger.error(f"Error deleting actor: {e}")
-            return {}
-    
+            return error(f"Error deleting actor: {e}")
+
+    # ------------------------------------------------------------------
+    # Actor transforms and properties
+    # ------------------------------------------------------------------
+
     @mcp.tool()
     def set_actor_transform(
         ctx: Context,
         name: str,
-        location: List[float]  = None,
-        rotation: List[float]  = None,
-        scale: List[float] = None
+        location: List[float] = None,
+        rotation: List[float] = None,
+        scale: List[float] = None,
     ) -> Dict[str, Any]:
         """Set the transform of an actor."""
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
-                
-            params = {"name": name}
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {"name": name}
             if location is not None:
                 params["location"] = location
             if rotation is not None:
                 params["rotation"] = rotation
             if scale is not None:
                 params["scale"] = scale
-                
+
             response = unreal.send_command("set_actor_transform", params)
-            return response or {}
-            
+            return unwrap(response)
+
         except Exception as e:
-            logger.error(f"Error setting transform: {e}")
-            return {}
-    
+            return error(f"Error setting transform: {e}")
+
     @mcp.tool()
     def get_actor_properties(ctx: Context, name: str) -> Dict[str, Any]:
         """Get all properties of an actor."""
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
-                
-            response = unreal.send_command("get_actor_properties", {
-                "name": name
-            })
-            return response or {}
-            
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("get_actor_properties", {"name": name})
+            return unwrap(response)
+
         except Exception as e:
-            logger.error(f"Error getting properties: {e}")
-            return {}
+            return error(f"Error getting properties: {e}")
 
     @mcp.tool()
     def set_actor_property(
         ctx: Context,
         name: str,
         property_name: str,
-        property_value,
+        property_value: Any,
     ) -> Dict[str, Any]:
-        """
-        Set a property on an actor.
-        
+        """Set a property on an actor.
+
         Args:
             name: Name of the actor
             property_name: Name of the property to set
             property_value: Value to set the property to
-            
-        Returns:
-            Dict containing response from Unreal with operation status
         """
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
-                
-            response = unreal.send_command("set_actor_property", {
-                "name": name,
-                "property_name": property_name,
-                "property_value": property_value
-            })
-            
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-            
-            logger.info(f"Set actor property response: {response}")
-            return response
-            
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "set_actor_property",
+                {"name": name, "property_name": property_name, "property_value": property_value},
+            )
+            return unwrap(response)
+
         except Exception as e:
-            error_msg = f"Error setting actor property: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error setting actor property: {e}")
+
+    # ------------------------------------------------------------------
+    # Viewport and screenshots
+    # ------------------------------------------------------------------
 
     @mcp.tool()
     def focus_viewport(
@@ -292,177 +226,125 @@ def register_editor_tools(mcp: FastMCP):
         target: str = None,
         location: List[float] = None,
         distance: float = 1000.0,
-        orientation: List[float] = None
+        orientation: List[float] = None,
     ) -> Dict[str, Any]:
-        """
-        Focus the viewport on a specific actor or location.
-        
+        """Focus the viewport on a specific actor or location.
+
         Args:
-            target: Name of the actor to focus on (if provided, location is ignored)
-            location: [X, Y, Z] coordinates to focus on (used if target is None)
+            target: Name of the actor to focus on (overrides location)
+            location: [X, Y, Z] coordinates to focus on
             distance: Distance from the target/location
             orientation: Optional [Pitch, Yaw, Roll] for the viewport camera
-            
-        Returns:
-            Response from Unreal Engine
         """
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
-                
-            params = {}
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {}
             if target:
                 params["target"] = target
             elif location:
                 params["location"] = location
-            
             if distance:
                 params["distance"] = distance
-                
             if orientation:
                 params["orientation"] = orientation
-                
+
             response = unreal.send_command("focus_viewport", params)
-            return response or {}
-            
+            return unwrap(response)
+
         except Exception as e:
-            logger.error(f"Error focusing viewport: {e}")
-            return {"status": "error", "message": str(e)}
+            return error(f"Error focusing viewport: {e}")
 
     @mcp.tool()
-    def take_screenshot(
-        ctx: Context,
-        filepath: str
-    ) -> Dict[str, Any]:
+    def take_screenshot(ctx: Context, filepath: str) -> Dict[str, Any]:
         """Capture the active Unreal viewport to a PNG file."""
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            response = unreal.send_command("take_screenshot", {
-                "filepath": filepath
-            })
-
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-
-            return response
+            response = unreal.send_command("take_screenshot", {"filepath": filepath})
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error taking screenshot: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error taking screenshot: {e}")
+
+    # ------------------------------------------------------------------
+    # Blueprint actor spawning
+    # ------------------------------------------------------------------
 
     @mcp.tool()
     def spawn_blueprint_actor(
         ctx: Context,
         blueprint_name: str,
         actor_name: str,
-        location: List[float] = [0.0, 0.0, 0.0],
-        rotation: List[float] = [0.0, 0.0, 0.0]
+        location: List[float] = None,
+        rotation: List[float] = None,
     ) -> Dict[str, Any]:
         """Spawn an actor from a Blueprint.
-        
+
         Args:
-            ctx: The MCP context
             blueprint_name: Name of the Blueprint to spawn from
             actor_name: Name to give the spawned actor
-            location: The [x, y, z] world location to spawn at
-            rotation: The [pitch, yaw, roll] rotation in degrees
-            
-        Returns:
-            Dict containing the spawned actor's properties
+            location: [X, Y, Z] world location (default [0,0,0])
+            rotation: [Pitch, Yaw, Roll] in degrees (default [0,0,0])
         """
-        from unreal_mcp_server import get_unreal_connection
-        
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
-            
-            # Ensure all parameters are properly formatted
+                return CONNECTION_ERROR
+
+            location = location or [0.0, 0.0, 0.0]
+            rotation = rotation or [0.0, 0.0, 0.0]
+
             params = {
                 "blueprint_name": blueprint_name,
                 "actor_name": actor_name,
-                "location": location or [0.0, 0.0, 0.0],
-                "rotation": rotation or [0.0, 0.0, 0.0]
+                "location": location,
+                "rotation": rotation,
             }
-            
-            # Validate location and rotation formats
-            for param_name in ["location", "rotation"]:
-                param_value = params[param_name]
-                if not isinstance(param_value, list) or len(param_value) != 3:
-                    logger.error(f"Invalid {param_name} format: {param_value}. Must be a list of 3 float values.")
-                    return {"success": False, "message": f"Invalid {param_name} format. Must be a list of 3 float values."}
-                # Ensure all values are float
-                params[param_name] = [float(val) for val in param_value]
-            
-            logger.info(f"Spawning blueprint actor with params: {params}")
+
+            for key in ("location", "rotation"):
+                val = params[key]
+                if not isinstance(val, list) or len(val) != 3:
+                    return error(f"Invalid {key} format. Must be a list of 3 float values.")
+                params[key] = [float(v) for v in val]
+
             response = unreal.send_command("spawn_blueprint_actor", params)
-            
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-            
-            logger.info(f"Spawn blueprint actor response: {response}")
-            return response
-            
+            return unwrap(response)
+
         except Exception as e:
-            error_msg = f"Error spawning blueprint actor: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error spawning blueprint actor: {e}")
+
+    # ------------------------------------------------------------------
+    # World settings
+    # ------------------------------------------------------------------
 
     @mcp.tool()
-    def set_world_settings(
-        ctx: Context,
-        game_mode_override: str
-    ) -> Dict[str, Any]:
+    def set_world_settings(ctx: Context, game_mode_override: str) -> Dict[str, Any]:
         """Set world settings for the current level.
 
         Args:
-            ctx: The MCP context
-            game_mode_override: Name of the Blueprint GameMode to set as the default
-                (e.g., "BP_SwayGameMode"). Must exist under /Game/Blueprints/.
-
-        Returns:
-            Dict containing the operation result
+            game_mode_override: Name of the Blueprint GameMode to set as default
         """
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            params = {
-                "game_mode_override": game_mode_override
-            }
-
-            logger.info(f"Setting world settings with params: {params}")
-            response = unreal.send_command("set_world_settings", params)
-
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-
-            logger.info(f"Set world settings response: {response}")
-            return response
+            response = unreal.send_command(
+                "set_world_settings", {"game_mode_override": game_mode_override}
+            )
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error setting world settings: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error setting world settings: {e}")
+
+    # ------------------------------------------------------------------
+    # Asset import / Content Browser
+    # ------------------------------------------------------------------
 
     @mcp.tool()
     def import_asset(
@@ -470,39 +352,27 @@ def register_editor_tools(mcp: FastMCP):
         source_filename: str,
         destination_path: str = "/Game/Imported",
         destination_name: str = "",
-        replace_existing: bool = True
+        replace_existing: bool = True,
     ) -> Dict[str, Any]:
         """Import an external asset file into the Unreal Content Browser."""
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            params = {
+            params: Dict[str, Any] = {
                 "source_filename": source_filename,
                 "destination_path": destination_path,
-                "replace_existing": replace_existing
+                "replace_existing": replace_existing,
             }
-
             if destination_name:
                 params["destination_name"] = destination_name
 
-            logger.info(f"Importing asset with params: {params}")
             response = unreal.send_command("import_asset", params)
-
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-
-            return response
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error importing asset: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error importing asset: {e}")
 
     @mcp.tool()
     def list_assets(
@@ -510,88 +380,150 @@ def register_editor_tools(mcp: FastMCP):
         search_path: str = "/Game",
         class_name: str = "",
         recursive: bool = True,
-        include_engine_assets: bool = False
+        include_engine_assets: bool = False,
     ) -> List[Dict[str, Any]]:
-        """List assets in the Content Browser with optional class filtering."""
-        from unreal_mcp_server import get_unreal_connection
+        """List assets in the Content Browser with optional class filtering.
 
+        Args:
+            search_path: Root path to search (default /Game)
+            class_name: Filter by asset class (e.g. StaticMesh, Blueprint, Material)
+            recursive: Search subdirectories
+            include_engine_assets: Include engine built-in assets
+        """
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
                 return []
 
-            response = unreal.send_command("list_assets", {
-                "search_path": search_path,
-                "class_name": class_name,
-                "recursive": recursive,
-                "include_engine_assets": include_engine_assets,
-            })
-
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return []
-
-            return _unwrap_result(response).get("assets", [])
+            response = unreal.send_command(
+                "list_assets",
+                {
+                    "search_path": search_path,
+                    "class_name": class_name,
+                    "recursive": recursive,
+                    "include_engine_assets": include_engine_assets,
+                },
+            )
+            return unwrap_list(response, "assets")
 
         except Exception as e:
             logger.error(f"Error listing assets: {e}")
             return []
 
     @mcp.tool()
-    def inspect_asset(
-        ctx: Context,
-        asset_path: str
-    ) -> Dict[str, Any]:
+    def inspect_asset(ctx: Context, asset_path: str) -> Dict[str, Any]:
         """Inspect a single asset and return metadata, tags, dependencies, and referencers."""
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            response = unreal.send_command("inspect_asset", {
-                "asset_path": asset_path
-            })
-
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return {"success": False, "message": "No response from Unreal Engine"}
-
-            return response
+            response = unreal.send_command("inspect_asset", {"asset_path": asset_path})
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error inspecting asset: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error inspecting asset: {e}")
+
+    # ------------------------------------------------------------------
+    # Content Browser operations (new Phase 1)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def rename_asset(
+        ctx: Context,
+        asset_path: str,
+        new_name: str,
+    ) -> Dict[str, Any]:
+        """Rename an asset in the Content Browser.
+
+        Args:
+            asset_path: Full path of the asset to rename (e.g. /Game/Meshes/MyMesh)
+            new_name: New name for the asset
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "rename_asset", {"asset_path": asset_path, "new_name": new_name}
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error renaming asset: {e}")
+
+    @mcp.tool()
+    def delete_asset(ctx: Context, asset_path: str) -> Dict[str, Any]:
+        """Delete an asset from the Content Browser.
+
+        Args:
+            asset_path: Full path of the asset to delete (e.g. /Game/Meshes/OldMesh)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("delete_asset", {"asset_path": asset_path})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error deleting asset: {e}")
+
+    @mcp.tool()
+    def save_asset(ctx: Context, asset_path: str) -> Dict[str, Any]:
+        """Save a single asset.
+
+        Args:
+            asset_path: Full path of the asset to save (e.g. /Game/Blueprints/BP_Player)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("save_asset", {"asset_path": asset_path})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error saving asset: {e}")
+
+    @mcp.tool()
+    def save_all_dirty_assets(ctx: Context) -> Dict[str, Any]:
+        """Save all modified (dirty) assets in the project."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("save_all_dirty_assets", {})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error saving assets: {e}")
+
+    # ------------------------------------------------------------------
+    # Materials
+    # ------------------------------------------------------------------
 
     @mcp.tool()
     def get_available_materials(
         ctx: Context,
         search_path: str = "/Game",
-        include_engine_materials: bool = False
+        include_engine_materials: bool = False,
     ) -> List[Dict[str, Any]]:
         """Get a list of materials and material instances available in the project."""
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
                 return []
 
-            response = unreal.send_command("get_available_materials", {
-                "search_path": search_path,
-                "include_engine_materials": include_engine_materials
-            })
-
-            if not response:
-                logger.error("No response from Unreal Engine")
-                return []
-
-            return _unwrap_result(response).get("materials", [])
+            response = unreal.send_command(
+                "get_available_materials",
+                {"search_path": search_path, "include_engine_materials": include_engine_materials},
+            )
+            return unwrap_list(response, "materials")
 
         except Exception as e:
             logger.error(f"Error getting available materials: {e}")
@@ -602,56 +534,52 @@ def register_editor_tools(mcp: FastMCP):
         ctx: Context,
         source_path: str,
         destination_path: str,
-        destination_name: str
+        destination_name: str,
     ) -> Dict[str, Any]:
         """Duplicate an asset to a new location in the Content Browser."""
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            response = unreal.send_command("duplicate_asset", {
-                "source_path": source_path,
-                "destination_path": destination_path,
-                "destination_name": destination_name
-            })
-            return response or {"success": False, "message": "No response from Unreal Engine"}
+            response = unreal.send_command(
+                "duplicate_asset",
+                {
+                    "source_path": source_path,
+                    "destination_path": destination_path,
+                    "destination_name": destination_name,
+                },
+            )
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error duplicating asset: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error duplicating asset: {e}")
 
     @mcp.tool()
     def create_material_instance(
         ctx: Context,
         source_material_path: str,
         destination_path: str,
-        destination_name: str
+        destination_name: str,
     ) -> Dict[str, Any]:
         """Create a material instance asset from a parent material."""
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            response = unreal.send_command("create_material_instance", {
-                "source_material_path": source_material_path,
-                "destination_path": destination_path,
-                "destination_name": destination_name
-            })
-            return response or {"success": False, "message": "No response from Unreal Engine"}
+            response = unreal.send_command(
+                "create_material_instance",
+                {
+                    "source_material_path": source_material_path,
+                    "destination_path": destination_path,
+                    "destination_name": destination_name,
+                },
+            )
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error creating material instance: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error creating material instance: {e}")
 
     @mcp.tool()
     def set_material_instance_parameter(
@@ -660,35 +588,29 @@ def register_editor_tools(mcp: FastMCP):
         parameter_name: str,
         parameter_type: str,
         value: Optional[Any] = None,
-        texture_path: str = ""
+        texture_path: str = "",
     ) -> Dict[str, Any]:
         """Set a scalar, vector, or texture parameter on a material instance."""
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            params = {
+            params: Dict[str, Any] = {
                 "material_instance_path": material_instance_path,
                 "parameter_name": parameter_name,
-                "parameter_type": parameter_type
+                "parameter_type": parameter_type,
             }
-
             if parameter_type.lower() in {"scalar", "vector", "color"}:
                 params["value"] = value
             if parameter_type.lower() == "texture" and texture_path:
                 params["texture_path"] = texture_path
 
             response = unreal.send_command("set_material_instance_parameter", params)
-            return response or {"success": False, "message": "No response from Unreal Engine"}
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error setting material instance parameter: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error setting material instance parameter: {e}")
 
     @mcp.tool()
     def apply_material_to_actor(
@@ -696,31 +618,248 @@ def register_editor_tools(mcp: FastMCP):
         actor_name: str,
         material_path: str,
         material_slot: int = 0,
-        component_name: str = ""
+        component_name: str = "",
     ) -> Dict[str, Any]:
         """Apply a material to an actor mesh component in the current level."""
-        from unreal_mcp_server import get_unreal_connection
-
         try:
-            unreal = get_unreal_connection()
+            unreal = _get_connection()
             if not unreal:
-                logger.error("Failed to connect to Unreal Engine")
-                return {"success": False, "message": "Failed to connect to Unreal Engine"}
+                return CONNECTION_ERROR
 
-            params = {
+            params: Dict[str, Any] = {
                 "actor_name": actor_name,
                 "material_path": material_path,
-                "material_slot": int(material_slot)
+                "material_slot": int(material_slot),
             }
             if component_name:
                 params["component_name"] = component_name
 
             response = unreal.send_command("apply_material_to_actor", params)
-            return response or {"success": False, "message": "No response from Unreal Engine"}
+            return unwrap(response)
 
         except Exception as e:
-            error_msg = f"Error applying material to actor: {e}"
-            logger.error(error_msg)
-            return {"success": False, "message": error_msg}
+            return error(f"Error applying material to actor: {e}")
+
+    # ------------------------------------------------------------------
+    # Level operations (new Phase 1)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def open_level(ctx: Context, level_path: str) -> Dict[str, Any]:
+        """Open a level by its asset path.
+
+        Args:
+            level_path: Content Browser path of the level (e.g. /Game/Maps/MainLevel)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("open_level", {"level_path": level_path})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error opening level: {e}")
+
+    @mcp.tool()
+    def save_current_level(ctx: Context) -> Dict[str, Any]:
+        """Save the currently open level."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("save_current_level", {})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error saving level: {e}")
+
+    @mcp.tool()
+    def create_level(
+        ctx: Context,
+        level_path: str,
+        template: str = "",
+    ) -> Dict[str, Any]:
+        """Create a new level.
+
+        Args:
+            level_path: Content Browser path for the new level (e.g. /Game/Maps/NewMap)
+            template: Optional template level path to copy from
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {"level_path": level_path}
+            if template:
+                params["template"] = template
+
+            response = unreal.send_command("create_level", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating level: {e}")
+
+    # ------------------------------------------------------------------
+    # Editor / runtime control (new Phase 1)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def start_pie(ctx: Context) -> Dict[str, Any]:
+        """Start Play-In-Editor (PIE) session."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("start_pie", {})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error starting PIE: {e}")
+
+    @mcp.tool()
+    def stop_pie(ctx: Context) -> Dict[str, Any]:
+        """Stop the current Play-In-Editor (PIE) session."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("stop_pie", {})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error stopping PIE: {e}")
+
+    @mcp.tool()
+    def execute_console_command(ctx: Context, command: str) -> Dict[str, Any]:
+        """Execute an Unreal console command.
+
+        Args:
+            command: Console command string (e.g. 'stat fps', 'r.SetRes 1920x1080')
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("execute_console_command", {"command": command})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error executing console command: {e}")
+
+    # ------------------------------------------------------------------
+    # Actor labels, folders, tags (new Phase 1)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def set_actor_label(ctx: Context, name: str, label: str) -> Dict[str, Any]:
+        """Set the display label of an actor.
+
+        Args:
+            name: Current name of the actor
+            label: New display label
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "set_actor_label", {"name": name, "label": label}
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error setting actor label: {e}")
+
+    @mcp.tool()
+    def set_actor_folder(ctx: Context, name: str, folder_path: str) -> Dict[str, Any]:
+        """Set the folder path for an actor in the World Outliner.
+
+        Args:
+            name: Name of the actor
+            folder_path: Folder path (e.g. 'Lighting/Dynamic')
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "set_actor_folder", {"name": name, "folder_path": folder_path}
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error setting actor folder: {e}")
+
+    @mcp.tool()
+    def set_actor_tags(ctx: Context, name: str, tags: List[str]) -> Dict[str, Any]:
+        """Set tags on an actor (replaces existing tags).
+
+        Args:
+            name: Name of the actor
+            tags: List of tag strings
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "set_actor_tags", {"name": name, "tags": tags}
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error setting actor tags: {e}")
+
+    # ------------------------------------------------------------------
+    # Actor queries (new Phase 1)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def find_actors_by_class(ctx: Context, class_name: str) -> List[Dict[str, Any]]:
+        """Find actors in the level by class name.
+
+        Args:
+            class_name: Class name to filter by (e.g. StaticMeshActor, PointLight)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return []
+
+            response = unreal.send_command("find_actors_by_class", {"class_name": class_name})
+            return unwrap_list(response, "actors")
+
+        except Exception as e:
+            logger.error(f"Error finding actors by class: {e}")
+            return []
+
+    @mcp.tool()
+    def find_actors_by_tag(ctx: Context, tag: str) -> List[Dict[str, Any]]:
+        """Find actors in the level that have a specific tag.
+
+        Args:
+            tag: Tag string to search for
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return []
+
+            response = unreal.send_command("find_actors_by_tag", {"tag": tag})
+            return unwrap_list(response, "actors")
+
+        except Exception as e:
+            logger.error(f"Error finding actors by tag: {e}")
+            return []
 
     logger.info("Editor tools registered successfully")

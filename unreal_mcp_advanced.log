@@ -1,0 +1,28 @@
+2026-03-30 15:55:55,500 - mcp.server.lowlevel.server - DEBUG - [server.py:162] - Initializing server 'UnrealMCP_Advanced'
+2026-03-30 15:55:55,500 - mcp.server.lowlevel.server - DEBUG - [server.py:439] - Registering handler for ListToolsRequest
+2026-03-30 15:55:55,500 - mcp.server.lowlevel.server - DEBUG - [server.py:519] - Registering handler for CallToolRequest
+2026-03-30 15:55:55,500 - mcp.server.lowlevel.server - DEBUG - [server.py:301] - Registering handler for ListResourcesRequest
+2026-03-30 15:55:55,500 - mcp.server.lowlevel.server - DEBUG - [server.py:336] - Registering handler for ReadResourceRequest
+2026-03-30 15:55:55,500 - mcp.server.lowlevel.server - DEBUG - [server.py:263] - Registering handler for PromptListRequest
+2026-03-30 15:55:55,500 - mcp.server.lowlevel.server - DEBUG - [server.py:285] - Registering handler for GetPromptRequest
+2026-03-30 15:55:55,500 - mcp.server.lowlevel.server - DEBUG - [server.py:321] - Registering handler for ListResourceTemplatesRequest
+2026-03-30 15:55:55,532 - UnrealMCP_Advanced - INFO - [unreal_mcp_server_advanced.py:2795] - Starting Advanced MCP server with stdio transport
+2026-03-30 15:55:55,534 - asyncio - DEBUG - [selector_events.py:64] - Using selector: KqueueSelector
+2026-03-30 15:55:55,536 - UnrealMCP_Advanced - INFO - [unreal_mcp_server_advanced.py:434] - UnrealMCP Advanced server starting up
+2026-03-30 15:55:55,536 - UnrealMCP_Advanced - INFO - [unreal_mcp_server_advanced.py:435] - Connection will be established lazily on first tool call
+2026-03-30 15:55:55,538 - mcp.server.lowlevel.server - DEBUG - [server.py:675] - Received message: root=InitializedNotification(method='notifications/initialized', params=None, jsonrpc='2.0')
+2026-03-30 15:55:55,538 - mcp.server.lowlevel.server - DEBUG - [server.py:675] - Received message: <mcp.shared.session.RequestResponder object at 0x10a23afd0>
+2026-03-30 15:55:55,538 - mcp.server.lowlevel.server - INFO - [server.py:720] - Processing request of type ListToolsRequest
+2026-03-30 15:55:55,538 - mcp.server.lowlevel.server - DEBUG - [server.py:723] - Dispatching request of type ListToolsRequest
+2026-03-30 15:55:55,539 - mcp.server.lowlevel.server - DEBUG - [server.py:790] - Response sent
+2026-03-30 15:55:55,539 - mcp.server.lowlevel.server - DEBUG - [server.py:675] - Received message: <mcp.shared.session.RequestResponder object at 0x10a23a350>
+2026-03-30 15:55:55,539 - mcp.server.lowlevel.server - INFO - [server.py:720] - Processing request of type ListPromptsRequest
+2026-03-30 15:55:55,539 - mcp.server.lowlevel.server - DEBUG - [server.py:723] - Dispatching request of type ListPromptsRequest
+2026-03-30 15:55:55,539 - mcp.server.lowlevel.server - DEBUG - [server.py:675] - Received message: <mcp.shared.session.RequestResponder object at 0x10a564640>
+2026-03-30 15:55:55,540 - mcp.server.lowlevel.server - INFO - [server.py:720] - Processing request of type ListResourcesRequest
+2026-03-30 15:55:55,540 - mcp.server.lowlevel.server - DEBUG - [server.py:723] - Dispatching request of type ListResourcesRequest
+2026-03-30 15:55:55,540 - mcp.server.fastmcp.resources.resource_manager - DEBUG - [resource_manager.py:109] - Listing resources
+2026-03-30 15:55:55,540 - mcp.server.lowlevel.server - DEBUG - [server.py:790] - Response sent
+2026-03-30 15:55:55,540 - mcp.server.lowlevel.server - DEBUG - [server.py:790] - Response sent
+2026-03-30 17:11:05,025 - UnrealMCP_Advanced - INFO - [unreal_mcp_server_advanced.py:429] - Unreal connection reset
+2026-03-30 17:11:05,025 - UnrealMCP_Advanced - INFO - [unreal_mcp_server_advanced.py:441] - Unreal MCP Advanced server shut down
