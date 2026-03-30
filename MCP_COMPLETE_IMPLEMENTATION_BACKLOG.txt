@@ -30,16 +30,16 @@ P0 - Expose already-implemented or partially-implemented functionality
 
 These are the highest leverage additions because the architecture already supports most of them.
 
-1. Expose take_screenshot as a real MCP tool.
+1. [x] Expose take_screenshot as a real MCP tool.
    Status: routed in C++, not exposed as a Python tool.
 
-2. Fix and expose focus_viewport.
+2. [x] Fix and expose focus_viewport.
    Status: Python wrapper exists but is commented out as buggy.
 
-3. Expose add_blueprint_get_component_node if the C++ route is valid.
+3. [x] Expose add_blueprint_get_component_node if the C++ route is valid.
    Status: command is routed in C++, but no public Python tool exists.
 
-4. Align the documented tool surface with the actual registered tool surface.
+4. [x] Align the documented tool surface with the actual registered tool surface.
    Problem:
    - repo, docs, bridge routes, and session-exposed tools do not fully match.
    Goal:
@@ -47,12 +47,12 @@ These are the highest leverage additions because the architecture already suppor
    - no hidden commands,
    - no documented-but-unavailable tools.
 
-5. Normalize response contracts across all tools.
+5. [x] Normalize response contracts across all tools.
    Goal:
    - consistent success/error structure,
    - no mixed "status", "success", "message", "error" ambiguity.
 
-6. Add capability introspection.
+6. [x] Add capability introspection.
    Goal:
    - tool to list supported commands, categories, version, plugin status, Unreal version.
 
@@ -69,7 +69,7 @@ Current state
 Missing features
 ----------------
 
-1. Generic asset listing by class/path/filter.
+1. [x] Generic asset listing by class/path/filter.
    Examples:
    - list static meshes
    - list skeletal meshes
@@ -79,7 +79,7 @@ Missing features
    - list sounds
    - search by path prefix and class
 
-2. Asset metadata inspection.
+2. [x] Asset metadata inspection.
    Examples:
    - asset class
    - package path
@@ -88,16 +88,16 @@ Missing features
    - import source path
    - tags/metadata
 
-3. Content Browser operations.
+3. Content Browser operations (partial).
    Add tools for:
-   - rename asset
+   - [x] rename asset
    - move asset
-   - delete asset
-   - duplicate asset to folder
+   - [x] delete asset
+   - [x] duplicate asset to folder
    - create folder
    - delete folder
-   - save asset
-   - save all dirty assets
+   - [x] save asset
+   - [x] save all dirty assets
    - reimport asset
 
 4. Better import pipeline.
@@ -153,20 +153,20 @@ Current state
 Missing features
 ----------------
 
-1. Expand actor spawn coverage.
+1. [x] Expand actor spawn coverage.
    Add support for:
-   - CineCameraActor
-   - SkyLight
-   - ExponentialHeightFog
-   - AtmosphericFog / SkyAtmosphere as applicable
-   - DecalActor
-   - PostProcessVolume
+   - [x] CineCameraActor
+   - [x] SkyLight
+   - [x] ExponentialHeightFog
+   - [x] AtmosphericFog / SkyAtmosphere as applicable
+   - [x] DecalActor
+   - [x] PostProcessVolume
    - Audio actors
    - Niagara actors
    - Trigger volumes
    - Box/Sphere/Capsule volumes
 
-2. Generic class-based actor spawning.
+2. [x] Generic class-based actor spawning.
    Goal:
    - spawn actor from any valid actor class path, not only hardcoded types.
 
@@ -184,19 +184,19 @@ Missing features
    - find actor components
    - set component transform on actor instance
 
-5. Better actor queries.
+5. Better actor queries (partial).
    Add:
-   - query by class
-   - query by tag
+   - [x] query by class
+   - [x] query by tag
    - query by folder
    - query by level
    - query selected actors
 
-6. Actor labels, folders, tags.
+6. [x] Actor labels, folders, tags.
    Add tools for:
-   - set actor label
-   - set folder path
-   - add/remove tags
+   - [x] set actor label
+   - [x] set folder path
+   - [x] add/remove tags
 
 7. Selection and editor utility.
    Add:
@@ -205,11 +205,11 @@ Missing features
    - frame selection
    - open actor details if possible through editor APIs
 
-8. Level operations.
+8. Level operations (partial).
    Add:
-   - create level
-   - open level
-   - save current level
+   - [x] create level
+   - [x] open level
+   - [x] save current level
    - save all levels
    - duplicate level
    - add/remove sublevel
@@ -236,25 +236,25 @@ Current state
 Missing features
 ----------------
 
-1. Function lifecycle tools.
+1. Function lifecycle tools (partial).
    Add:
-   - create Blueprint function
-   - delete Blueprint function
-   - rename Blueprint function
+   - [x] create Blueprint function
+   - [x] delete Blueprint function
+   - [x] rename Blueprint function
    - add function input parameter
    - add function output parameter
    - set return type
    - local variable management
 
-2. Variable lifecycle tools.
+2. Variable lifecycle tools (partial).
    Add:
    - rename variable
    - change variable type
    - set default value
-   - set category
-   - set tooltip
-   - replication flags
-   - ExposeOnSpawn
+   - [x] set category
+   - [x] set tooltip
+   - [x] replication flags
+   - [x] ExposeOnSpawn
    - Cinematics exposure
    - UI slider/clamp ranges
    - bitmask metadata
@@ -352,23 +352,23 @@ Missing features
    - DestroyActor
    - SetTimerByFunctionName
 
-4. Node maintenance tools.
+4. Node maintenance tools (partial).
    Add:
-   - delete node
+   - [x] delete node
    - duplicate node
    - move node
    - comment node
    - create reroute node
    - rename comment blocks
 
-5. Pin editing.
+5. Pin editing (partial).
    Add:
    - list pins
-   - connect by pin names robustly
-   - disconnect pins
+   - [x] connect by pin names robustly
+   - [x] disconnect pins
    - add/remove dynamic pins
    - change pin type where supported
-   - set literal/default pin values
+   - [x] set literal/default pin values
 
 6. Graph targeting.
    Current limitation:
@@ -591,10 +591,10 @@ Current state
 Missing features
 ----------------
 
-1. Launch PIE.
-2. Stop PIE.
+1. [x] Launch PIE.
+2. [x] Stop PIE.
 3. Simulate in editor.
-4. Execute console commands.
+4. [x] Execute console commands.
 5. Toggle game view/debug view.
 6. Build lighting.
 7. Build navigation.
@@ -641,14 +641,14 @@ P2 - Infrastructure and architecture work
 Suggested implementation order
 ==============================
 
-Phase 1
+Phase 1  [COMPLETE]
 -------
-- Expose missing-but-existing tools
-- fix contract drift
-- normalize responses
-- add screenshot and viewport tools
-- add generic asset listing/query
-- add more actor types
+- [x] Expose missing-but-existing tools
+- [x] fix contract drift
+- [x] normalize responses
+- [x] add screenshot and viewport tools
+- [x] add generic asset listing/query
+- [x] add more actor types
 
 Phase 2
 -------
@@ -688,20 +688,20 @@ The MCP can be considered "much more complete" when it can reliably do all of th
 Immediate actionable implementation tasks
 =========================================
 
-1. Add Python wrappers for:
-   - take_screenshot
-   - focus_viewport
-   - add_blueprint_get_component_node
+1. [x] Add Python wrappers for:
+   - [x] take_screenshot
+   - [x] focus_viewport
+   - [x] add_blueprint_get_component_node
 
-2. Add a generic asset listing tool.
+2. [x] Add a generic asset listing tool.
 
-3. Add a generic asset inspection tool.
+3. [x] Add a generic asset inspection tool.
 
-4. Expand spawn_actor to class-path-based spawning.
+4. [x] Expand spawn_actor to class-path-based spawning.
 
-5. Add Blueprint function create/delete/rename tools.
+5. [x] Add Blueprint function create/delete/rename tools.
 
-6. Add generic node add/delete/edit tooling.
+6. [x] Add generic node add/delete/edit tooling.
 
 7. Add SkeletalMesh import and assignment support.
 
@@ -709,4 +709,4 @@ Immediate actionable implementation tasks
 
 9. Add UMG layout/container widgets.
 
-10. Add PIE start/stop and console command execution.
+10. [x] Add PIE start/stop and console command execution.

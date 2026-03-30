@@ -1,274 +1,141 @@
 # Unreal MCP Node Tools
 
-This document provides detailed information about the Blueprint node tools available in the Unreal MCP integration.
+Tools for manipulating Blueprint graph nodes, connections, and pins.
 
-## Overview
-
-Node tools allow you to manipulate Blueprint graph nodes and connections programmatically, including adding event nodes, function nodes, variables, and creating connections between nodes.
-
-## Node Tools
+## Event Nodes
 
 ### add_blueprint_event_node
 
 Add an event node to a Blueprint's event graph.
 
-**Parameters:**
-- `blueprint_name` (string) - Name of the target Blueprint
-- `event_type` (string) - Type of event (BeginPlay, Tick, etc.)
-- `node_position` (array, optional) - [X, Y] position in the graph (default: [0, 0])
-
-**Returns:**
-- Response containing the node ID and success status
-
-**Example:**
-```json
-{
-  "command": "add_blueprint_event_node",
-  "params": {
-    "blueprint_name": "MyActor",
-    "event_type": "BeginPlay",
-    "node_position": [100, 100]
-  }
-}
-```
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `blueprint_name` | string | yes | | Target Blueprint |
+| `event_name` | string | yes | | Event name (e.g. `ReceiveBeginPlay`, `ReceiveTick`) |
+| `node_position` | [X, Y] | no | [0, 0] | Position in the graph |
 
 ### add_blueprint_input_action_node
 
 Add an input action event node to a Blueprint's event graph.
 
-**Parameters:**
-- `blueprint_name` (string) - Name of the target Blueprint
-- `action_name` (string) - Name of the input action to respond to
-- `node_position` (array, optional) - [X, Y] position in the graph (default: [0, 0])
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `blueprint_name` | string | yes | | Target Blueprint |
+| `action_name` | string | yes | | Input action name (e.g. `Jump`) |
+| `node_position` | [X, Y] | no | [0, 0] | Position in the graph |
 
-**Returns:**
-- Response containing the node ID and success status
-
-**Example:**
-```json
-{
-  "command": "add_blueprint_input_action_node",
-  "params": {
-    "blueprint_name": "MyActor",
-    "action_name": "Jump",
-    "node_position": [200, 200]
-  }
-}
-```
+## Function Nodes
 
 ### add_blueprint_function_node
 
 Add a function call node to a Blueprint's event graph.
 
-**Parameters:**
-- `blueprint_name` (string) - Name of the target Blueprint
-- `target` (string) - Target object for the function (component name or self)
-- `function_name` (string) - Name of the function to call
-- `params` (object, optional) - Parameters to set on the function node
-- `node_position` (array, optional) - [X, Y] position in the graph (default: [0, 0])
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `blueprint_name` | string | yes | | Target Blueprint |
+| `target` | string | yes | | Target object (component name or `self`) |
+| `function_name` | string | yes | | Function to call |
+| `params` | object | no | `{}` | Parameters to set on the function node |
+| `node_position` | [X, Y] | no | [0, 0] | Position in the graph |
 
-**Returns:**
-- Response containing the node ID and success status
-
-**Example:**
-```json
-{
-  "command": "add_blueprint_function_node",
-  "params": {
-    "blueprint_name": "MyActor",
-    "target": "Mesh",
-    "function_name": "SetRelativeLocation",
-    "params": {
-      "NewLocation": [0, 0, 100]
-    },
-    "node_position": [300, 300]
-  }
-}
-```
-
-### connect_blueprint_nodes
-
-Connect two nodes in a Blueprint's event graph.
-
-**Parameters:**
-- `blueprint_name` (string) - Name of the target Blueprint
-- `source_node_id` (string) - ID of the source node
-- `source_pin` (string) - Name of the output pin on the source node
-- `target_node_id` (string) - ID of the target node
-- `target_pin` (string) - Name of the input pin on the target node
-
-**Returns:**
-- Response indicating success or failure
-
-**Example:**
-```json
-{
-  "command": "connect_blueprint_nodes",
-  "params": {
-    "blueprint_name": "MyActor",
-    "source_node_id": "node_1",
-    "source_pin": "exec",
-    "target_node_id": "node_2",
-    "target_pin": "exec"
-  }
-}
-```
-
-### add_blueprint_variable
-
-Add a variable to a Blueprint.
-
-**Parameters:**
-- `blueprint_name` (string) - Name of the target Blueprint
-- `variable_name` (string) - Name of the variable
-- `variable_type` (string) - Type of the variable (Boolean, Integer, Float, Vector, etc.)
-- `default_value` (any, optional) - Default value for the variable
-- `is_exposed` (boolean, optional) - Whether to expose the variable to the editor (default: false)
-
-**Returns:**
-- Response indicating success or failure
-
-**Example:**
-```json
-{
-  "command": "add_blueprint_variable",
-  "params": {
-    "blueprint_name": "MyActor",
-    "variable_name": "Health",
-    "variable_type": "Float",
-    "default_value": 100.0,
-    "is_exposed": true
-  }
-}
-```
-
-### create_input_mapping
-
-Create an input mapping for the project.
-
-**Parameters:**
-- `action_name` (string) - Name of the input action
-- `key` (string) - Key to bind (SpaceBar, LeftMouseButton, etc.)
-- `input_type` (string, optional) - Type of input mapping (Action or Axis, default: "Action")
-
-**Returns:**
-- Response indicating success or failure
-
-**Example:**
-```json
-{
-  "command": "create_input_mapping",
-  "params": {
-    "action_name": "Jump",
-    "key": "SpaceBar",
-    "input_type": "Action"
-  }
-}
-```
+## Reference Nodes
 
 ### add_blueprint_get_self_component_reference
 
 Add a node that gets a reference to a component owned by the current Blueprint.
 
-**Parameters:**
-- `blueprint_name` (string) - Name of the target Blueprint
-- `component_name` (string) - Name of the component to get a reference to
-- `node_position` (array, optional) - [X, Y] position in the graph (default: [0, 0])
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `blueprint_name` | string | yes | | Target Blueprint |
+| `component_name` | string | yes | | Component to get a reference to |
+| `node_position` | [X, Y] | no | [0, 0] | Position in the graph |
 
-**Returns:**
-- Response containing the node ID and success status
+### add_blueprint_get_component_node
 
-**Example:**
-```json
-{
-  "command": "add_blueprint_get_self_component_reference",
-  "params": {
-    "blueprint_name": "MyActor",
-    "component_name": "Mesh",
-    "node_position": [400, 400]
-  }
-}
-```
+Add a component getter node to a Blueprint graph.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `blueprint_name` | string | yes | | Target Blueprint |
+| `component_name` | string | yes | | Component to get |
+| `node_position` | [X, Y] | no | [0, 0] | Position in the graph |
 
 ### add_blueprint_self_reference
 
-Add a 'Get Self' node to a Blueprint's event graph.
+Add a "Get Self" node to a Blueprint's event graph.
 
-**Parameters:**
-- `blueprint_name` (string) - Name of the target Blueprint
-- `node_position` (array, optional) - [X, Y] position in the graph (default: [0, 0])
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `blueprint_name` | string | yes | | Target Blueprint |
+| `node_position` | [X, Y] | no | [0, 0] | Position in the graph |
 
-**Returns:**
-- Response containing the node ID and success status
+## Variables
 
-**Example:**
-```json
-{
-  "command": "add_blueprint_self_reference",
-  "params": {
-    "blueprint_name": "MyActor",
-    "node_position": [500, 500]
-  }
-}
-```
+### add_blueprint_variable
+
+Add a variable to a Blueprint.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `blueprint_name` | string | yes | | Target Blueprint |
+| `variable_name` | string | yes | | Variable name |
+| `variable_type` | string | yes | | Type (`Boolean`, `Integer`, `Float`, `Vector`, `String`, etc.) |
+| `is_exposed` | bool | no | `false` | Expose to the editor |
+
+## Connections
+
+### connect_blueprint_nodes
+
+Connect two nodes in a Blueprint's event graph.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `blueprint_name` | string | yes | Target Blueprint |
+| `source_node_id` | string | yes | ID of the source node |
+| `source_pin` | string | yes | Output pin name on the source node |
+| `target_node_id` | string | yes | ID of the target node |
+| `target_pin` | string | yes | Input pin name on the target node |
+
+### disconnect_blueprint_node_pin
+
+Disconnect all links from a specific pin on a node.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `blueprint_name` | string | yes | Target Blueprint |
+| `node_id` | string | yes | ID of the node |
+| `pin_name` | string | yes | Pin to disconnect |
+
+## Node Queries
 
 ### find_blueprint_nodes
 
 Find nodes in a Blueprint's event graph.
 
-**Parameters:**
-- `blueprint_name` (string) - Name of the target Blueprint
-- `node_type` (string, optional) - Type of node to find (Event, Function, Variable, etc.)
-- `event_type` (string, optional) - Specific event type to find (BeginPlay, Tick, etc.)
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `blueprint_name` | string | yes | Target Blueprint |
+| `node_type` | string | no | Node type (`Event`, `Function`, `Variable`, etc.) |
+| `event_type` | string | no | Specific event type (`BeginPlay`, `Tick`, etc.) |
 
-**Returns:**
-- Response containing array of found node IDs and success status
+## Node Maintenance
 
-**Example:**
-```json
-{
-  "command": "find_blueprint_nodes",
-  "params": {
-    "blueprint_name": "MyActor",
-    "node_type": "Event",
-    "event_type": "BeginPlay"
-  }
-}
-```
+### delete_blueprint_node
 
-## Error Handling
+Delete a node from a Blueprint graph.
 
-All command responses include a "success" field indicating whether the operation succeeded, and an optional "message" field with details in case of failure.
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `blueprint_name` | string | yes | Target Blueprint |
+| `node_id` | string | yes | ID of the node to delete |
 
-```json
-{
-  "success": false,
-  "message": "Blueprint 'MyActor' not found in the project",
-  "command": "add_blueprint_event_node"
-}
-```
+### set_node_pin_value
 
-## Type Reference
+Set a default/literal value on a node pin.
 
-### Node Types
-
-Common node types for the `find_blueprint_nodes` command:
-
-- `Event` - Event nodes (BeginPlay, Tick, etc.)
-- `Function` - Function call nodes
-- `Variable` - Variable nodes
-- `Component` - Component reference nodes
-- `Self` - Self reference nodes
-
-### Variable Types
-
-Common variable types for the `add_blueprint_variable` command:
-
-- `Boolean` - True/false values
-- `Integer` - Whole numbers
-- `Float` - Decimal numbers
-- `Vector` - 3D vector values
-- `String` - Text values
-- `Object Reference` - References to other objects
-- `Actor Reference` - References to actors
-- `Component Reference` - References to components
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `blueprint_name` | string | yes | Target Blueprint |
+| `node_id` | string | yes | ID of the node |
+| `pin_name` | string | yes | Pin to set the value on |
+| `value` | string | yes | Default value as a string |

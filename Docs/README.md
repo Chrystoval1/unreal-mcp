@@ -1,8 +1,12 @@
 # Unreal Engine MCP Documentation
 
-Welcome to the documentation for the Unreal Engine Model Context Protocol (MCP) integration. This documentation will help you understand, set up, and use the MCP system with Unreal Engine.
+Documentation for the Unreal Engine Model Context Protocol (MCP) integration. This system provides 73 tools across 9 categories for programmatic control of the Unreal Editor.
 
 ## Contents
 
-- [Tools](Tools/README.md) - All the tools that are available.
-
+- [Tools](Tools/README.md) - Complete tool reference (73 tools)
+  - [Editor Tools](Tools/editor_tools.md) - Actors, viewport, assets, materials, levels, runtime (34 tools)
+  - [Blueprint Tools](Tools/blueprint_tools.md) - Blueprint creation, components, properties, functions (18 tools)
+  - [Node Tools](Tools/node_tools.md) - Blueprint graph nodes, connections, pins (12 tools)
+  - [UMG Tools](Tools/umg_tools.md) - Widget Blueprints, text blocks, buttons (6 tools)
+  - [Project Tools](Tools/project_tools.md) - Input config, capabilities (3 tools)
