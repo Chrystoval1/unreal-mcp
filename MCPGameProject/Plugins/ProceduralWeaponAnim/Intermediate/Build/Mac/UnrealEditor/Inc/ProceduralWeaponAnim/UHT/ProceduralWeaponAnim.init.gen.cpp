@@ -1,0 +1,37 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+/*===========================================================================
+	Generated code exported from UnrealHeaderTool.
+	DO NOT modify this manually! Edit the corresponding .h files instead!
+===========================================================================*/
+
+#include "UObject/GeneratedCppIncludes.h"
+PRAGMA_DISABLE_DEPRECATION_WARNINGS
+void EmptyLinkFunctionForGeneratedCodeProceduralWeaponAnim_init() {}
+	PROCEDURALWEAPONANIM_API UFunction* Z_Construct_UDelegateFunction_ProceduralWeaponAnim_OnSwayDamaged__DelegateSignature();
+	PROCEDURALWEAPONANIM_API UFunction* Z_Construct_UDelegateFunction_ProceduralWeaponAnim_OnSwayDeath__DelegateSignature();
+	PROCEDURALWEAPONANIM_API UFunction* Z_Construct_UDelegateFunction_ProceduralWeaponAnim_OnSwayHealthChanged__DelegateSignature();
+	static FPackageRegistrationInfo Z_Registration_Info_UPackage__Script_ProceduralWeaponAnim;
+	FORCENOINLINE UPackage* Z_Construct_UPackage__Script_ProceduralWeaponAnim()
+	{
+		if (!Z_Registration_Info_UPackage__Script_ProceduralWeaponAnim.OuterSingleton)
+		{
+			static UObject* (*const SingletonFuncArray[])() = {
+				(UObject* (*)())Z_Construct_UDelegateFunction_ProceduralWeaponAnim_OnSwayDamaged__DelegateSignature,
+				(UObject* (*)())Z_Construct_UDelegateFunction_ProceduralWeaponAnim_OnSwayDeath__DelegateSignature,
+				(UObject* (*)())Z_Construct_UDelegateFunction_ProceduralWeaponAnim_OnSwayHealthChanged__DelegateSignature,
+			};
+			static const UECodeGen_Private::FPackageParams PackageParams = {
+				"/Script/ProceduralWeaponAnim",
+				SingletonFuncArray,
+				UE_ARRAY_COUNT(SingletonFuncArray),
+				PKG_CompiledIn | 0x00000000,
+				0x99F7B726,
+				0xF01D8949,
+				METADATA_PARAMS(0, nullptr)
+			};
+			UECodeGen_Private::ConstructUPackage(Z_Registration_Info_UPackage__Script_ProceduralWeaponAnim.OuterSingleton, PackageParams);
+		}
+		return Z_Registration_Info_UPackage__Script_ProceduralWeaponAnim.OuterSingleton;
+	}
+	static FRegisterCompiledInInfo Z_CompiledInDeferPackage_UPackage__Script_ProceduralWeaponAnim(Z_Construct_UPackage__Script_ProceduralWeaponAnim, TEXT("/Script/ProceduralWeaponAnim"), Z_Registration_Info_UPackage__Script_ProceduralWeaponAnim, CONSTRUCT_RELOAD_VERSION_INFO(FPackageReloadVersionInfo, 0x99F7B726, 0xF01D8949));
+PRAGMA_ENABLE_DEPRECATION_WARNINGS

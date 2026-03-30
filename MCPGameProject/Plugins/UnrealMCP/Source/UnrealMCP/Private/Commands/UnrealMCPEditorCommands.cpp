@@ -1,0 +1,1407 @@
+#include "Commands/UnrealMCPEditorCommands.h"
+#include "Commands/UnrealMCPCommonUtils.h"
+#include "Editor.h"
+#include "EditorViewportClient.h"
+#include "LevelEditorViewport.h"
+#include "ImageUtils.h"
+#include "HighResScreenshot.h"
+#include "Engine/GameViewportClient.h"
+#include "Misc/FileHelper.h"
+#include "GameFramework/Actor.h"
+#include "Engine/Selection.h"
+#include "Kismet/GameplayStatics.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/PointLight.h"
+#include "Engine/SpotLight.h"
+#include "Camera/CameraActor.h"
+#include "Components/StaticMeshComponent.h"
+#include "EditorSubsystem.h"
+#include "Subsystems/EditorActorSubsystem.h"
+#include "Engine/Blueprint.h"
+#include "Engine/BlueprintGeneratedClass.h"
+#include "GameFramework/WorldSettings.h"
+#include "GameFramework/GameModeBase.h"
+#include "AssetImportTask.h"
+#include "AssetRegistry/AssetData.h"
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "AssetToolsModule.h"
+#include "Components/MeshComponent.h"
+#include "EditorAssetLibrary.h"
+#include "Factories/FbxImportUI.h"
+#include "Factories/FbxStaticMeshImportData.h"
+#include "Factories/MaterialInstanceConstantFactoryNew.h"
+#include "MaterialEditingLibrary.h"
+#include "Materials/MaterialInstanceConstant.h"
+#include "Materials/MaterialInterface.h"
+#include "Misc/Paths.h"
+#include "Misc/PackageName.h"
+#include "Engine/Texture.h"
+#include "UObject/SoftObjectPath.h"
+#include "UObject/UObjectIterator.h"
+
+namespace
+{
+AActor* FindActorByNameExact(const FString& ActorName)
+{
+    if (!GWorld)
+    {
+        return nullptr;
+    }
+
+    TArray<AActor*> AllActors;
+    UGameplayStatics::GetAllActorsOfClass(GWorld, AActor::StaticClass(), AllActors);
+    for (AActor* Actor : AllActors)
+    {
+        if (!Actor)
+        {
+            continue;
+        }
+
+        if (Actor->GetName() == ActorName)
+        {
+            return Actor;
+        }
+
+#if WITH_EDITOR
+        if (Actor->GetActorLabel() == ActorName)
+        {
+            return Actor;
+        }
+#endif
+    }
+
+    return nullptr;
+}
+
+UMeshComponent* FindMeshComponentByName(AActor* Actor, const FString& ComponentName)
+{
+    if (!Actor)
+    {
+        return nullptr;
+    }
+
+    TInlineComponentArray<UMeshComponent*> MeshComponents(Actor);
+    for (UMeshComponent* MeshComponent : MeshComponents)
+    {
+        if (MeshComponent && MeshComponent->GetName() == ComponentName)
+        {
+            return MeshComponent;
+        }
+    }
+
+    return nullptr;
+}
+
+UMeshComponent* FindFirstMeshComponent(AActor* Actor)
+{
+    if (!Actor)
+    {
+        return nullptr;
+    }
+
+    TInlineComponentArray<UMeshComponent*> MeshComponents(Actor);
+    for (UMeshComponent* MeshComponent : MeshComponents)
+    {
+        if (MeshComponent)
+        {
+            return MeshComponent;
+        }
+    }
+
+    return nullptr;
+}
+
+UClass* ResolveActorClass(const FString& ActorType, const FString& ClassPath)
+{
+    auto TryLoadActorClass = [](const FString& CandidatePath) -> UClass*
+    {
+        return CandidatePath.IsEmpty() ? nullptr : LoadClass<AActor>(nullptr, *CandidatePath);
+    };
+
+    auto NormalizeGameClassPath = [](const FString& CandidatePath) -> FString
+    {
+        if (!CandidatePath.StartsWith(TEXT("/Game/")) || CandidatePath.EndsWith(TEXT("_C")))
+        {
+            return CandidatePath;
+        }
+
+        if (CandidatePath.Contains(TEXT(".")))
+        {
+            return CandidatePath + TEXT("_C");
+        }
+
+        const FString AssetName = FPackageName::GetLongPackageAssetName(CandidatePath);
+        return CandidatePath + TEXT(".") + AssetName + TEXT("_C");
+    };
+
+    if (!ClassPath.IsEmpty())
+    {
+        if (UClass* ExplicitClass = TryLoadActorClass(ClassPath))
+        {
+            return ExplicitClass;
+        }
+
+        if (UClass* NormalizedGameClass = TryLoadActorClass(NormalizeGameClassPath(ClassPath)))
+        {
+            return NormalizedGameClass;
+        }
+    }
+
+    struct FActorAlias
+    {
+        const TCHAR* Alias;
+        const TCHAR* ClassPath;
+    };
+
+    static const FActorAlias ActorAliases[] = {
+        {TEXT("Actor"), TEXT("/Script/Engine.Actor")},
+        {TEXT("StaticMeshActor"), TEXT("/Script/Engine.StaticMeshActor")},
+        {TEXT("PointLight"), TEXT("/Script/Engine.PointLight")},
+        {TEXT("SpotLight"), TEXT("/Script/Engine.SpotLight")},
+        {TEXT("DirectionalLight"), TEXT("/Script/Engine.DirectionalLight")},
+        {TEXT("CameraActor"), TEXT("/Script/Engine.CameraActor")},
+        {TEXT("SkyLight"), TEXT("/Script/Engine.SkyLight")},
+        {TEXT("ExponentialHeightFog"), TEXT("/Script/Engine.ExponentialHeightFog")},
+        {TEXT("SkyAtmosphere"), TEXT("/Script/Engine.SkyAtmosphere")},
+        {TEXT("DecalActor"), TEXT("/Script/Engine.DecalActor")},
+        {TEXT("PostProcessVolume"), TEXT("/Script/Engine.PostProcessVolume")},
+        {TEXT("CineCameraActor"), TEXT("/Script/CinematicCamera.CineCameraActor")},
+    };
+
+    if (ActorType.IsEmpty())
+    {
+        return AActor::StaticClass();
+    }
+
+    for (const FActorAlias& Alias : ActorAliases)
+    {
+        if (ActorType.Equals(Alias.Alias, ESearchCase::IgnoreCase))
+        {
+            if (UClass* AliasedClass = TryLoadActorClass(Alias.ClassPath))
+            {
+                return AliasedClass;
+            }
+        }
+    }
+
+    if (ActorType.StartsWith(TEXT("/Script/")) || ActorType.StartsWith(TEXT("/Game/")))
+    {
+        if (UClass* PathClass = TryLoadActorClass(ActorType))
+        {
+            return PathClass;
+        }
+
+        if (UClass* NormalizedPathClass = TryLoadActorClass(NormalizeGameClassPath(ActorType)))
+        {
+            return NormalizedPathClass;
+        }
+    }
+
+    TArray<FString> CandidateNames;
+    CandidateNames.Add(ActorType);
+    if (!ActorType.StartsWith(TEXT("A")))
+    {
+        CandidateNames.Add(TEXT("A") + ActorType);
+    }
+
+    for (const FString& CandidateName : CandidateNames)
+    {
+        for (TObjectIterator<UClass> It; It; ++It)
+        {
+            UClass* CandidateClass = *It;
+            if (CandidateClass
+                && CandidateClass->IsChildOf(AActor::StaticClass())
+                && CandidateClass->GetName().Equals(CandidateName, ESearchCase::IgnoreCase))
+            {
+                return CandidateClass;
+            }
+        }
+    }
+
+    return nullptr;
+}
+}
+
+FUnrealMCPEditorCommands::FUnrealMCPEditorCommands()
+{
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleCommand(const FString& CommandType, const TSharedPtr<FJsonObject>& Params)
+{
+    // Actor manipulation commands
+    if (CommandType == TEXT("get_actors_in_level"))
+    {
+        return HandleGetActorsInLevel(Params);
+    }
+    else if (CommandType == TEXT("find_actors_by_name"))
+    {
+        return HandleFindActorsByName(Params);
+    }
+    else if (CommandType == TEXT("spawn_actor") || CommandType == TEXT("create_actor"))
+    {
+        if (CommandType == TEXT("create_actor"))
+        {
+            UE_LOG(LogTemp, Warning, TEXT("'create_actor' command is deprecated and will be removed in a future version. Please use 'spawn_actor' instead."));
+        }
+        return HandleSpawnActor(Params);
+    }
+    else if (CommandType == TEXT("delete_actor"))
+    {
+        return HandleDeleteActor(Params);
+    }
+    else if (CommandType == TEXT("set_actor_transform"))
+    {
+        return HandleSetActorTransform(Params);
+    }
+    else if (CommandType == TEXT("get_actor_properties"))
+    {
+        return HandleGetActorProperties(Params);
+    }
+    else if (CommandType == TEXT("set_actor_property"))
+    {
+        return HandleSetActorProperty(Params);
+    }
+    // Blueprint actor spawning
+    else if (CommandType == TEXT("spawn_blueprint_actor"))
+    {
+        return HandleSpawnBlueprintActor(Params);
+    }
+    // Editor viewport commands
+    else if (CommandType == TEXT("focus_viewport"))
+    {
+        return HandleFocusViewport(Params);
+    }
+    else if (CommandType == TEXT("take_screenshot"))
+    {
+        return HandleTakeScreenshot(Params);
+    }
+    else if (CommandType == TEXT("import_asset"))
+    {
+        return HandleImportAsset(Params);
+    }
+    else if (CommandType == TEXT("list_assets"))
+    {
+        return HandleListAssets(Params);
+    }
+    else if (CommandType == TEXT("inspect_asset"))
+    {
+        return HandleInspectAsset(Params);
+    }
+    else if (CommandType == TEXT("get_available_materials"))
+    {
+        return HandleGetAvailableMaterials(Params);
+    }
+    else if (CommandType == TEXT("duplicate_asset"))
+    {
+        return HandleDuplicateAsset(Params);
+    }
+    else if (CommandType == TEXT("create_material_instance"))
+    {
+        return HandleCreateMaterialInstance(Params);
+    }
+    else if (CommandType == TEXT("set_material_instance_parameter"))
+    {
+        return HandleSetMaterialInstanceParameter(Params);
+    }
+    else if (CommandType == TEXT("apply_material_to_actor"))
+    {
+        return HandleApplyMaterialToActor(Params);
+    }
+    // World settings commands
+    else if (CommandType == TEXT("set_world_settings"))
+    {
+        return HandleSetWorldSettings(Params);
+    }
+
+    return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Unknown editor command: %s"), *CommandType));
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleListAssets(const TSharedPtr<FJsonObject>& Params)
+{
+    FString SearchPath = TEXT("/Game");
+    Params->TryGetStringField(TEXT("search_path"), SearchPath);
+
+    FString ClassName;
+    Params->TryGetStringField(TEXT("class_name"), ClassName);
+
+    bool bRecursive = true;
+    Params->TryGetBoolField(TEXT("recursive"), bRecursive);
+
+    bool bIncludeEngineAssets = false;
+    Params->TryGetBoolField(TEXT("include_engine_assets"), bIncludeEngineAssets);
+
+    FARFilter Filter;
+    Filter.bRecursivePaths = bRecursive;
+
+    if (!SearchPath.IsEmpty())
+    {
+        Filter.PackagePaths.Add(*SearchPath);
+    }
+
+    if (bIncludeEngineAssets && !SearchPath.StartsWith(TEXT("/Engine")))
+    {
+        Filter.PackagePaths.Add(TEXT("/Engine"));
+    }
+
+    FAssetRegistryModule& AssetRegistryModule =
+        FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry"));
+
+    TArray<FAssetData> AssetDataList;
+    AssetRegistryModule.Get().GetAssets(Filter, AssetDataList);
+
+    TArray<TSharedPtr<FJsonValue>> AssetArray;
+    for (const FAssetData& AssetData : AssetDataList)
+    {
+        const FString AssetClassName = AssetData.AssetClassPath.GetAssetName().ToString();
+        if (!ClassName.IsEmpty() && !AssetClassName.Equals(ClassName, ESearchCase::IgnoreCase))
+        {
+            continue;
+        }
+
+        TSharedPtr<FJsonObject> AssetObject = MakeShared<FJsonObject>();
+        AssetObject->SetStringField(TEXT("name"), AssetData.AssetName.ToString());
+        AssetObject->SetStringField(TEXT("path"), AssetData.GetSoftObjectPath().ToString());
+        AssetObject->SetStringField(TEXT("asset_path"), AssetData.PackageName.ToString());
+        AssetObject->SetStringField(TEXT("package_name"), AssetData.PackageName.ToString());
+        AssetObject->SetStringField(TEXT("class"), AssetClassName);
+        AssetObject->SetStringField(TEXT("class_path"), AssetData.AssetClassPath.ToString());
+        AssetArray.Add(MakeShared<FJsonValueObject>(AssetObject));
+    }
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetArrayField(TEXT("assets"), AssetArray);
+    ResultObj->SetNumberField(TEXT("count"), AssetArray.Num());
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleInspectAsset(const TSharedPtr<FJsonObject>& Params)
+{
+    FString AssetPath;
+    if (!Params->TryGetStringField(TEXT("asset_path"), AssetPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'asset_path' parameter"));
+    }
+
+    if (!AssetPath.Contains(TEXT(".")))
+    {
+        const FString AssetName = FPackageName::GetLongPackageAssetName(AssetPath);
+        AssetPath = AssetPath + TEXT(".") + AssetName;
+    }
+
+    FAssetRegistryModule& AssetRegistryModule =
+        FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry"));
+
+    const FAssetData AssetData = AssetRegistryModule.Get().GetAssetByObjectPath(FSoftObjectPath(AssetPath));
+    if (!AssetData.IsValid())
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Asset not found: %s"), *AssetPath));
+    }
+
+    UObject* LoadedAsset = UEditorAssetLibrary::LoadAsset(AssetPath);
+    if (!LoadedAsset)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Failed to load asset: %s"), *AssetPath));
+    }
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetStringField(TEXT("name"), AssetData.AssetName.ToString());
+    ResultObj->SetStringField(TEXT("path"), AssetData.GetSoftObjectPath().ToString());
+    ResultObj->SetStringField(TEXT("asset_path"), AssetData.PackageName.ToString());
+    ResultObj->SetStringField(TEXT("package_name"), AssetData.PackageName.ToString());
+    ResultObj->SetStringField(TEXT("class"), AssetData.AssetClassPath.GetAssetName().ToString());
+    ResultObj->SetStringField(TEXT("class_path"), AssetData.AssetClassPath.ToString());
+    ResultObj->SetStringField(TEXT("loaded_class"), LoadedAsset->GetClass()->GetName());
+
+    TSharedPtr<FJsonObject> TagsObject = MakeShared<FJsonObject>();
+    for (const auto& TagPair : AssetData.TagsAndValues)
+    {
+        TagsObject->SetStringField(TagPair.Key.ToString(), TagPair.Value.AsString());
+    }
+    ResultObj->SetObjectField(TEXT("tags"), TagsObject);
+
+    TArray<FName> Dependencies;
+    AssetRegistryModule.Get().GetDependencies(AssetData.PackageName, Dependencies);
+    TArray<TSharedPtr<FJsonValue>> DependencyArray;
+    for (const FName& Dependency : Dependencies)
+    {
+        DependencyArray.Add(MakeShared<FJsonValueString>(Dependency.ToString()));
+    }
+    ResultObj->SetArrayField(TEXT("dependencies"), DependencyArray);
+
+    TArray<FName> Referencers;
+    AssetRegistryModule.Get().GetReferencers(AssetData.PackageName, Referencers);
+    TArray<TSharedPtr<FJsonValue>> ReferencerArray;
+    for (const FName& Referencer : Referencers)
+    {
+        ReferencerArray.Add(MakeShared<FJsonValueString>(Referencer.ToString()));
+    }
+    ResultObj->SetArrayField(TEXT("referencers"), ReferencerArray);
+
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleGetAvailableMaterials(const TSharedPtr<FJsonObject>& Params)
+{
+    FString SearchPath = TEXT("/Game");
+    Params->TryGetStringField(TEXT("search_path"), SearchPath);
+
+    bool bIncludeEngineMaterials = false;
+    Params->TryGetBoolField(TEXT("include_engine_materials"), bIncludeEngineMaterials);
+
+    FARFilter Filter;
+    Filter.bRecursiveClasses = true;
+    Filter.bRecursivePaths = true;
+    Filter.ClassPaths.Add(UMaterialInterface::StaticClass()->GetClassPathName());
+
+    if (!SearchPath.IsEmpty())
+    {
+        Filter.PackagePaths.Add(*SearchPath);
+    }
+
+    if (bIncludeEngineMaterials && !SearchPath.StartsWith(TEXT("/Engine")))
+    {
+        Filter.PackagePaths.Add(TEXT("/Engine"));
+    }
+
+    FAssetRegistryModule& AssetRegistryModule =
+        FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry"));
+
+    TArray<FAssetData> AssetDataList;
+    AssetRegistryModule.Get().GetAssets(Filter, AssetDataList);
+
+    TArray<TSharedPtr<FJsonValue>> MaterialArray;
+    for (const FAssetData& AssetData : AssetDataList)
+    {
+        TSharedPtr<FJsonObject> MaterialObject = MakeShared<FJsonObject>();
+        MaterialObject->SetStringField(TEXT("name"), AssetData.AssetName.ToString());
+        MaterialObject->SetStringField(TEXT("path"), AssetData.GetSoftObjectPath().ToString());
+        MaterialObject->SetStringField(TEXT("asset_path"), AssetData.PackageName.ToString());
+        MaterialObject->SetStringField(TEXT("class"), AssetData.AssetClassPath.ToString());
+        MaterialArray.Add(MakeShared<FJsonValueObject>(MaterialObject));
+    }
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetArrayField(TEXT("materials"), MaterialArray);
+    ResultObj->SetNumberField(TEXT("count"), MaterialArray.Num());
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleDuplicateAsset(const TSharedPtr<FJsonObject>& Params)
+{
+    FString SourcePath;
+    if (!Params->TryGetStringField(TEXT("source_path"), SourcePath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'source_path' parameter"));
+    }
+
+    FString DestinationPath;
+    if (!Params->TryGetStringField(TEXT("destination_path"), DestinationPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'destination_path' parameter"));
+    }
+
+    FString DestinationName;
+    if (!Params->TryGetStringField(TEXT("destination_name"), DestinationName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'destination_name' parameter"));
+    }
+
+    if (!UEditorAssetLibrary::DoesAssetExist(SourcePath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Source asset not found: %s"), *SourcePath));
+    }
+
+    UEditorAssetLibrary::MakeDirectory(DestinationPath);
+    const FString DestinationAssetPath = DestinationPath + TEXT("/") + DestinationName;
+
+    if (!UEditorAssetLibrary::DuplicateAsset(SourcePath, DestinationAssetPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Failed to duplicate asset to: %s"), *DestinationAssetPath));
+    }
+
+    UEditorAssetLibrary::SaveAsset(DestinationAssetPath, false);
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("source_path"), SourcePath);
+    ResultObj->SetStringField(TEXT("asset_path"), DestinationAssetPath);
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleCreateMaterialInstance(const TSharedPtr<FJsonObject>& Params)
+{
+    FString SourceMaterialPath;
+    if (!Params->TryGetStringField(TEXT("source_material_path"), SourceMaterialPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'source_material_path' parameter"));
+    }
+
+    FString DestinationPath;
+    if (!Params->TryGetStringField(TEXT("destination_path"), DestinationPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'destination_path' parameter"));
+    }
+
+    FString DestinationName;
+    if (!Params->TryGetStringField(TEXT("destination_name"), DestinationName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'destination_name' parameter"));
+    }
+
+    UObject* ParentAsset = UEditorAssetLibrary::LoadAsset(SourceMaterialPath);
+    UMaterialInterface* ParentMaterial = Cast<UMaterialInterface>(ParentAsset);
+    if (!ParentMaterial)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Asset is not a material interface: %s"), *SourceMaterialPath));
+    }
+
+    UEditorAssetLibrary::MakeDirectory(DestinationPath);
+
+    UMaterialInstanceConstantFactoryNew* Factory = NewObject<UMaterialInstanceConstantFactoryNew>();
+    Factory->InitialParent = ParentMaterial;
+
+    FAssetToolsModule& AssetToolsModule = FModuleManager::LoadModuleChecked<FAssetToolsModule>(TEXT("AssetTools"));
+    UObject* CreatedAsset = AssetToolsModule.Get().CreateAsset(
+        DestinationName,
+        DestinationPath,
+        UMaterialInstanceConstant::StaticClass(),
+        Factory);
+
+    UMaterialInstanceConstant* MaterialInstance = Cast<UMaterialInstanceConstant>(CreatedAsset);
+    if (!MaterialInstance)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to create material instance"));
+    }
+
+    const FString AssetPath = DestinationPath + TEXT("/") + DestinationName;
+    UEditorAssetLibrary::SaveAsset(AssetPath, false);
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("material_instance_path"), MaterialInstance->GetPathName());
+    ResultObj->SetStringField(TEXT("parent_material_path"), SourceMaterialPath);
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSetMaterialInstanceParameter(const TSharedPtr<FJsonObject>& Params)
+{
+    FString MaterialInstancePath;
+    if (!Params->TryGetStringField(TEXT("material_instance_path"), MaterialInstancePath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'material_instance_path' parameter"));
+    }
+
+    FString ParameterName;
+    if (!Params->TryGetStringField(TEXT("parameter_name"), ParameterName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'parameter_name' parameter"));
+    }
+
+    FString ParameterType;
+    if (!Params->TryGetStringField(TEXT("parameter_type"), ParameterType))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'parameter_type' parameter"));
+    }
+
+    UObject* MaterialAsset = UEditorAssetLibrary::LoadAsset(MaterialInstancePath);
+    UMaterialInstanceConstant* MaterialInstance = Cast<UMaterialInstanceConstant>(MaterialAsset);
+    if (!MaterialInstance)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Asset is not a material instance constant: %s"), *MaterialInstancePath));
+    }
+
+    const FName ParamFName(*ParameterName);
+    const FString LowerType = ParameterType.ToLower();
+
+    if (LowerType == TEXT("scalar"))
+    {
+        double ScalarValue = 0.0;
+        if (!Params->TryGetNumberField(TEXT("value"), ScalarValue))
+        {
+            return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing numeric 'value' for scalar parameter"));
+        }
+
+        UMaterialEditingLibrary::SetMaterialInstanceScalarParameterValue(MaterialInstance, ParamFName, (float)ScalarValue);
+    }
+    else if (LowerType == TEXT("vector") || LowerType == TEXT("color"))
+    {
+        const TArray<TSharedPtr<FJsonValue>>* ColorArray = nullptr;
+        if (!Params->TryGetArrayField(TEXT("value"), ColorArray) || ColorArray->Num() < 3)
+        {
+            return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Vector parameter 'value' must be an array of 3 or 4 numbers"));
+        }
+
+        const float R = (float)(*ColorArray)[0]->AsNumber();
+        const float G = (float)(*ColorArray)[1]->AsNumber();
+        const float B = (float)(*ColorArray)[2]->AsNumber();
+        const float A = ColorArray->Num() > 3 ? (float)(*ColorArray)[3]->AsNumber() : 1.0f;
+
+        UMaterialEditingLibrary::SetMaterialInstanceVectorParameterValue(MaterialInstance, ParamFName, FLinearColor(R, G, B, A));
+    }
+    else if (LowerType == TEXT("texture"))
+    {
+        FString TexturePath;
+        if (!Params->TryGetStringField(TEXT("texture_path"), TexturePath))
+        {
+            return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'texture_path' for texture parameter"));
+        }
+
+        UObject* TextureAsset = UEditorAssetLibrary::LoadAsset(TexturePath);
+        UTexture* Texture = Cast<UTexture>(TextureAsset);
+        if (!Texture)
+        {
+            return FUnrealMCPCommonUtils::CreateErrorResponse(
+                FString::Printf(TEXT("Asset is not a texture: %s"), *TexturePath));
+        }
+
+        UMaterialEditingLibrary::SetMaterialInstanceTextureParameterValue(MaterialInstance, ParamFName, Texture);
+    }
+    else
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("parameter_type must be one of: scalar, vector, texture"));
+    }
+
+    MaterialInstance->PostEditChange();
+    MaterialInstance->MarkPackageDirty();
+    UEditorAssetLibrary::SaveLoadedAsset(MaterialInstance, false);
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("material_instance_path"), MaterialInstancePath);
+    ResultObj->SetStringField(TEXT("parameter_name"), ParameterName);
+    ResultObj->SetStringField(TEXT("parameter_type"), LowerType);
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleApplyMaterialToActor(const TSharedPtr<FJsonObject>& Params)
+{
+    FString ActorName;
+    if (!Params->TryGetStringField(TEXT("actor_name"), ActorName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'actor_name' parameter"));
+    }
+
+    FString MaterialPath;
+    if (!Params->TryGetStringField(TEXT("material_path"), MaterialPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'material_path' parameter"));
+    }
+
+    int32 MaterialSlot = 0;
+    Params->TryGetNumberField(TEXT("material_slot"), MaterialSlot);
+
+    FString ComponentName;
+    Params->TryGetStringField(TEXT("component_name"), ComponentName);
+
+    AActor* Actor = FindActorByNameExact(ActorName);
+    if (!Actor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Actor not found: %s"), *ActorName));
+    }
+
+    UObject* MaterialAsset = UEditorAssetLibrary::LoadAsset(MaterialPath);
+    UMaterialInterface* Material = Cast<UMaterialInterface>(MaterialAsset);
+    if (!Material)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Asset is not a material interface: %s"), *MaterialPath));
+    }
+
+    UMeshComponent* MeshComponent = ComponentName.IsEmpty()
+        ? FindFirstMeshComponent(Actor)
+        : FindMeshComponentByName(Actor, ComponentName);
+
+    if (!MeshComponent)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("No matching mesh component found on actor"));
+    }
+
+    MeshComponent->Modify();
+    MeshComponent->SetMaterial(MaterialSlot, Material);
+    MeshComponent->MarkRenderStateDirty();
+    Actor->MarkPackageDirty();
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("actor_name"), ActorName);
+    ResultObj->SetStringField(TEXT("component_name"), MeshComponent->GetName());
+    ResultObj->SetStringField(TEXT("material_path"), MaterialPath);
+    ResultObj->SetNumberField(TEXT("material_slot"), MaterialSlot);
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleImportAsset(const TSharedPtr<FJsonObject>& Params)
+{
+    FString SourceFilename;
+    if (!Params->TryGetStringField(TEXT("source_filename"), SourceFilename))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'source_filename' parameter"));
+    }
+
+    FString DestinationPath = TEXT("/Game/Imported");
+    Params->TryGetStringField(TEXT("destination_path"), DestinationPath);
+
+    FString DestinationName;
+    Params->TryGetStringField(TEXT("destination_name"), DestinationName);
+
+    bool bReplaceExisting = true;
+    Params->TryGetBoolField(TEXT("replace_existing"), bReplaceExisting);
+
+    if (!FPaths::FileExists(SourceFilename))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Source file does not exist: %s"), *SourceFilename));
+    }
+
+    if (!DestinationPath.StartsWith(TEXT("/Game")))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("destination_path must start with /Game"));
+    }
+
+    UEditorAssetLibrary::MakeDirectory(DestinationPath);
+
+    UAssetImportTask* ImportTask = NewObject<UAssetImportTask>();
+    ImportTask->Filename = SourceFilename;
+    ImportTask->DestinationPath = DestinationPath;
+    ImportTask->bAutomated = true;
+    ImportTask->bSave = true;
+    ImportTask->bReplaceExisting = bReplaceExisting;
+    ImportTask->bReplaceExistingSettings = bReplaceExisting;
+
+    if (!DestinationName.IsEmpty())
+    {
+        ImportTask->DestinationName = DestinationName;
+    }
+
+    const FString FileExtension = FPaths::GetExtension(SourceFilename).ToLower();
+    if (FileExtension == TEXT("fbx"))
+    {
+        UFbxImportUI* FbxImportOptions = NewObject<UFbxImportUI>();
+        FbxImportOptions->bAutomatedImportShouldDetectType = false;
+        FbxImportOptions->MeshTypeToImport = FBXIT_StaticMesh;
+        FbxImportOptions->bImportMesh = true;
+        FbxImportOptions->bImportAsSkeletal = false;
+        FbxImportOptions->bImportAnimations = false;
+        FbxImportOptions->bCreatePhysicsAsset = false;
+        FbxImportOptions->bImportMaterials = true;
+        FbxImportOptions->bImportTextures = true;
+
+        if (FbxImportOptions->StaticMeshImportData)
+        {
+            FbxImportOptions->StaticMeshImportData->bCombineMeshes = true;
+            FbxImportOptions->StaticMeshImportData->bAutoGenerateCollision = false;
+        }
+
+        ImportTask->Options = FbxImportOptions;
+    }
+
+    FAssetToolsModule& AssetToolsModule = FModuleManager::LoadModuleChecked<FAssetToolsModule>(TEXT("AssetTools"));
+    TArray<UAssetImportTask*> Tasks;
+    Tasks.Add(ImportTask);
+    AssetToolsModule.Get().ImportAssetTasks(Tasks);
+
+    TArray<TSharedPtr<FJsonValue>> ImportedPaths;
+    for (const FString& ImportedObjectPath : ImportTask->ImportedObjectPaths)
+    {
+        ImportedPaths.Add(MakeShared<FJsonValueString>(ImportedObjectPath));
+    }
+
+    if (ImportedPaths.Num() == 0)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Import finished but no assets were reported as imported"));
+    }
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("source_filename"), SourceFilename);
+    ResultObj->SetStringField(TEXT("destination_path"), DestinationPath);
+    ResultObj->SetArrayField(TEXT("imported_object_paths"), ImportedPaths);
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleGetActorsInLevel(const TSharedPtr<FJsonObject>& Params)
+{
+    TArray<AActor*> AllActors;
+    UGameplayStatics::GetAllActorsOfClass(GWorld, AActor::StaticClass(), AllActors);
+    
+    TArray<TSharedPtr<FJsonValue>> ActorArray;
+    for (AActor* Actor : AllActors)
+    {
+        if (Actor)
+        {
+            ActorArray.Add(FUnrealMCPCommonUtils::ActorToJson(Actor));
+        }
+    }
+    
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetArrayField(TEXT("actors"), ActorArray);
+    
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleFindActorsByName(const TSharedPtr<FJsonObject>& Params)
+{
+    FString Pattern;
+    if (!Params->TryGetStringField(TEXT("pattern"), Pattern))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'pattern' parameter"));
+    }
+    
+    TArray<AActor*> AllActors;
+    UGameplayStatics::GetAllActorsOfClass(GWorld, AActor::StaticClass(), AllActors);
+    
+    TArray<TSharedPtr<FJsonValue>> MatchingActors;
+    for (AActor* Actor : AllActors)
+    {
+        if (Actor && Actor->GetName().Contains(Pattern))
+        {
+            MatchingActors.Add(FUnrealMCPCommonUtils::ActorToJson(Actor));
+        }
+    }
+    
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetArrayField(TEXT("actors"), MatchingActors);
+    
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSpawnActor(const TSharedPtr<FJsonObject>& Params)
+{
+    // Get required parameters
+    FString ActorType;
+    if (!Params->TryGetStringField(TEXT("type"), ActorType))
+    {
+        ActorType = TEXT("Actor");
+    }
+
+    FString ClassPath;
+    Params->TryGetStringField(TEXT("class_path"), ClassPath);
+
+    // Get actor name (required parameter)
+    FString ActorName;
+    if (!Params->TryGetStringField(TEXT("name"), ActorName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'name' parameter"));
+    }
+
+    // Get optional transform parameters
+    FVector Location(0.0f, 0.0f, 0.0f);
+    FRotator Rotation(0.0f, 0.0f, 0.0f);
+    FVector Scale(1.0f, 1.0f, 1.0f);
+
+    if (Params->HasField(TEXT("location")))
+    {
+        Location = FUnrealMCPCommonUtils::GetVectorFromJson(Params, TEXT("location"));
+    }
+    if (Params->HasField(TEXT("rotation")))
+    {
+        Rotation = FUnrealMCPCommonUtils::GetRotatorFromJson(Params, TEXT("rotation"));
+    }
+    if (Params->HasField(TEXT("scale")))
+    {
+        Scale = FUnrealMCPCommonUtils::GetVectorFromJson(Params, TEXT("scale"));
+    }
+
+    // Create the actor based on type
+    AActor* NewActor = nullptr;
+    UWorld* World = GEditor->GetEditorWorldContext().World();
+
+    if (!World)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to get editor world"));
+    }
+
+    // Check if an actor with this name already exists
+    TArray<AActor*> AllActors;
+    UGameplayStatics::GetAllActorsOfClass(World, AActor::StaticClass(), AllActors);
+    for (AActor* Actor : AllActors)
+    {
+        if (Actor && Actor->GetName() == ActorName)
+        {
+            return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Actor with name '%s' already exists"), *ActorName));
+        }
+    }
+
+    FActorSpawnParameters SpawnParams;
+    SpawnParams.Name = *ActorName;
+
+    // Read optional static_mesh parameter (defaults to Cube for StaticMeshActor)
+    FString StaticMeshPath;
+    if (!Params->TryGetStringField(TEXT("static_mesh"), StaticMeshPath))
+    {
+        StaticMeshPath = TEXT("/Engine/BasicShapes/Cube.Cube");
+    }
+
+    UClass* ResolvedActorClass = ResolveActorClass(ActorType, ClassPath);
+    if (!ResolvedActorClass)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Unknown actor type or class path: type='%s', class_path='%s'"), *ActorType, *ClassPath));
+    }
+
+    if (ResolvedActorClass->IsChildOf(AStaticMeshActor::StaticClass()))
+    {
+        NewActor = World->SpawnActor<AActor>(ResolvedActorClass, Location, Rotation, SpawnParams);
+        if (NewActor)
+        {
+            AStaticMeshActor* MeshActor = Cast<AStaticMeshActor>(NewActor);
+            if (MeshActor && MeshActor->GetStaticMeshComponent())
+            {
+                UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *StaticMeshPath);
+                if (Mesh)
+                {
+                    MeshActor->GetStaticMeshComponent()->SetStaticMesh(Mesh);
+                }
+            }
+        }
+    }
+    else
+    {
+        NewActor = World->SpawnActor<AActor>(ResolvedActorClass, Location, Rotation, SpawnParams);
+    }
+
+    if (NewActor)
+    {
+        // Set scale (since SpawnActor only takes location and rotation)
+        FTransform Transform = NewActor->GetTransform();
+        Transform.SetScale3D(Scale);
+        NewActor->SetActorTransform(Transform);
+
+        // Return the created actor's details
+        return FUnrealMCPCommonUtils::ActorToJsonObject(NewActor, true);
+    }
+
+    return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to create actor"));
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleDeleteActor(const TSharedPtr<FJsonObject>& Params)
+{
+    FString ActorName;
+    if (!Params->TryGetStringField(TEXT("name"), ActorName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'name' parameter"));
+    }
+
+    TArray<AActor*> AllActors;
+    UGameplayStatics::GetAllActorsOfClass(GWorld, AActor::StaticClass(), AllActors);
+    
+    for (AActor* Actor : AllActors)
+    {
+        if (Actor && Actor->GetName() == ActorName)
+        {
+            // Store actor info before deletion for the response
+            TSharedPtr<FJsonObject> ActorInfo = FUnrealMCPCommonUtils::ActorToJsonObject(Actor);
+            
+            // Delete the actor
+            Actor->Destroy();
+            
+            TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+            ResultObj->SetObjectField(TEXT("deleted_actor"), ActorInfo);
+            return ResultObj;
+        }
+    }
+    
+    return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Actor not found: %s"), *ActorName));
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSetActorTransform(const TSharedPtr<FJsonObject>& Params)
+{
+    // Get actor name
+    FString ActorName;
+    if (!Params->TryGetStringField(TEXT("name"), ActorName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'name' parameter"));
+    }
+
+    // Find the actor
+    AActor* TargetActor = nullptr;
+    TArray<AActor*> AllActors;
+    UGameplayStatics::GetAllActorsOfClass(GWorld, AActor::StaticClass(), AllActors);
+    
+    for (AActor* Actor : AllActors)
+    {
+        if (Actor && Actor->GetName() == ActorName)
+        {
+            TargetActor = Actor;
+            break;
+        }
+    }
+
+    if (!TargetActor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Actor not found: %s"), *ActorName));
+    }
+
+    // Get transform parameters
+    FTransform NewTransform = TargetActor->GetTransform();
+
+    if (Params->HasField(TEXT("location")))
+    {
+        NewTransform.SetLocation(FUnrealMCPCommonUtils::GetVectorFromJson(Params, TEXT("location")));
+    }
+    if (Params->HasField(TEXT("rotation")))
+    {
+        NewTransform.SetRotation(FQuat(FUnrealMCPCommonUtils::GetRotatorFromJson(Params, TEXT("rotation"))));
+    }
+    if (Params->HasField(TEXT("scale")))
+    {
+        NewTransform.SetScale3D(FUnrealMCPCommonUtils::GetVectorFromJson(Params, TEXT("scale")));
+    }
+
+    // Set the new transform
+    TargetActor->SetActorTransform(NewTransform);
+
+    // Return updated actor info
+    return FUnrealMCPCommonUtils::ActorToJsonObject(TargetActor, true);
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleGetActorProperties(const TSharedPtr<FJsonObject>& Params)
+{
+    // Get actor name
+    FString ActorName;
+    if (!Params->TryGetStringField(TEXT("name"), ActorName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'name' parameter"));
+    }
+
+    // Find the actor
+    AActor* TargetActor = nullptr;
+    TArray<AActor*> AllActors;
+    UGameplayStatics::GetAllActorsOfClass(GWorld, AActor::StaticClass(), AllActors);
+    
+    for (AActor* Actor : AllActors)
+    {
+        if (Actor && Actor->GetName() == ActorName)
+        {
+            TargetActor = Actor;
+            break;
+        }
+    }
+
+    if (!TargetActor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Actor not found: %s"), *ActorName));
+    }
+
+    // Always return detailed properties for this command
+    return FUnrealMCPCommonUtils::ActorToJsonObject(TargetActor, true);
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSetActorProperty(const TSharedPtr<FJsonObject>& Params)
+{
+    // Get actor name
+    FString ActorName;
+    if (!Params->TryGetStringField(TEXT("name"), ActorName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'name' parameter"));
+    }
+
+    // Find the actor
+    AActor* TargetActor = nullptr;
+    TArray<AActor*> AllActors;
+    UGameplayStatics::GetAllActorsOfClass(GWorld, AActor::StaticClass(), AllActors);
+    
+    for (AActor* Actor : AllActors)
+    {
+        if (Actor && Actor->GetName() == ActorName)
+        {
+            TargetActor = Actor;
+            break;
+        }
+    }
+
+    if (!TargetActor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Actor not found: %s"), *ActorName));
+    }
+
+    // Get property name
+    FString PropertyName;
+    if (!Params->TryGetStringField(TEXT("property_name"), PropertyName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'property_name' parameter"));
+    }
+
+    // Get property value
+    if (!Params->HasField(TEXT("property_value")))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'property_value' parameter"));
+    }
+    
+    TSharedPtr<FJsonValue> PropertyValue = Params->Values.FindRef(TEXT("property_value"));
+    
+    // Set the property using our utility function
+    FString ErrorMessage;
+    if (FUnrealMCPCommonUtils::SetObjectProperty(TargetActor, PropertyName, PropertyValue, ErrorMessage))
+    {
+        // Property set successfully
+        TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+        ResultObj->SetStringField(TEXT("actor"), ActorName);
+        ResultObj->SetStringField(TEXT("property"), PropertyName);
+        ResultObj->SetBoolField(TEXT("success"), true);
+        
+        // Also include the full actor details
+        ResultObj->SetObjectField(TEXT("actor_details"), FUnrealMCPCommonUtils::ActorToJsonObject(TargetActor, true));
+        return ResultObj;
+    }
+    else
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(ErrorMessage);
+    }
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSpawnBlueprintActor(const TSharedPtr<FJsonObject>& Params)
+{
+    // Get required parameters
+    FString BlueprintName;
+    if (!Params->TryGetStringField(TEXT("blueprint_name"), BlueprintName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'blueprint_name' parameter"));
+    }
+
+    FString ActorName;
+    if (!Params->TryGetStringField(TEXT("actor_name"), ActorName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'actor_name' parameter"));
+    }
+
+    // Find the blueprint
+    if (BlueprintName.IsEmpty())
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Blueprint name is empty"));
+    }
+
+    FString Root      = TEXT("/Game/Blueprints/");
+    FString AssetPath = Root + BlueprintName;
+
+    if (!FPackageName::DoesPackageExist(AssetPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Blueprint '%s' not found – it must reside under /Game/Blueprints"), *BlueprintName));
+    }
+
+    UBlueprint* Blueprint = LoadObject<UBlueprint>(nullptr, *AssetPath);
+    if (!Blueprint)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Blueprint not found: %s"), *BlueprintName));
+    }
+
+    // Get transform parameters
+    FVector Location(0.0f, 0.0f, 0.0f);
+    FRotator Rotation(0.0f, 0.0f, 0.0f);
+    FVector Scale(1.0f, 1.0f, 1.0f);
+
+    if (Params->HasField(TEXT("location")))
+    {
+        Location = FUnrealMCPCommonUtils::GetVectorFromJson(Params, TEXT("location"));
+    }
+    if (Params->HasField(TEXT("rotation")))
+    {
+        Rotation = FUnrealMCPCommonUtils::GetRotatorFromJson(Params, TEXT("rotation"));
+    }
+    if (Params->HasField(TEXT("scale")))
+    {
+        Scale = FUnrealMCPCommonUtils::GetVectorFromJson(Params, TEXT("scale"));
+    }
+
+    // Spawn the actor
+    UWorld* World = GEditor->GetEditorWorldContext().World();
+    if (!World)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to get editor world"));
+    }
+
+    FTransform SpawnTransform;
+    SpawnTransform.SetLocation(Location);
+    SpawnTransform.SetRotation(FQuat(Rotation));
+    SpawnTransform.SetScale3D(Scale);
+
+    FActorSpawnParameters SpawnParams;
+    SpawnParams.Name = *ActorName;
+
+    AActor* NewActor = World->SpawnActor<AActor>(Blueprint->GeneratedClass, SpawnTransform, SpawnParams);
+    if (NewActor)
+    {
+        return FUnrealMCPCommonUtils::ActorToJsonObject(NewActor, true);
+    }
+
+    return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to spawn blueprint actor"));
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleFocusViewport(const TSharedPtr<FJsonObject>& Params)
+{
+    // Get target actor name if provided
+    FString TargetActorName;
+    bool HasTargetActor = Params->TryGetStringField(TEXT("target"), TargetActorName);
+
+    // Get location if provided
+    FVector Location(0.0f, 0.0f, 0.0f);
+    bool HasLocation = false;
+    if (Params->HasField(TEXT("location")))
+    {
+        Location = FUnrealMCPCommonUtils::GetVectorFromJson(Params, TEXT("location"));
+        HasLocation = true;
+    }
+
+    // Get distance
+    float Distance = 1000.0f;
+    if (Params->HasField(TEXT("distance")))
+    {
+        Distance = Params->GetNumberField(TEXT("distance"));
+    }
+
+    // Get orientation if provided
+    FRotator Orientation(0.0f, 0.0f, 0.0f);
+    bool HasOrientation = false;
+    if (Params->HasField(TEXT("orientation")))
+    {
+        Orientation = FUnrealMCPCommonUtils::GetRotatorFromJson(Params, TEXT("orientation"));
+        HasOrientation = true;
+    }
+
+    FLevelEditorViewportClient* ViewportClient = GCurrentLevelEditingViewportClient;
+    if (!ViewportClient && GEditor && GEditor->GetActiveViewport())
+    {
+        ViewportClient = static_cast<FLevelEditorViewportClient*>(GEditor->GetActiveViewport()->GetClient());
+    }
+
+    if (!ViewportClient)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to get active viewport"));
+    }
+
+    // If we have a target actor, focus on it
+    if (HasTargetActor)
+    {
+        // Find the actor
+        AActor* TargetActor = FindActorByNameExact(TargetActorName);
+
+        if (!TargetActor)
+        {
+            return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Actor not found: %s"), *TargetActorName));
+        }
+
+        FVector BoundsOrigin = TargetActor->GetActorLocation();
+        FVector BoundsExtent(0.0f);
+        TargetActor->GetActorBounds(false, BoundsOrigin, BoundsExtent);
+        Location = BoundsOrigin;
+        HasLocation = true;
+    }
+
+    if (HasLocation)
+    {
+        const FRotator ViewRotation = HasOrientation ? Orientation : ViewportClient->GetViewRotation();
+        ViewportClient->SetViewLocation(Location - ViewRotation.Vector() * Distance);
+    }
+    else
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Either 'target' or 'location' must be provided"));
+    }
+
+    // Set orientation if provided
+    if (HasOrientation)
+    {
+        ViewportClient->SetViewRotation(Orientation);
+    }
+
+    // Force viewport to redraw
+    ViewportClient->Invalidate();
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleTakeScreenshot(const TSharedPtr<FJsonObject>& Params)
+{
+    // Get file path parameter
+    FString FilePath;
+    if (!Params->TryGetStringField(TEXT("filepath"), FilePath)
+        && !Params->TryGetStringField(TEXT("filename"), FilePath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'filepath' parameter"));
+    }
+    
+    // Ensure the file path has a proper extension
+    if (!FilePath.EndsWith(TEXT(".png")))
+    {
+        FilePath += TEXT(".png");
+    }
+
+    if (FPaths::IsRelative(FilePath))
+    {
+        FilePath = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Screenshots") / FilePath);
+    }
+
+    // Get the active viewport
+    if (GEditor && GEditor->GetActiveViewport())
+    {
+        FViewport* Viewport = GEditor->GetActiveViewport();
+        TArray<FColor> Bitmap;
+        FIntRect ViewportRect(0, 0, Viewport->GetSizeXY().X, Viewport->GetSizeXY().Y);
+        
+        if (Viewport->ReadPixels(Bitmap, FReadSurfaceDataFlags(), ViewportRect))
+        {
+            TArray<uint8> CompressedBitmap;
+            FImageUtils::CompressImageArray(Viewport->GetSizeXY().X, Viewport->GetSizeXY().Y, Bitmap, CompressedBitmap);
+            
+            if (FFileHelper::SaveArrayToFile(CompressedBitmap, *FilePath))
+            {
+                TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+                ResultObj->SetStringField(TEXT("filepath"), FilePath);
+                return ResultObj;
+            }
+        }
+    }
+    
+    return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to take screenshot"));
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSetWorldSettings(const TSharedPtr<FJsonObject>& Params)
+{
+    FString GameModeOverride;
+    if (!Params->TryGetStringField(TEXT("game_mode_override"), GameModeOverride))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'game_mode_override' parameter"));
+    }
+
+    // Get the current editor world
+    UWorld* World = GEditor->GetEditorWorldContext().World();
+    if (!World)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to get editor world"));
+    }
+
+    AWorldSettings* WorldSettings = World->GetWorldSettings();
+    if (!WorldSettings)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to get world settings"));
+    }
+
+    // Build the Blueprint path: /Game/Blueprints/<name>.<name>_C
+    FString BlueprintPath = FString::Printf(TEXT("/Game/Blueprints/%s.%s_C"), *GameModeOverride, *GameModeOverride);
+
+    UClass* GameModeClass = LoadClass<AGameModeBase>(nullptr, *BlueprintPath);
+    if (!GameModeClass)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Failed to load GameMode class from: %s"), *BlueprintPath));
+    }
+
+    WorldSettings->DefaultGameMode = GameModeClass;
+
+    // Mark the level as dirty so it can be saved
+    World->MarkPackageDirty();
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("message"), FString::Printf(TEXT("Set DefaultGameMode to %s"), *GameModeOverride));
+    ResultObj->SetStringField(TEXT("game_mode_class"), *GameModeClass->GetName());
+    return ResultObj;
+} 

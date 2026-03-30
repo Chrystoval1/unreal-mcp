@@ -1,0 +1,712 @@
+Unreal MCP Complete Implementation Backlog
+=========================================
+
+Purpose
+-------
+This file is the working backlog for turning the current Unreal MCP into a much more complete Unreal Editor automation layer.
+It is based on the current local repository audit, not on a theoretical feature wishlist only.
+
+Scope
+-----
+- Cover the missing MCP surface that is realistically addable on top of the current Python FastMCP server + C++ Unreal plugin architecture.
+- Distinguish between:
+  - features that already exist in C++ but are not exposed cleanly,
+  - features that exist partially but are too narrow,
+  - features that are fully missing and should be added.
+
+Important constraint
+--------------------
+"Complete" cannot literally mean every Unreal subsystem in one pass.
+The practical target is:
+- broad editor control,
+- broad asset pipeline control,
+- broad Blueprint graph authoring,
+- broad world/UI/cinematic/animation/gameplay tooling,
+- solid infrastructure and consistency.
+
+
+P0 - Expose already-implemented or partially-implemented functionality
+======================================================================
+
+These are the highest leverage additions because the architecture already supports most of them.
+
+1. Expose take_screenshot as a real MCP tool.
+   Status: routed in C++, not exposed as a Python tool.
+
+2. Fix and expose focus_viewport.
+   Status: Python wrapper exists but is commented out as buggy.
+
+3. Expose add_blueprint_get_component_node if the C++ route is valid.
+   Status: command is routed in C++, but no public Python tool exists.
+
+4. Align the documented tool surface with the actual registered tool surface.
+   Problem:
+   - repo, docs, bridge routes, and session-exposed tools do not fully match.
+   Goal:
+   - one canonical source of truth,
+   - no hidden commands,
+   - no documented-but-unavailable tools.
+
+5. Normalize response contracts across all tools.
+   Goal:
+   - consistent success/error structure,
+   - no mixed "status", "success", "message", "error" ambiguity.
+
+6. Add capability introspection.
+   Goal:
+   - tool to list supported commands, categories, version, plugin status, Unreal version.
+
+
+P1 - Asset and Content Browser control
+======================================
+
+Current state
+-------------
+- There is some asset import support.
+- There are material listing and duplication utilities.
+- The asset pipeline is still narrow and editor operations are not generalized.
+
+Missing features
+----------------
+
+1. Generic asset listing by class/path/filter.
+   Examples:
+   - list static meshes
+   - list skeletal meshes
+   - list textures
+   - list Blueprints
+   - list Niagara systems
+   - list sounds
+   - search by path prefix and class
+
+2. Asset metadata inspection.
+   Examples:
+   - asset class
+   - package path
+   - dependencies
+   - referencers
+   - import source path
+   - tags/metadata
+
+3. Content Browser operations.
+   Add tools for:
+   - rename asset
+   - move asset
+   - delete asset
+   - duplicate asset to folder
+   - create folder
+   - delete folder
+   - save asset
+   - save all dirty assets
+   - reimport asset
+
+4. Better import pipeline.
+   Current FBX import is static-mesh oriented and hardcoded narrow.
+   Add support for:
+   - SkeletalMesh import
+   - AnimationSequence import
+   - PhysicsAsset generation
+   - texture-only import
+   - audio import
+   - glTF import
+   - USD import if plugin available
+
+5. Import options control.
+   Add parameters for:
+   - combine meshes
+   - generate collision
+   - import materials
+   - import textures
+   - LOD import
+   - normal/tangent handling
+   - skeleton selection
+   - animation import flags
+
+6. Asset export tools.
+   Add tools for:
+   - export StaticMesh
+   - export SkeletalMesh
+   - export selected assets
+   - export level snapshot/JSON manifest
+
+7. Asset creation tools for common asset classes.
+   Add creation for:
+   - Material
+   - Material Function
+   - Material Instance
+   - DataAsset
+   - DataTable
+   - CurveTable
+   - Enum
+   - Struct
+   - Gameplay Tag assets if applicable
+
+
+P1 - Actor and level editing
+============================
+
+Current state
+-------------
+- Actor spawning exists, but only for a small set of actor classes.
+- Transform/property manipulation exists.
+
+Missing features
+----------------
+
+1. Expand actor spawn coverage.
+   Add support for:
+   - CineCameraActor
+   - SkyLight
+   - ExponentialHeightFog
+   - AtmosphericFog / SkyAtmosphere as applicable
+   - DecalActor
+   - PostProcessVolume
+   - Audio actors
+   - Niagara actors
+   - Trigger volumes
+   - Box/Sphere/Capsule volumes
+
+2. Generic class-based actor spawning.
+   Goal:
+   - spawn actor from any valid actor class path, not only hardcoded types.
+
+3. Actor attachment tools.
+   Add:
+   - attach actor to actor
+   - detach actor
+   - attach using socket
+   - attachment transform rules
+
+4. Actor component management in-level.
+   Add:
+   - add component to placed actor
+   - remove component from placed actor
+   - find actor components
+   - set component transform on actor instance
+
+5. Better actor queries.
+   Add:
+   - query by class
+   - query by tag
+   - query by folder
+   - query by level
+   - query selected actors
+
+6. Actor labels, folders, tags.
+   Add tools for:
+   - set actor label
+   - set folder path
+   - add/remove tags
+
+7. Selection and editor utility.
+   Add:
+   - select actors
+   - clear selection
+   - frame selection
+   - open actor details if possible through editor APIs
+
+8. Level operations.
+   Add:
+   - create level
+   - open level
+   - save current level
+   - save all levels
+   - duplicate level
+   - add/remove sublevel
+   - toggle level visibility
+
+9. World Partition and Data Layers.
+   Add if project uses supported APIs:
+   - list data layers
+   - assign actors to data layer
+   - load/unload data layer
+   - query world partition cells
+
+
+P1 - Blueprint authoring breadth
+================================
+
+Current state
+-------------
+- Blueprint creation exists.
+- Components can be added.
+- Some graph inspection exists.
+- Node creation is still narrow compared to a real Blueprint authoring surface.
+
+Missing features
+----------------
+
+1. Function lifecycle tools.
+   Add:
+   - create Blueprint function
+   - delete Blueprint function
+   - rename Blueprint function
+   - add function input parameter
+   - add function output parameter
+   - set return type
+   - local variable management
+
+2. Variable lifecycle tools.
+   Add:
+   - rename variable
+   - change variable type
+   - set default value
+   - set category
+   - set tooltip
+   - replication flags
+   - ExposeOnSpawn
+   - Cinematics exposure
+   - UI slider/clamp ranges
+   - bitmask metadata
+   - units metadata
+
+3. Interface and event dispatcher tools.
+   Add:
+   - add Blueprint interface
+   - remove Blueprint interface
+   - implement interface function stubs
+   - create event dispatcher
+   - bind/unbind dispatcher usage helpers
+
+4. Macro support.
+   Add:
+   - create macro
+   - add macro inputs/outputs
+   - inspect macro graph
+
+5. Better class default object editing.
+   Add support for:
+   - class refs
+   - soft object refs
+   - arrays
+   - maps
+   - sets
+   - struct properties
+   - object path resolution
+
+6. Better component property editing.
+   Add:
+   - typed property setting
+   - enum property support
+   - asset reference properties
+   - nested struct property support
+
+7. Better component classes in Blueprint.
+   Add first-class helpers for:
+   - SkeletalMeshComponent
+   - NiagaraComponent
+   - AudioComponent
+   - WidgetComponent
+   - SplineComponent
+   - InstancedStaticMeshComponent
+   - HierarchicalInstancedStaticMeshComponent
+   - SpringArmComponent
+   - SceneCapture components
+
+8. Socket-aware tools.
+   Add:
+   - attach component to socket
+   - list sockets from mesh/skeleton
+
+
+P1 - Blueprint graph editing
+============================
+
+Current state
+-------------
+- Can add event nodes, some function nodes, some references, variables, and connect nodes.
+- This is not enough for full Blueprint generation.
+
+Missing features
+----------------
+
+1. Generic add_node API.
+   Goal:
+   - create many common K2 node families from one unified surface.
+
+2. Control-flow node support.
+   Add:
+   - Branch
+   - Sequence
+   - DoOnce
+   - Gate
+   - FlipFlop
+   - ForLoop
+   - ForEachLoop
+   - WhileLoop if supported
+   - Delay
+   - Retriggerable Delay
+   - Timers
+   - Switch nodes
+
+3. Data and utility node support.
+   Add:
+   - Select
+   - MakeArray
+   - MakeStruct
+   - BreakStruct
+   - Cast nodes
+   - comparison/math nodes
+   - Print String
+   - SpawnActor
+   - DestroyActor
+   - SetTimerByFunctionName
+
+4. Node maintenance tools.
+   Add:
+   - delete node
+   - duplicate node
+   - move node
+   - comment node
+   - create reroute node
+   - rename comment blocks
+
+5. Pin editing.
+   Add:
+   - list pins
+   - connect by pin names robustly
+   - disconnect pins
+   - add/remove dynamic pins
+   - change pin type where supported
+   - set literal/default pin values
+
+6. Graph targeting.
+   Current limitation:
+   - many operations are event-graph-centric.
+   Add support for:
+   - function graphs
+   - macro graphs
+   - animation graphs where relevant
+   - widget graphs
+
+7. Compile diagnostics after graph edits.
+   Add:
+   - compile and return warnings/errors
+   - list graph validation problems
+
+
+P1 - Materials and rendering tools
+==================================
+
+Current state
+-------------
+- Can list materials, duplicate, create material instances, set MI params, and apply materials.
+
+Missing features
+----------------
+
+1. Create base material assets.
+2. Create and edit material graphs.
+3. Create material functions.
+4. Create decal materials.
+5. Create post-process materials.
+6. Query material parameter definitions.
+7. Copy parameters between instances.
+8. Batch-apply materials across actors/components.
+9. Texture asset utilities:
+   - set texture groups
+   - compression settings
+   - sRGB
+   - virtual texture flags
+
+
+P1 - UMG/UI system completeness
+===============================
+
+Current state
+-------------
+- Only basic widget creation/editing is present.
+
+Missing features
+----------------
+
+1. Add more widget types.
+   - Image
+   - Border
+   - Overlay
+   - HorizontalBox
+   - VerticalBox
+   - GridPanel
+   - ScrollBox
+   - SizeBox
+   - ScaleBox
+   - ProgressBar
+   - RichTextBlock
+   - CheckBox
+   - Slider
+   - EditableText
+   - ListView
+
+2. Slot/layout editing.
+   Add:
+   - anchors
+   - alignment
+   - padding
+   - Z-order
+   - size rules
+   - canvas slot details
+
+3. Styling support.
+   Add:
+   - font asset selection
+   - brush setup
+   - images/material brushes
+   - button style state editing
+
+4. Binding/event breadth.
+   Add:
+   - bind more event types
+   - create widget functions
+   - create variable bindings
+   - set widget visibility
+   - set text/images/colors dynamically
+
+5. Widget hierarchy inspection.
+   Add:
+   - read widget tree
+   - find widgets by type/name
+   - remove widget from tree
+
+6. UMG animations.
+   Add:
+   - create widget animations
+   - add tracks/keyframes
+   - trigger play/stop logic
+
+
+P1 - Sequencer and cinematic tools
+==================================
+
+Currently missing as a whole subsystem.
+
+Needed features
+---------------
+
+1. Create LevelSequence assets.
+2. Bind actors to sequence.
+3. Add transform tracks.
+4. Add camera cuts.
+5. Add float/bool/color/property tracks.
+6. Keyframe creation and editing.
+7. Spawnable vs possessable control.
+8. Create CineCameraActor and set lens/focus/aperture.
+9. Add shot tracks and sub-sequences.
+10. Render sequence via Movie Render Queue if available.
+
+
+P1 - Animation and rigging tools
+================================
+
+Currently missing as a whole subsystem.
+
+Needed features
+---------------
+
+1. Skeletal mesh assignment tools.
+2. Animation Blueprint creation.
+3. Animation Blueprint graph/state machine creation helpers.
+4. Assign AnimBlueprint class to components.
+5. Animation sequence assignment and playback setup.
+6. Montage asset support.
+7. BlendSpace support.
+8. Skeleton socket query and editing.
+9. Retargeting helpers.
+10. Control Rig asset creation/control if the project has the module.
+
+
+P1 - Niagara, FX, and audio
+===========================
+
+Currently missing as a whole subsystem.
+
+Needed features
+---------------
+
+1. Spawn Niagara systems in level.
+2. Add NiagaraComponent to actors/Blueprints.
+3. Set Niagara user parameters.
+4. Create simple Niagara emitters/systems if API coverage is viable.
+5. Audio asset listing and assignment.
+6. Add AudioComponent.
+7. Play/stop sounds in-editor or in PIE.
+8. SoundCue and MetaSound support where editor APIs allow.
+
+
+P1 - Gameplay data and content systems
+======================================
+
+Currently missing as a whole subsystem.
+
+Needed features
+---------------
+
+1. DataTable creation and row editing.
+2. CurveTable creation and row editing.
+3. Struct and Enum authoring helpers where practical.
+4. PrimaryDataAsset creation/editing.
+5. GameplayTag listing/validation helpers.
+6. Gameplay configuration asset editing.
+
+
+P1 - AI and navigation
+======================
+
+Currently missing as a whole subsystem.
+
+Needed features
+---------------
+
+1. BehaviorTree asset creation.
+2. Blackboard asset creation.
+3. Blackboard key editing.
+4. AIController Blueprint helpers.
+5. EQS asset support if practical.
+6. Navigation build/rebuild tools.
+7. Nav query helpers for debugging.
+
+
+P1 - Landscape, foliage, and procedural world tools
+===================================================
+
+Currently missing as a whole subsystem.
+
+Needed features
+---------------
+
+1. Create landscape.
+2. Adjust landscape size/resolution/material.
+3. Sculpt/paint basic operations if exposed cleanly.
+4. Foliage placement and removal.
+5. PCG graph spawning/control if plugin APIs are stable.
+6. Spline-based world tools.
+
+
+P1 - Project and runtime control
+================================
+
+Current state
+-------------
+- Project tools are almost only input-related.
+
+Missing features
+----------------
+
+1. Launch PIE.
+2. Stop PIE.
+3. Simulate in editor.
+4. Execute console commands.
+5. Toggle game view/debug view.
+6. Build lighting.
+7. Build navigation.
+8. Build all.
+9. Open asset editor.
+10. Open Blueprint editor.
+11. Open material editor.
+12. Plugin enable/disable helpers where safe.
+13. Project Settings read/write helpers.
+14. Packaging/build helpers.
+
+
+P2 - Quality-of-life and robustness
+===================================
+
+1. Batch command support.
+   Goal:
+   - send multiple Unreal operations in one MCP call with transaction grouping.
+
+2. Undo/redo transaction integration.
+3. Dry-run mode for destructive actions.
+4. Better type coercion and schema validation on Python side.
+5. Better class/path resolution helpers.
+6. Better error messages with actionable Unreal context.
+7. Stable IDs for Blueprint nodes and more robust node lookup.
+8. More exhaustive tests for each command family.
+9. Capability versioning.
+10. Generated docs from tool registration source.
+
+
+P2 - Infrastructure and architecture work
+=========================================
+
+1. Make host/port configurable from project settings.
+2. Add stronger WITH_EDITOR guards.
+3. Remove deprecated ANY_PACKAGE lookups and use modern class resolution.
+4. Fix socket safety issues and buffer boundary handling.
+5. Make plugin easier to distribute independently of MCPGameProject.
+6. Add command tracing/log levels configurable from settings.
+7. Add optional command timeout overrides.
+8. Add compatibility layer for multiple Unreal versions where possible.
+
+
+Suggested implementation order
+==============================
+
+Phase 1
+-------
+- Expose missing-but-existing tools
+- fix contract drift
+- normalize responses
+- add screenshot and viewport tools
+- add generic asset listing/query
+- add more actor types
+
+Phase 2
+-------
+- complete Blueprint function/variable lifecycle
+- add generic node creation/editing
+- improve component coverage
+- improve import pipeline
+
+Phase 3
+-------
+- UMG expansion
+- Sequencer
+- Skeletal mesh + animation support
+- Niagara + audio
+
+Phase 4
+-------
+- AI, gameplay data, landscape, foliage, world partition, advanced project control
+
+
+Definition of "much more complete"
+==================================
+
+The MCP can be considered "much more complete" when it can reliably do all of the following:
+- inspect and manage assets,
+- import/export common content types,
+- create and edit levels,
+- spawn and edit broad actor classes,
+- create and fully author practical Blueprints,
+- create functional UMG widgets,
+- drive cinematics through Sequencer,
+- manipulate animation, skeletal meshes, FX, and audio,
+- control editor/runtime sessions,
+- report errors and compile diagnostics consistently.
+
+
+Immediate actionable implementation tasks
+=========================================
+
+1. Add Python wrappers for:
+   - take_screenshot
+   - focus_viewport
+   - add_blueprint_get_component_node
+
+2. Add a generic asset listing tool.
+
+3. Add a generic asset inspection tool.
+
+4. Expand spawn_actor to class-path-based spawning.
+
+5. Add Blueprint function create/delete/rename tools.
+
+6. Add generic node add/delete/edit tooling.
+
+7. Add SkeletalMesh import and assignment support.
+
+8. Add LevelSequence creation and basic transform tracks.
+
+9. Add UMG layout/container widgets.
+
+10. Add PIE start/stop and console command execution.

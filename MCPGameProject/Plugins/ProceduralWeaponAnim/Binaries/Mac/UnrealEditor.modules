@@ -1,0 +1,8 @@
+{
+	"BuildId": "37670630",
+	"Modules": 
+	{
+		"ProceduralWeaponAnim": "UnrealEditor-ProceduralWeaponAnim.dylib",
+		"ProceduralWeaponAnimEditor": "UnrealEditor-ProceduralWeaponAnimEditor.dylib"
+	}
+}
