@@ -10,11 +10,22 @@
 #include "K2Node_VariableGet.h"
 #include "K2Node_InputAction.h"
 #include "K2Node_Self.h"
+#include "K2Node_IfThenElse.h"
+#include "K2Node_ExecutionSequence.h"
+#include "K2Node_ForEachElementInEnum.h"
+#include "K2Node_MacroInstance.h"
+#include "K2Node_MakeArray.h"
+#include "K2Node_CastByteToEnum.h"
+#include "K2Node_DynamicCast.h"
+#include "K2Node_TemporaryVariable.h"
 #include "Kismet2/BlueprintEditorUtils.h"
 #include "Kismet2/KismetEditorUtilities.h"
 #include "GameFramework/InputSettings.h"
 #include "Camera/CameraActor.h"
 #include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "Kismet/KismetMathLibrary.h"
+#include "Kismet/KismetStringLibrary.h"
 #include "EdGraphSchema_K2.h"
 
 // Declare the log category
@@ -62,7 +73,33 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintNodeCommands::HandleCommand(const FSt
     {
         return HandleFindBlueprintNodes(Params);
     }
-    
+    // Phase 1: Node maintenance
+    else if (CommandType == TEXT("delete_blueprint_node"))
+    {
+        return HandleDeleteBlueprintNode(Params);
+    }
+    else if (CommandType == TEXT("set_node_pin_value"))
+    {
+        return HandleSetNodePinValue(Params);
+    }
+    else if (CommandType == TEXT("disconnect_blueprint_node_pin"))
+    {
+        return HandleDisconnectBlueprintNodePin(Params);
+    }
+    // Phase 1: Control-flow and generic nodes
+    else if (CommandType == TEXT("add_blueprint_control_flow_node"))
+    {
+        return HandleAddBlueprintControlFlowNode(Params);
+    }
+    else if (CommandType == TEXT("add_blueprint_data_node"))
+    {
+        return HandleAddBlueprintDataNode(Params);
+    }
+    else if (CommandType == TEXT("list_node_pins"))
+    {
+        return HandleListNodePins(Params);
+    }
+
     return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Unknown blueprint node command: %s"), *CommandType));
 }
 
@@ -923,6 +960,588 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintNodeCommands::HandleFindBlueprintNode
     
     TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
     ResultObj->SetArrayField(TEXT("node_guids"), NodeGuidArray);
-    
+
     return ResultObj;
-} 
+}
+
+// -----------------------------------------------------------------------
+// Phase 1: Node maintenance
+// -----------------------------------------------------------------------
+
+TSharedPtr<FJsonObject> FUnrealMCPBlueprintNodeCommands::HandleDeleteBlueprintNode(const TSharedPtr<FJsonObject>& Params)
+{
+    FString BlueprintName;
+    if (!Params->TryGetStringField(TEXT("blueprint_name"), BlueprintName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'blueprint_name' parameter"));
+    }
+
+    FString NodeIdStr;
+    if (!Params->TryGetStringField(TEXT("node_id"), NodeIdStr))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'node_id' parameter"));
+    }
+
+    UBlueprint* Blueprint = FUnrealMCPCommonUtils::FindBlueprint(BlueprintName);
+    if (!Blueprint)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Blueprint not found: %s"), *BlueprintName));
+    }
+
+    FGuid NodeGuid;
+    if (!FGuid::Parse(NodeIdStr, NodeGuid))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Invalid node_id GUID: %s"), *NodeIdStr));
+    }
+
+    // Search all graphs for the node
+    for (UEdGraph* Graph : Blueprint->UbergraphPages)
+    {
+        for (UEdGraphNode* Node : Graph->Nodes)
+        {
+            if (Node && Node->NodeGuid == NodeGuid)
+            {
+                Graph->RemoveNode(Node);
+                FBlueprintEditorUtils::MarkBlueprintAsModified(Blueprint);
+
+                TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+                Result->SetStringField(TEXT("message"), FString::Printf(TEXT("Deleted node %s"), *NodeIdStr));
+                return Result;
+            }
+        }
+    }
+
+    // Also search function graphs
+    for (UEdGraph* Graph : Blueprint->FunctionGraphs)
+    {
+        for (UEdGraphNode* Node : Graph->Nodes)
+        {
+            if (Node && Node->NodeGuid == NodeGuid)
+            {
+                Graph->RemoveNode(Node);
+                FBlueprintEditorUtils::MarkBlueprintAsModified(Blueprint);
+
+                TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+                Result->SetStringField(TEXT("message"), FString::Printf(TEXT("Deleted node %s"), *NodeIdStr));
+                return Result;
+            }
+        }
+    }
+
+    return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Node not found with GUID: %s"), *NodeIdStr));
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPBlueprintNodeCommands::HandleSetNodePinValue(const TSharedPtr<FJsonObject>& Params)
+{
+    FString BlueprintName;
+    if (!Params->TryGetStringField(TEXT("blueprint_name"), BlueprintName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'blueprint_name' parameter"));
+    }
+
+    FString NodeIdStr;
+    if (!Params->TryGetStringField(TEXT("node_id"), NodeIdStr))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'node_id' parameter"));
+    }
+
+    FString PinName;
+    if (!Params->TryGetStringField(TEXT("pin_name"), PinName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'pin_name' parameter"));
+    }
+
+    FString Value;
+    if (!Params->TryGetStringField(TEXT("value"), Value))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'value' parameter"));
+    }
+
+    UBlueprint* Blueprint = FUnrealMCPCommonUtils::FindBlueprint(BlueprintName);
+    if (!Blueprint)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Blueprint not found: %s"), *BlueprintName));
+    }
+
+    FGuid NodeGuid;
+    if (!FGuid::Parse(NodeIdStr, NodeGuid))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Invalid node_id GUID: %s"), *NodeIdStr));
+    }
+
+    // Search all graphs
+    TArray<UEdGraph*> AllGraphs;
+    AllGraphs.Append(Blueprint->UbergraphPages);
+    AllGraphs.Append(Blueprint->FunctionGraphs);
+
+    for (UEdGraph* Graph : AllGraphs)
+    {
+        for (UEdGraphNode* Node : Graph->Nodes)
+        {
+            if (Node && Node->NodeGuid == NodeGuid)
+            {
+                UEdGraphPin* Pin = FUnrealMCPCommonUtils::FindPin(Node, PinName, EGPD_Input);
+                if (!Pin)
+                {
+                    // Try output direction too
+                    Pin = FUnrealMCPCommonUtils::FindPin(Node, PinName, EGPD_Output);
+                }
+                if (!Pin)
+                {
+                    return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Pin '%s' not found on node %s"), *PinName, *NodeIdStr));
+                }
+
+                const UEdGraphSchema* Schema = Graph->GetSchema();
+                if (Schema)
+                {
+                    Schema->TrySetDefaultValue(*Pin, Value);
+                }
+                else
+                {
+                    Pin->DefaultValue = Value;
+                }
+
+                FBlueprintEditorUtils::MarkBlueprintAsModified(Blueprint);
+
+                TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+                Result->SetStringField(TEXT("message"), FString::Printf(TEXT("Set pin '%s' default value to '%s'"), *PinName, *Value));
+                return Result;
+            }
+        }
+    }
+
+    return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Node not found with GUID: %s"), *NodeIdStr));
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPBlueprintNodeCommands::HandleDisconnectBlueprintNodePin(const TSharedPtr<FJsonObject>& Params)
+{
+    FString BlueprintName;
+    if (!Params->TryGetStringField(TEXT("blueprint_name"), BlueprintName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'blueprint_name' parameter"));
+    }
+
+    FString NodeIdStr;
+    if (!Params->TryGetStringField(TEXT("node_id"), NodeIdStr))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'node_id' parameter"));
+    }
+
+    FString PinName;
+    if (!Params->TryGetStringField(TEXT("pin_name"), PinName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'pin_name' parameter"));
+    }
+
+    UBlueprint* Blueprint = FUnrealMCPCommonUtils::FindBlueprint(BlueprintName);
+    if (!Blueprint)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Blueprint not found: %s"), *BlueprintName));
+    }
+
+    FGuid NodeGuid;
+    if (!FGuid::Parse(NodeIdStr, NodeGuid))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Invalid node_id GUID: %s"), *NodeIdStr));
+    }
+
+    TArray<UEdGraph*> AllGraphs;
+    AllGraphs.Append(Blueprint->UbergraphPages);
+    AllGraphs.Append(Blueprint->FunctionGraphs);
+
+    for (UEdGraph* Graph : AllGraphs)
+    {
+        for (UEdGraphNode* Node : Graph->Nodes)
+        {
+            if (Node && Node->NodeGuid == NodeGuid)
+            {
+                // Try both directions
+                UEdGraphPin* Pin = FUnrealMCPCommonUtils::FindPin(Node, PinName, EGPD_Output);
+                if (!Pin)
+                {
+                    Pin = FUnrealMCPCommonUtils::FindPin(Node, PinName, EGPD_Input);
+                }
+                if (!Pin)
+                {
+                    return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Pin '%s' not found on node %s"), *PinName, *NodeIdStr));
+                }
+
+                Pin->BreakAllPinLinks();
+                FBlueprintEditorUtils::MarkBlueprintAsModified(Blueprint);
+
+                TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+                Result->SetStringField(TEXT("message"), FString::Printf(TEXT("Disconnected all links from pin '%s' on node %s"), *PinName, *NodeIdStr));
+                return Result;
+            }
+        }
+    }
+
+    return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Node not found with GUID: %s"), *NodeIdStr));
+}
+
+// -----------------------------------------------------------------------
+// Phase 1: Control-flow nodes
+// -----------------------------------------------------------------------
+
+namespace
+{
+    /** Helper: serialise a newly-created node to the standard result envelope. */
+    TSharedPtr<FJsonObject> NodeToResult(UEdGraphNode* Node, const FString& Description)
+    {
+        TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+        Result->SetStringField(TEXT("node_id"), Node->NodeGuid.ToString());
+        Result->SetStringField(TEXT("node_type"), Node->GetClass()->GetName());
+        Result->SetStringField(TEXT("message"), Description);
+
+        TArray<TSharedPtr<FJsonValue>> PinArray;
+        for (UEdGraphPin* Pin : Node->Pins)
+        {
+            TSharedPtr<FJsonObject> PinObj = MakeShared<FJsonObject>();
+            PinObj->SetStringField(TEXT("name"), Pin->PinName.ToString());
+            PinObj->SetStringField(TEXT("direction"), Pin->Direction == EGPD_Input ? TEXT("Input") : TEXT("Output"));
+            PinObj->SetStringField(TEXT("type"), Pin->PinType.PinCategory.ToString());
+            PinArray.Add(MakeShared<FJsonValueObject>(PinObj));
+        }
+        Result->SetArrayField(TEXT("pins"), PinArray);
+        return Result;
+    }
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPBlueprintNodeCommands::HandleAddBlueprintControlFlowNode(const TSharedPtr<FJsonObject>& Params)
+{
+    FString BlueprintName;
+    if (!Params->TryGetStringField(TEXT("blueprint_name"), BlueprintName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'blueprint_name' parameter"));
+    }
+
+    FString NodeType;
+    if (!Params->TryGetStringField(TEXT("node_type"), NodeType))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'node_type' parameter"));
+    }
+
+    FString GraphName;
+    if (!Params->TryGetStringField(TEXT("graph_name"), GraphName))
+    {
+        GraphName = TEXT("EventGraph");
+    }
+
+    FVector2D NodePosition = FUnrealMCPCommonUtils::GetVector2DFromJson(Params, TEXT("node_position"));
+
+    UBlueprint* Blueprint = FUnrealMCPCommonUtils::FindBlueprint(BlueprintName);
+    if (!Blueprint)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Blueprint not found: %s"), *BlueprintName));
+    }
+
+    // Find the target graph
+    UEdGraph* Graph = nullptr;
+    if (GraphName == TEXT("EventGraph"))
+    {
+        Graph = FUnrealMCPCommonUtils::FindOrCreateEventGraph(Blueprint);
+    }
+    else
+    {
+        for (UEdGraph* FnGraph : Blueprint->FunctionGraphs)
+        {
+            if (FnGraph && FnGraph->GetName() == GraphName)
+            {
+                Graph = FnGraph;
+                break;
+            }
+        }
+    }
+    if (!Graph)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Graph not found: %s"), *GraphName));
+    }
+
+    UEdGraphNode* CreatedNode = nullptr;
+
+    // --- Branch (if/then/else) ---
+    if (NodeType == TEXT("Branch"))
+    {
+        UK2Node_IfThenElse* BranchNode = NewObject<UK2Node_IfThenElse>(Graph);
+        BranchNode->AllocateDefaultPins();
+        BranchNode->NodePosX = static_cast<int32>(NodePosition.X);
+        BranchNode->NodePosY = static_cast<int32>(NodePosition.Y);
+        Graph->AddNode(BranchNode, false, false);
+        CreatedNode = BranchNode;
+    }
+    // --- Sequence ---
+    else if (NodeType == TEXT("Sequence"))
+    {
+        UK2Node_ExecutionSequence* SeqNode = NewObject<UK2Node_ExecutionSequence>(Graph);
+        SeqNode->AllocateDefaultPins();
+        SeqNode->NodePosX = static_cast<int32>(NodePosition.X);
+        SeqNode->NodePosY = static_cast<int32>(NodePosition.Y);
+        Graph->AddNode(SeqNode, false, false);
+        CreatedNode = SeqNode;
+    }
+    // --- Delay / RetriggerableDelay ---
+    else if (NodeType == TEXT("Delay") || NodeType == TEXT("RetriggerableDelay"))
+    {
+        FName FuncName = NodeType == TEXT("Delay") ? FName(TEXT("Delay")) : FName(TEXT("RetriggerableDelay"));
+        UK2Node_CallFunction* CallNode = NewObject<UK2Node_CallFunction>(Graph);
+        CallNode->FunctionReference.SetExternalMember(FuncName, UKismetSystemLibrary::StaticClass());
+        CallNode->AllocateDefaultPins();
+        CallNode->NodePosX = static_cast<int32>(NodePosition.X);
+        CallNode->NodePosY = static_cast<int32>(NodePosition.Y);
+        Graph->AddNode(CallNode, false, false);
+        CallNode->PostPlacedNewNode();
+        CreatedNode = CallNode;
+    }
+    // --- PrintString ---
+    else if (NodeType == TEXT("PrintString"))
+    {
+        UK2Node_CallFunction* CallNode = NewObject<UK2Node_CallFunction>(Graph);
+        CallNode->FunctionReference.SetExternalMember(FName(TEXT("PrintString")), UKismetSystemLibrary::StaticClass());
+        CallNode->AllocateDefaultPins();
+        CallNode->NodePosX = static_cast<int32>(NodePosition.X);
+        CallNode->NodePosY = static_cast<int32>(NodePosition.Y);
+        Graph->AddNode(CallNode, false, false);
+        CallNode->PostPlacedNewNode();
+        CreatedNode = CallNode;
+    }
+    else
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(
+            TEXT("Unknown control-flow node type: %s. Supported: Branch, Sequence, Delay, RetriggerableDelay, PrintString"), *NodeType));
+    }
+
+    if (!CreatedNode)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Failed to create %s node"), *NodeType));
+    }
+
+    FBlueprintEditorUtils::MarkBlueprintAsModified(Blueprint);
+    return NodeToResult(CreatedNode, FString::Printf(TEXT("Created %s node"), *NodeType));
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPBlueprintNodeCommands::HandleAddBlueprintDataNode(const TSharedPtr<FJsonObject>& Params)
+{
+    FString BlueprintName;
+    if (!Params->TryGetStringField(TEXT("blueprint_name"), BlueprintName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'blueprint_name' parameter"));
+    }
+
+    FString NodeType;
+    if (!Params->TryGetStringField(TEXT("node_type"), NodeType))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'node_type' parameter"));
+    }
+
+    FString GraphName;
+    if (!Params->TryGetStringField(TEXT("graph_name"), GraphName))
+    {
+        GraphName = TEXT("EventGraph");
+    }
+
+    FVector2D NodePosition = FUnrealMCPCommonUtils::GetVector2DFromJson(Params, TEXT("node_position"));
+
+    UBlueprint* Blueprint = FUnrealMCPCommonUtils::FindBlueprint(BlueprintName);
+    if (!Blueprint)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Blueprint not found: %s"), *BlueprintName));
+    }
+
+    UEdGraph* Graph = nullptr;
+    if (GraphName == TEXT("EventGraph"))
+    {
+        Graph = FUnrealMCPCommonUtils::FindOrCreateEventGraph(Blueprint);
+    }
+    else
+    {
+        for (UEdGraph* FnGraph : Blueprint->FunctionGraphs)
+        {
+            if (FnGraph && FnGraph->GetName() == GraphName)
+            {
+                Graph = FnGraph;
+                break;
+            }
+        }
+    }
+    if (!Graph)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Graph not found: %s"), *GraphName));
+    }
+
+    UEdGraphNode* CreatedNode = nullptr;
+
+    // --- MakeArray ---
+    if (NodeType == TEXT("MakeArray"))
+    {
+        UK2Node_MakeArray* ArrayNode = NewObject<UK2Node_MakeArray>(Graph);
+        ArrayNode->AllocateDefaultPins();
+        ArrayNode->NodePosX = static_cast<int32>(NodePosition.X);
+        ArrayNode->NodePosY = static_cast<int32>(NodePosition.Y);
+        Graph->AddNode(ArrayNode, false, false);
+        CreatedNode = ArrayNode;
+    }
+    // --- Cast ---
+    else if (NodeType == TEXT("Cast"))
+    {
+        FString TargetClassName;
+        if (!Params->TryGetStringField(TEXT("target_class"), TargetClassName))
+        {
+            return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'target_class' for Cast node"));
+        }
+
+        UClass* TargetClass = FindObject<UClass>(nullptr, *TargetClassName);
+        if (!TargetClass)
+        {
+            TargetClass = LoadClass<UObject>(nullptr, *TargetClassName);
+        }
+        if (!TargetClass)
+        {
+            return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Class not found: %s"), *TargetClassName));
+        }
+
+        UK2Node_DynamicCast* CastNode = NewObject<UK2Node_DynamicCast>(Graph);
+        CastNode->TargetType = TargetClass;
+        CastNode->AllocateDefaultPins();
+        CastNode->NodePosX = static_cast<int32>(NodePosition.X);
+        CastNode->NodePosY = static_cast<int32>(NodePosition.Y);
+        Graph->AddNode(CastNode, false, false);
+        CreatedNode = CastNode;
+    }
+    // --- DestroyActor ---
+    else if (NodeType == TEXT("DestroyActor"))
+    {
+        UK2Node_CallFunction* CallNode = NewObject<UK2Node_CallFunction>(Graph);
+        CallNode->FunctionReference.SetExternalMember(FName(TEXT("K2_DestroyActor")), AActor::StaticClass());
+        CallNode->AllocateDefaultPins();
+        CallNode->NodePosX = static_cast<int32>(NodePosition.X);
+        CallNode->NodePosY = static_cast<int32>(NodePosition.Y);
+        Graph->AddNode(CallNode, false, false);
+        CallNode->PostPlacedNewNode();
+        CreatedNode = CallNode;
+    }
+    // --- SetTimerByFunctionName ---
+    else if (NodeType == TEXT("SetTimerByFunctionName"))
+    {
+        UK2Node_CallFunction* CallNode = NewObject<UK2Node_CallFunction>(Graph);
+        CallNode->FunctionReference.SetExternalMember(FName(TEXT("K2_SetTimerDelegate")), UKismetSystemLibrary::StaticClass());
+        CallNode->AllocateDefaultPins();
+        CallNode->NodePosX = static_cast<int32>(NodePosition.X);
+        CallNode->NodePosY = static_cast<int32>(NodePosition.Y);
+        Graph->AddNode(CallNode, false, false);
+        CallNode->PostPlacedNewNode();
+        CreatedNode = CallNode;
+    }
+    // --- GetActorOfClass ---
+    else if (NodeType == TEXT("GetActorOfClass"))
+    {
+        UK2Node_CallFunction* CallNode = NewObject<UK2Node_CallFunction>(Graph);
+        CallNode->FunctionReference.SetExternalMember(FName(TEXT("GetActorOfClass")), UGameplayStatics::StaticClass());
+        CallNode->AllocateDefaultPins();
+        CallNode->NodePosX = static_cast<int32>(NodePosition.X);
+        CallNode->NodePosY = static_cast<int32>(NodePosition.Y);
+        Graph->AddNode(CallNode, false, false);
+        CallNode->PostPlacedNewNode();
+        CreatedNode = CallNode;
+    }
+    // --- GetAllActorsOfClass ---
+    else if (NodeType == TEXT("GetAllActorsOfClass"))
+    {
+        UK2Node_CallFunction* CallNode = NewObject<UK2Node_CallFunction>(Graph);
+        CallNode->FunctionReference.SetExternalMember(FName(TEXT("GetAllActorsOfClass")), UGameplayStatics::StaticClass());
+        CallNode->AllocateDefaultPins();
+        CallNode->NodePosX = static_cast<int32>(NodePosition.X);
+        CallNode->NodePosY = static_cast<int32>(NodePosition.Y);
+        Graph->AddNode(CallNode, false, false);
+        CallNode->PostPlacedNewNode();
+        CreatedNode = CallNode;
+    }
+    else
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(
+            TEXT("Unknown data node type: %s. Supported: MakeArray, Cast, DestroyActor, SetTimerByFunctionName, GetActorOfClass, GetAllActorsOfClass"), *NodeType));
+    }
+
+    if (!CreatedNode)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Failed to create %s node"), *NodeType));
+    }
+
+    FBlueprintEditorUtils::MarkBlueprintAsModified(Blueprint);
+    return NodeToResult(CreatedNode, FString::Printf(TEXT("Created %s node"), *NodeType));
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPBlueprintNodeCommands::HandleListNodePins(const TSharedPtr<FJsonObject>& Params)
+{
+    FString BlueprintName;
+    if (!Params->TryGetStringField(TEXT("blueprint_name"), BlueprintName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'blueprint_name' parameter"));
+    }
+
+    FString NodeIdStr;
+    if (!Params->TryGetStringField(TEXT("node_id"), NodeIdStr))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'node_id' parameter"));
+    }
+
+    UBlueprint* Blueprint = FUnrealMCPCommonUtils::FindBlueprint(BlueprintName);
+    if (!Blueprint)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Blueprint not found: %s"), *BlueprintName));
+    }
+
+    FGuid NodeGuid;
+    if (!FGuid::Parse(NodeIdStr, NodeGuid))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Invalid node_id GUID: %s"), *NodeIdStr));
+    }
+
+    TArray<UEdGraph*> AllGraphs;
+    AllGraphs.Append(Blueprint->UbergraphPages);
+    AllGraphs.Append(Blueprint->FunctionGraphs);
+
+    for (UEdGraph* Graph : AllGraphs)
+    {
+        for (UEdGraphNode* Node : Graph->Nodes)
+        {
+            if (Node && Node->NodeGuid == NodeGuid)
+            {
+                TArray<TSharedPtr<FJsonValue>> PinArray;
+                for (UEdGraphPin* Pin : Node->Pins)
+                {
+                    TSharedPtr<FJsonObject> PinObj = MakeShared<FJsonObject>();
+                    PinObj->SetStringField(TEXT("name"), Pin->PinName.ToString());
+                    PinObj->SetStringField(TEXT("direction"), Pin->Direction == EGPD_Input ? TEXT("Input") : TEXT("Output"));
+                    PinObj->SetStringField(TEXT("type"), Pin->PinType.PinCategory.ToString());
+                    PinObj->SetStringField(TEXT("sub_type"), Pin->PinType.PinSubCategory.ToString());
+                    PinObj->SetStringField(TEXT("default_value"), Pin->DefaultValue);
+                    PinObj->SetBoolField(TEXT("connected"), Pin->LinkedTo.Num() > 0);
+                    PinObj->SetNumberField(TEXT("num_connections"), Pin->LinkedTo.Num());
+
+                    TArray<TSharedPtr<FJsonValue>> ConnectedArray;
+                    for (UEdGraphPin* LinkedPin : Pin->LinkedTo)
+                    {
+                        if (LinkedPin && LinkedPin->GetOwningNode())
+                        {
+                            TSharedPtr<FJsonObject> ConnObj = MakeShared<FJsonObject>();
+                            ConnObj->SetStringField(TEXT("node_id"), LinkedPin->GetOwningNode()->NodeGuid.ToString());
+                            ConnObj->SetStringField(TEXT("pin_name"), LinkedPin->PinName.ToString());
+                            ConnectedArray.Add(MakeShared<FJsonValueObject>(ConnObj));
+                        }
+                    }
+                    PinObj->SetArrayField(TEXT("connected_to"), ConnectedArray);
+                    PinArray.Add(MakeShared<FJsonValueObject>(PinObj));
+                }
+
+                TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+                Result->SetStringField(TEXT("node_id"), NodeIdStr);
+                Result->SetStringField(TEXT("node_type"), Node->GetClass()->GetName());
+                Result->SetStringField(TEXT("node_title"), Node->GetNodeTitle(ENodeTitleType::FullTitle).ToString());
+                Result->SetArrayField(TEXT("pins"), PinArray);
+                return Result;
+            }
+        }
+    }
+
+    return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Node not found with GUID: %s"), *NodeIdStr));
+}

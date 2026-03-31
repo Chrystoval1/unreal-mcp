@@ -230,4 +230,139 @@ def register_umg_tools(mcp: FastMCP):
         except Exception as e:
             return error(f"Error setting text block binding: {e}")
 
+    # ------------------------------------------------------------------
+    # Generic widget addition (new Phase 1)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def add_widget_to_widget(
+        ctx: Context,
+        widget_name: str,
+        widget_type: str,
+        component_name: str,
+        parent_name: str = "",
+        position: List[float] = None,
+        size: List[float] = None,
+    ) -> Dict[str, Any]:
+        """Add any widget type to a Widget Blueprint.
+
+        Args:
+            widget_name: Name of the target Widget Blueprint
+            widget_type: Type of widget to add. Supported:
+                Image, Border, Overlay, HorizontalBox, VerticalBox,
+                ScrollBox, SizeBox, ScaleBox, ProgressBar, RichTextBlock,
+                CheckBox, Slider, EditableTextBox, CanvasPanel, GridPanel,
+                TextBlock, Button, Spacer
+            component_name: Name for the new widget component
+            parent_name: Optional parent widget name (defaults to root)
+            position: Optional [X, Y] position (for CanvasPanel children)
+            size: Optional [Width, Height] size (for CanvasPanel children)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "widget_name": widget_name,
+                "widget_type": widget_type,
+                "component_name": component_name,
+            }
+            if parent_name:
+                params["parent_name"] = parent_name
+            if position:
+                params["position"] = position
+            if size:
+                params["size"] = size
+
+            response = unreal.send_command("add_widget_to_widget", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding widget: {e}")
+
+    @mcp.tool()
+    def get_widget_tree(ctx: Context, widget_name: str) -> Dict[str, Any]:
+        """Get the widget hierarchy tree of a Widget Blueprint.
+
+        Args:
+            widget_name: Name of the Widget Blueprint to inspect
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("get_widget_tree", {"widget_name": widget_name})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error getting widget tree: {e}")
+
+    @mcp.tool()
+    def remove_widget_from_tree(
+        ctx: Context,
+        widget_name: str,
+        component_name: str,
+    ) -> Dict[str, Any]:
+        """Remove a widget component from a Widget Blueprint.
+
+        Args:
+            widget_name: Name of the Widget Blueprint
+            component_name: Name of the widget component to remove
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("remove_widget_from_tree", {
+                "widget_name": widget_name,
+                "component_name": component_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error removing widget: {e}")
+
+    @mcp.tool()
+    def set_widget_properties(
+        ctx: Context,
+        widget_name: str,
+        component_name: str,
+        visibility: str = "",
+        tooltip: str = "",
+        is_enabled: bool = None,
+    ) -> Dict[str, Any]:
+        """Set properties on a widget in a Widget Blueprint.
+
+        Args:
+            widget_name: Name of the Widget Blueprint
+            component_name: Name of the widget component
+            visibility: Visible, Collapsed, Hidden, HitTestInvisible, SelfHitTestInvisible
+            tooltip: Tooltip text
+            is_enabled: Whether the widget is enabled
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "widget_name": widget_name,
+                "component_name": component_name,
+            }
+            if visibility:
+                params["visibility"] = visibility
+            if tooltip:
+                params["tooltip"] = tooltip
+            if is_enabled is not None:
+                params["is_enabled"] = is_enabled
+
+            response = unreal.send_command("set_widget_properties", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error setting widget properties: {e}")
+
     logger.info("UMG tools registered successfully")

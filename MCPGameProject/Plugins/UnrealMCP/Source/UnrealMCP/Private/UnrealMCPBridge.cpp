@@ -263,7 +263,16 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      CommandType == TEXT("set_actor_tags") ||
                      // Phase 1: Actor queries
                      CommandType == TEXT("find_actors_by_class") ||
-                     CommandType == TEXT("find_actors_by_tag"))
+                     CommandType == TEXT("find_actors_by_tag") ||
+                     // Phase 1: Actor attachment
+                     CommandType == TEXT("attach_actor_to_actor") ||
+                     CommandType == TEXT("detach_actor") ||
+                     // Phase 1: Actor selection
+                     CommandType == TEXT("select_actors") ||
+                     CommandType == TEXT("clear_selection") ||
+                     CommandType == TEXT("get_selected_actors") ||
+                     // Phase 1: Actor component management
+                     CommandType == TEXT("get_actor_components"))
             {
                 ResultJson = EditorCommands->HandleCommand(CommandType, Params);
             }
@@ -304,7 +313,11 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      // Phase 1: Node maintenance
                      CommandType == TEXT("delete_blueprint_node") ||
                      CommandType == TEXT("set_node_pin_value") ||
-                     CommandType == TEXT("disconnect_blueprint_node_pin"))
+                     CommandType == TEXT("disconnect_blueprint_node_pin") ||
+                     // Phase 1: Control-flow and generic nodes
+                     CommandType == TEXT("add_blueprint_control_flow_node") ||
+                     CommandType == TEXT("add_blueprint_data_node") ||
+                     CommandType == TEXT("list_node_pins"))
             {
                 ResultJson = BlueprintNodeCommands->HandleCommand(CommandType, Params);
             }
@@ -320,7 +333,12 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      CommandType == TEXT("add_button_to_widget") ||
                      CommandType == TEXT("bind_widget_event") ||
                      CommandType == TEXT("set_text_block_binding") ||
-                     CommandType == TEXT("add_widget_to_viewport"))
+                     CommandType == TEXT("add_widget_to_viewport") ||
+                     // Phase 1: Additional widget types and management
+                     CommandType == TEXT("add_widget_to_widget") ||
+                     CommandType == TEXT("get_widget_tree") ||
+                     CommandType == TEXT("remove_widget_from_tree") ||
+                     CommandType == TEXT("set_widget_properties"))
             {
                 ResultJson = UMGCommands->HandleCommand(CommandType, Params);
             }

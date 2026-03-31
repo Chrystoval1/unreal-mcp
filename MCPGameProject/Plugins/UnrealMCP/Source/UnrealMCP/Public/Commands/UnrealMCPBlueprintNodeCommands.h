@@ -29,4 +29,9 @@ private:
     TSharedPtr<FJsonObject> HandleDeleteBlueprintNode(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleSetNodePinValue(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleDisconnectBlueprintNodePin(const TSharedPtr<FJsonObject>& Params);
+
+    // Control-flow and generic nodes (Phase 1)
+    TSharedPtr<FJsonObject> HandleAddBlueprintControlFlowNode(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleAddBlueprintDataNode(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleListNodePins(const TSharedPtr<FJsonObject>& Params);
 }; 

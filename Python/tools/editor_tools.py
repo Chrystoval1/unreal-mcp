@@ -862,4 +862,134 @@ def register_editor_tools(mcp: FastMCP):
             logger.error(f"Error finding actors by tag: {e}")
             return []
 
+    # ------------------------------------------------------------------
+    # Actor attachment (new Phase 1)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def attach_actor_to_actor(
+        ctx: Context,
+        child_name: str,
+        parent_name: str,
+        socket_name: str = "",
+        attachment_rule: str = "KeepWorld",
+    ) -> Dict[str, Any]:
+        """Attach an actor to another actor.
+
+        Args:
+            child_name: Name of the actor to attach
+            parent_name: Name of the parent actor
+            socket_name: Optional socket name on the parent
+            attachment_rule: KeepWorld (default), KeepRelative, or SnapToTarget
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "child_name": child_name,
+                "parent_name": parent_name,
+                "attachment_rule": attachment_rule,
+            }
+            if socket_name:
+                params["socket_name"] = socket_name
+
+            response = unreal.send_command("attach_actor_to_actor", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error attaching actor: {e}")
+
+    @mcp.tool()
+    def detach_actor(ctx: Context, name: str) -> Dict[str, Any]:
+        """Detach an actor from its parent.
+
+        Args:
+            name: Name of the actor to detach
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("detach_actor", {"name": name})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error detaching actor: {e}")
+
+    # ------------------------------------------------------------------
+    # Actor selection (new Phase 1)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def select_actors(ctx: Context, names: List[str]) -> Dict[str, Any]:
+        """Select actors in the editor by name (replaces current selection).
+
+        Args:
+            names: List of actor names to select
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("select_actors", {"names": names})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error selecting actors: {e}")
+
+    @mcp.tool()
+    def clear_selection(ctx: Context) -> Dict[str, Any]:
+        """Clear the current actor selection in the editor."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("clear_selection", {})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error clearing selection: {e}")
+
+    @mcp.tool()
+    def get_selected_actors(ctx: Context) -> List[Dict[str, Any]]:
+        """Get the currently selected actors in the editor."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return []
+
+            response = unreal.send_command("get_selected_actors", {})
+            return unwrap_list(response, "actors")
+
+        except Exception as e:
+            logger.error(f"Error getting selected actors: {e}")
+            return []
+
+    # ------------------------------------------------------------------
+    # Actor component management (new Phase 1)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def get_actor_components(ctx: Context, name: str) -> Dict[str, Any]:
+        """Get all components of an actor in the level.
+
+        Args:
+            name: Name of the actor
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("get_actor_components", {"name": name})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error getting actor components: {e}")
+
     logger.info("Editor tools registered successfully")

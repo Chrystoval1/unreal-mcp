@@ -378,6 +378,33 @@ TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleCommand(const FString& C
     {
         return HandleFindActorsByTag(Params);
     }
+    // Phase 1: Actor attachment
+    else if (CommandType == TEXT("attach_actor_to_actor"))
+    {
+        return HandleAttachActorToActor(Params);
+    }
+    else if (CommandType == TEXT("detach_actor"))
+    {
+        return HandleDetachActor(Params);
+    }
+    // Phase 1: Actor selection
+    else if (CommandType == TEXT("select_actors"))
+    {
+        return HandleSelectActors(Params);
+    }
+    else if (CommandType == TEXT("clear_selection"))
+    {
+        return HandleClearSelection(Params);
+    }
+    else if (CommandType == TEXT("get_selected_actors"))
+    {
+        return HandleGetSelectedActors(Params);
+    }
+    // Phase 1: Actor component management
+    else if (CommandType == TEXT("get_actor_components"))
+    {
+        return HandleGetActorComponents(Params);
+    }
 
     return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Unknown editor command: %s"), *CommandType));
 }
@@ -1878,4 +1905,211 @@ TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleFindActorsByTag(const TS
     ResultObj->SetArrayField(TEXT("actors"), ActorArray);
     ResultObj->SetNumberField(TEXT("count"), ActorArray.Num());
     return ResultObj;
+}
+
+// -----------------------------------------------------------------------
+// Phase 1: Actor attachment
+// -----------------------------------------------------------------------
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleAttachActorToActor(const TSharedPtr<FJsonObject>& Params)
+{
+    FString ChildName;
+    if (!Params->TryGetStringField(TEXT("child_name"), ChildName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'child_name' parameter"));
+    }
+
+    FString ParentName;
+    if (!Params->TryGetStringField(TEXT("parent_name"), ParentName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'parent_name' parameter"));
+    }
+
+    FString SocketName;
+    Params->TryGetStringField(TEXT("socket_name"), SocketName);
+
+    AActor* ChildActor = FindActorByNameExact(ChildName);
+    if (!ChildActor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Child actor not found: %s"), *ChildName));
+    }
+
+    AActor* ParentActor = FindActorByNameExact(ParentName);
+    if (!ParentActor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Parent actor not found: %s"), *ParentName));
+    }
+
+    FAttachmentTransformRules Rules(EAttachmentRule::KeepWorld, false);
+
+    FString RuleStr;
+    if (Params->TryGetStringField(TEXT("attachment_rule"), RuleStr))
+    {
+        if (RuleStr == TEXT("KeepRelative"))
+        {
+            Rules = FAttachmentTransformRules(EAttachmentRule::KeepRelative, false);
+        }
+        else if (RuleStr == TEXT("SnapToTarget"))
+        {
+            Rules = FAttachmentTransformRules(EAttachmentRule::SnapToTarget, false);
+        }
+    }
+
+    FName Socket = SocketName.IsEmpty() ? NAME_None : FName(*SocketName);
+    ChildActor->AttachToActor(ParentActor, Rules, Socket);
+
+    TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+    Result->SetStringField(TEXT("message"), FString::Printf(TEXT("Attached '%s' to '%s'"), *ChildName, *ParentName));
+    return Result;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleDetachActor(const TSharedPtr<FJsonObject>& Params)
+{
+    FString ActorName;
+    if (!Params->TryGetStringField(TEXT("name"), ActorName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'name' parameter"));
+    }
+
+    AActor* Actor = FindActorByNameExact(ActorName);
+    if (!Actor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Actor not found: %s"), *ActorName));
+    }
+
+    FDetachmentTransformRules Rules(EDetachmentRule::KeepWorld, true);
+    Actor->DetachFromActor(Rules);
+
+    TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+    Result->SetStringField(TEXT("message"), FString::Printf(TEXT("Detached '%s' from parent"), *ActorName));
+    return Result;
+}
+
+// -----------------------------------------------------------------------
+// Phase 1: Actor selection
+// -----------------------------------------------------------------------
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSelectActors(const TSharedPtr<FJsonObject>& Params)
+{
+    const TArray<TSharedPtr<FJsonValue>>* NamesArray;
+    if (!Params->TryGetArrayField(TEXT("names"), NamesArray))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'names' parameter (array of actor names)"));
+    }
+
+    GEditor->SelectNone(true, true, false);
+
+    int32 SelectedCount = 0;
+    for (const TSharedPtr<FJsonValue>& NameVal : *NamesArray)
+    {
+        FString Name = NameVal->AsString();
+        AActor* Actor = FindActorByNameExact(Name);
+        if (Actor)
+        {
+            GEditor->SelectActor(Actor, true, true, false);
+            SelectedCount++;
+        }
+    }
+
+    TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+    Result->SetStringField(TEXT("message"), FString::Printf(TEXT("Selected %d actors"), SelectedCount));
+    Result->SetNumberField(TEXT("selected_count"), SelectedCount);
+    return Result;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleClearSelection(const TSharedPtr<FJsonObject>& Params)
+{
+    GEditor->SelectNone(true, true, false);
+
+    TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+    Result->SetStringField(TEXT("message"), TEXT("Selection cleared"));
+    return Result;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleGetSelectedActors(const TSharedPtr<FJsonObject>& Params)
+{
+    USelection* Selection = GEditor->GetSelectedActors();
+    TArray<TSharedPtr<FJsonValue>> ActorArray;
+
+    for (int32 i = 0; i < Selection->Num(); i++)
+    {
+        AActor* Actor = Cast<AActor>(Selection->GetSelectedObject(i));
+        if (Actor)
+        {
+            ActorArray.Add(FUnrealMCPCommonUtils::ActorToJson(Actor));
+        }
+    }
+
+    TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+    Result->SetArrayField(TEXT("actors"), ActorArray);
+    Result->SetNumberField(TEXT("count"), ActorArray.Num());
+    return Result;
+}
+
+// -----------------------------------------------------------------------
+// Phase 1: Actor component management
+// -----------------------------------------------------------------------
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleGetActorComponents(const TSharedPtr<FJsonObject>& Params)
+{
+    FString ActorName;
+    if (!Params->TryGetStringField(TEXT("name"), ActorName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'name' parameter"));
+    }
+
+    AActor* Actor = FindActorByNameExact(ActorName);
+    if (!Actor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Actor not found: %s"), *ActorName));
+    }
+
+    TArray<TSharedPtr<FJsonValue>> ComponentArray;
+    TInlineComponentArray<UActorComponent*> Components(Actor);
+    for (UActorComponent* Comp : Components)
+    {
+        if (!Comp) continue;
+
+        TSharedPtr<FJsonObject> CompObj = MakeShared<FJsonObject>();
+        CompObj->SetStringField(TEXT("name"), Comp->GetName());
+        CompObj->SetStringField(TEXT("class"), Comp->GetClass()->GetName());
+
+        USceneComponent* SceneComp = Cast<USceneComponent>(Comp);
+        if (SceneComp)
+        {
+            FVector Loc = SceneComp->GetRelativeLocation();
+            FRotator Rot = SceneComp->GetRelativeRotation();
+            FVector Scale = SceneComp->GetRelativeScale3D();
+
+            TArray<TSharedPtr<FJsonValue>> LocArr;
+            LocArr.Add(MakeShared<FJsonValueNumber>(Loc.X));
+            LocArr.Add(MakeShared<FJsonValueNumber>(Loc.Y));
+            LocArr.Add(MakeShared<FJsonValueNumber>(Loc.Z));
+            CompObj->SetArrayField(TEXT("location"), LocArr);
+
+            TArray<TSharedPtr<FJsonValue>> RotArr;
+            RotArr.Add(MakeShared<FJsonValueNumber>(Rot.Pitch));
+            RotArr.Add(MakeShared<FJsonValueNumber>(Rot.Yaw));
+            RotArr.Add(MakeShared<FJsonValueNumber>(Rot.Roll));
+            CompObj->SetArrayField(TEXT("rotation"), RotArr);
+
+            TArray<TSharedPtr<FJsonValue>> ScaleArr;
+            ScaleArr.Add(MakeShared<FJsonValueNumber>(Scale.X));
+            ScaleArr.Add(MakeShared<FJsonValueNumber>(Scale.Y));
+            ScaleArr.Add(MakeShared<FJsonValueNumber>(Scale.Z));
+            CompObj->SetArrayField(TEXT("scale"), ScaleArr);
+
+            if (SceneComp->GetAttachParent())
+            {
+                CompObj->SetStringField(TEXT("parent"), SceneComp->GetAttachParent()->GetName());
+            }
+        }
+
+        ComponentArray.Add(MakeShared<FJsonValueObject>(CompObj));
+    }
+
+    TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+    Result->SetArrayField(TEXT("components"), ComponentArray);
+    Result->SetNumberField(TEXT("count"), ComponentArray.Num());
+    return Result;
 }

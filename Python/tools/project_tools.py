@@ -102,6 +102,12 @@ def register_project_tools(mcp: FastMCP):
                             "take_screenshot",
                             "spawn_blueprint_actor",
                             "set_world_settings",
+                            "attach_actor_to_actor",
+                            "detach_actor",
+                            "select_actors",
+                            "clear_selection",
+                            "get_selected_actors",
+                            "get_actor_components",
                         ],
                     },
                     "assets": {

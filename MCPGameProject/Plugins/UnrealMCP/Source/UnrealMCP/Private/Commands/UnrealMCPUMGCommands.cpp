@@ -18,6 +18,21 @@
 #include "JsonObjectConverter.h"
 #include "Kismet2/BlueprintEditorUtils.h"
 #include "Components/Button.h"
+#include "Components/Image.h"
+#include "Components/Border.h"
+#include "Components/Overlay.h"
+#include "Components/HorizontalBox.h"
+#include "Components/VerticalBox.h"
+#include "Components/ScrollBox.h"
+#include "Components/SizeBox.h"
+#include "Components/ScaleBox.h"
+#include "Components/ProgressBar.h"
+#include "Components/RichTextBlock.h"
+#include "Components/CheckBox.h"
+#include "Components/Slider.h"
+#include "Components/EditableTextBox.h"
+#include "Components/GridPanel.h"
+#include "Components/Spacer.h"
 #include "K2Node_FunctionEntry.h"
 #include "K2Node_CallFunction.h"
 #include "K2Node_VariableGet.h"
@@ -55,6 +70,23 @@ TSharedPtr<FJsonObject> FUnrealMCPUMGCommands::HandleCommand(const FString& Comm
 	else if (CommandName == TEXT("set_text_block_binding"))
 	{
 		return HandleSetTextBlockBinding(Params);
+	}
+	// Phase 1: Additional widget types and management
+	else if (CommandName == TEXT("add_widget_to_widget"))
+	{
+		return HandleAddWidgetToWidget(Params);
+	}
+	else if (CommandName == TEXT("get_widget_tree"))
+	{
+		return HandleGetWidgetTree(Params);
+	}
+	else if (CommandName == TEXT("remove_widget_from_tree"))
+	{
+		return HandleRemoveWidgetFromTree(Params);
+	}
+	else if (CommandName == TEXT("set_widget_properties"))
+	{
+		return HandleSetWidgetProperties(Params);
 	}
 
 	return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Unknown UMG command: %s"), *CommandName));
@@ -541,4 +573,366 @@ TSharedPtr<FJsonObject> FUnrealMCPUMGCommands::HandleSetTextBlockBinding(const T
 	Response->SetBoolField(TEXT("success"), true);
 	Response->SetStringField(TEXT("binding_name"), BindingName);
 	return Response;
-} 
+}
+
+// -----------------------------------------------------------------------
+// Phase 1: Generic widget addition
+// -----------------------------------------------------------------------
+
+namespace
+{
+	UWidgetBlueprint* FindWidgetBlueprint(const FString& WidgetName)
+	{
+		// Try multiple search paths
+		TArray<FString> SearchPaths;
+		SearchPaths.Add(FString::Printf(TEXT("/Game/UI/%s.%s"), *WidgetName, *WidgetName));
+		SearchPaths.Add(FString::Printf(TEXT("/Game/Widgets/%s.%s"), *WidgetName, *WidgetName));
+		SearchPaths.Add(FString::Printf(TEXT("/Game/%s.%s"), *WidgetName, *WidgetName));
+
+		// If the name already looks like a path, use directly
+		if (WidgetName.Contains(TEXT("/")))
+		{
+			FString CleanPath = WidgetName;
+			if (!CleanPath.Contains(TEXT(".")))
+			{
+				FString AssetName = FPaths::GetBaseFilename(CleanPath);
+				CleanPath = FString::Printf(TEXT("%s.%s"), *CleanPath, *AssetName);
+			}
+			SearchPaths.Insert(CleanPath, 0);
+		}
+
+		for (const FString& Path : SearchPaths)
+		{
+			UWidgetBlueprint* WBP = LoadObject<UWidgetBlueprint>(nullptr, *Path);
+			if (WBP)
+			{
+				return WBP;
+			}
+		}
+
+		// Fallback: search asset registry
+		FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
+		IAssetRegistry& AssetRegistry = AssetRegistryModule.Get();
+
+		TArray<FAssetData> Assets;
+		AssetRegistry.GetAssetsByClass(UWidgetBlueprint::StaticClass()->GetClassPathName(), Assets, true);
+		for (const FAssetData& Asset : Assets)
+		{
+			if (Asset.AssetName.ToString() == WidgetName)
+			{
+				return Cast<UWidgetBlueprint>(Asset.GetAsset());
+			}
+		}
+
+		return nullptr;
+	}
+
+	void SerializeWidgetRecursive(UWidget* Widget, TSharedPtr<FJsonObject>& OutObj)
+	{
+		if (!Widget) return;
+
+		OutObj->SetStringField(TEXT("name"), Widget->GetName());
+		OutObj->SetStringField(TEXT("class"), Widget->GetClass()->GetName());
+		OutObj->SetBoolField(TEXT("is_visible"), Widget->IsVisible());
+
+		// If it's a panel, serialize children
+		UPanelWidget* Panel = Cast<UPanelWidget>(Widget);
+		if (Panel)
+		{
+			TArray<TSharedPtr<FJsonValue>> ChildArray;
+			for (int32 i = 0; i < Panel->GetChildrenCount(); i++)
+			{
+				UWidget* Child = Panel->GetChildAt(i);
+				if (Child)
+				{
+					TSharedPtr<FJsonObject> ChildObj = MakeShared<FJsonObject>();
+					SerializeWidgetRecursive(Child, ChildObj);
+					ChildArray.Add(MakeShared<FJsonValueObject>(ChildObj));
+				}
+			}
+			OutObj->SetArrayField(TEXT("children"), ChildArray);
+		}
+	}
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPUMGCommands::HandleAddWidgetToWidget(const TSharedPtr<FJsonObject>& Params)
+{
+	FString WidgetBlueprintName;
+	if (!Params->TryGetStringField(TEXT("widget_name"), WidgetBlueprintName))
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'widget_name' parameter"));
+	}
+
+	FString WidgetType;
+	if (!Params->TryGetStringField(TEXT("widget_type"), WidgetType))
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'widget_type' parameter"));
+	}
+
+	FString ComponentName;
+	if (!Params->TryGetStringField(TEXT("component_name"), ComponentName))
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'component_name' parameter"));
+	}
+
+	FString ParentName;
+	Params->TryGetStringField(TEXT("parent_name"), ParentName);
+
+	UWidgetBlueprint* WidgetBlueprint = FindWidgetBlueprint(WidgetBlueprintName);
+	if (!WidgetBlueprint)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Widget Blueprint not found: %s"), *WidgetBlueprintName));
+	}
+
+	UWidgetTree* WidgetTree = WidgetBlueprint->WidgetTree;
+	if (!WidgetTree)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Widget tree not found"));
+	}
+
+	// Resolve the widget class
+	UClass* WidgetClass = nullptr;
+
+	// Map common short names to classes
+	static TMap<FString, UClass*> WidgetClassMap;
+	if (WidgetClassMap.Num() == 0)
+	{
+		WidgetClassMap.Add(TEXT("Image"), UImage::StaticClass());
+		WidgetClassMap.Add(TEXT("Border"), UBorder::StaticClass());
+		WidgetClassMap.Add(TEXT("Overlay"), UOverlay::StaticClass());
+		WidgetClassMap.Add(TEXT("HorizontalBox"), UHorizontalBox::StaticClass());
+		WidgetClassMap.Add(TEXT("VerticalBox"), UVerticalBox::StaticClass());
+		WidgetClassMap.Add(TEXT("ScrollBox"), UScrollBox::StaticClass());
+		WidgetClassMap.Add(TEXT("SizeBox"), USizeBox::StaticClass());
+		WidgetClassMap.Add(TEXT("ScaleBox"), UScaleBox::StaticClass());
+		WidgetClassMap.Add(TEXT("ProgressBar"), UProgressBar::StaticClass());
+		WidgetClassMap.Add(TEXT("RichTextBlock"), URichTextBlock::StaticClass());
+		WidgetClassMap.Add(TEXT("CheckBox"), UCheckBox::StaticClass());
+		WidgetClassMap.Add(TEXT("Slider"), USlider::StaticClass());
+		WidgetClassMap.Add(TEXT("EditableTextBox"), UEditableTextBox::StaticClass());
+		WidgetClassMap.Add(TEXT("CanvasPanel"), UCanvasPanel::StaticClass());
+		WidgetClassMap.Add(TEXT("GridPanel"), UGridPanel::StaticClass());
+		WidgetClassMap.Add(TEXT("TextBlock"), UTextBlock::StaticClass());
+		WidgetClassMap.Add(TEXT("Button"), UButton::StaticClass());
+		WidgetClassMap.Add(TEXT("Spacer"), USpacer::StaticClass());
+	}
+
+	UClass** FoundClass = WidgetClassMap.Find(WidgetType);
+	if (FoundClass)
+	{
+		WidgetClass = *FoundClass;
+	}
+	else
+	{
+		// Try loading by class path
+		WidgetClass = LoadClass<UWidget>(nullptr, *WidgetType);
+	}
+
+	if (!WidgetClass)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Unknown widget type: %s"), *WidgetType));
+	}
+
+	// Find parent widget
+	UPanelWidget* ParentWidget = nullptr;
+	if (!ParentName.IsEmpty())
+	{
+		ParentWidget = Cast<UPanelWidget>(WidgetTree->FindWidget(FName(*ParentName)));
+		if (!ParentWidget)
+		{
+			return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Parent widget not found or not a panel: %s"), *ParentName));
+		}
+	}
+	else
+	{
+		ParentWidget = Cast<UPanelWidget>(WidgetTree->RootWidget);
+	}
+
+	if (!ParentWidget)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("No suitable parent panel found"));
+	}
+
+	// Create the widget
+	UWidget* NewWidget = WidgetTree->ConstructWidget<UWidget>(WidgetClass, FName(*ComponentName));
+	if (!NewWidget)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Failed to construct widget of type: %s"), *WidgetType));
+	}
+
+	UPanelSlot* Slot = ParentWidget->AddChild(NewWidget);
+	if (!Slot)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to add widget to parent"));
+	}
+
+	// Set canvas panel slot position if applicable
+	UCanvasPanelSlot* CanvasSlot = Cast<UCanvasPanelSlot>(Slot);
+	if (CanvasSlot)
+	{
+		FVector2D Position = FUnrealMCPCommonUtils::GetVector2DFromJson(Params, TEXT("position"));
+		CanvasSlot->SetPosition(Position);
+
+		FVector2D Size = FUnrealMCPCommonUtils::GetVector2DFromJson(Params, TEXT("size"));
+		if (Size.X > 0 && Size.Y > 0)
+		{
+			CanvasSlot->SetSize(Size);
+		}
+	}
+
+	FBlueprintEditorUtils::MarkBlueprintAsModified(WidgetBlueprint);
+
+	TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+	Result->SetStringField(TEXT("message"), FString::Printf(TEXT("Added %s '%s' to widget '%s'"), *WidgetType, *ComponentName, *WidgetBlueprintName));
+	Result->SetStringField(TEXT("widget_type"), WidgetType);
+	Result->SetStringField(TEXT("widget_name"), ComponentName);
+	return Result;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPUMGCommands::HandleGetWidgetTree(const TSharedPtr<FJsonObject>& Params)
+{
+	FString WidgetBlueprintName;
+	if (!Params->TryGetStringField(TEXT("widget_name"), WidgetBlueprintName))
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'widget_name' parameter"));
+	}
+
+	UWidgetBlueprint* WidgetBlueprint = FindWidgetBlueprint(WidgetBlueprintName);
+	if (!WidgetBlueprint)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Widget Blueprint not found: %s"), *WidgetBlueprintName));
+	}
+
+	UWidgetTree* WidgetTree = WidgetBlueprint->WidgetTree;
+	if (!WidgetTree || !WidgetTree->RootWidget)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Widget tree is empty"));
+	}
+
+	TSharedPtr<FJsonObject> TreeObj = MakeShared<FJsonObject>();
+	SerializeWidgetRecursive(WidgetTree->RootWidget, TreeObj);
+
+	TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+	Result->SetObjectField(TEXT("tree"), TreeObj);
+	Result->SetStringField(TEXT("blueprint_name"), WidgetBlueprintName);
+	return Result;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPUMGCommands::HandleRemoveWidgetFromTree(const TSharedPtr<FJsonObject>& Params)
+{
+	FString WidgetBlueprintName;
+	if (!Params->TryGetStringField(TEXT("widget_name"), WidgetBlueprintName))
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'widget_name' parameter"));
+	}
+
+	FString ComponentName;
+	if (!Params->TryGetStringField(TEXT("component_name"), ComponentName))
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'component_name' parameter"));
+	}
+
+	UWidgetBlueprint* WidgetBlueprint = FindWidgetBlueprint(WidgetBlueprintName);
+	if (!WidgetBlueprint)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Widget Blueprint not found: %s"), *WidgetBlueprintName));
+	}
+
+	UWidgetTree* WidgetTree = WidgetBlueprint->WidgetTree;
+	if (!WidgetTree)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Widget tree not found"));
+	}
+
+	UWidget* Widget = WidgetTree->FindWidget(FName(*ComponentName));
+	if (!Widget)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Widget not found: %s"), *ComponentName));
+	}
+
+	WidgetTree->RemoveWidget(Widget);
+	FBlueprintEditorUtils::MarkBlueprintAsModified(WidgetBlueprint);
+
+	TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+	Result->SetStringField(TEXT("message"), FString::Printf(TEXT("Removed widget '%s' from '%s'"), *ComponentName, *WidgetBlueprintName));
+	return Result;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPUMGCommands::HandleSetWidgetProperties(const TSharedPtr<FJsonObject>& Params)
+{
+	FString WidgetBlueprintName;
+	if (!Params->TryGetStringField(TEXT("widget_name"), WidgetBlueprintName))
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'widget_name' parameter"));
+	}
+
+	FString ComponentName;
+	if (!Params->TryGetStringField(TEXT("component_name"), ComponentName))
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'component_name' parameter"));
+	}
+
+	UWidgetBlueprint* WidgetBlueprint = FindWidgetBlueprint(WidgetBlueprintName);
+	if (!WidgetBlueprint)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Widget Blueprint not found: %s"), *WidgetBlueprintName));
+	}
+
+	UWidgetTree* WidgetTree = WidgetBlueprint->WidgetTree;
+	if (!WidgetTree)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Widget tree not found"));
+	}
+
+	UWidget* Widget = WidgetTree->FindWidget(FName(*ComponentName));
+	if (!Widget)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Widget not found: %s"), *ComponentName));
+	}
+
+	// Apply visibility
+	FString Visibility;
+	if (Params->TryGetStringField(TEXT("visibility"), Visibility))
+	{
+		if (Visibility == TEXT("Visible"))
+		{
+			Widget->SetVisibility(ESlateVisibility::Visible);
+		}
+		else if (Visibility == TEXT("Collapsed"))
+		{
+			Widget->SetVisibility(ESlateVisibility::Collapsed);
+		}
+		else if (Visibility == TEXT("Hidden"))
+		{
+			Widget->SetVisibility(ESlateVisibility::Hidden);
+		}
+		else if (Visibility == TEXT("HitTestInvisible"))
+		{
+			Widget->SetVisibility(ESlateVisibility::HitTestInvisible);
+		}
+		else if (Visibility == TEXT("SelfHitTestInvisible"))
+		{
+			Widget->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+		}
+	}
+
+	// Apply tooltip
+	FString Tooltip;
+	if (Params->TryGetStringField(TEXT("tooltip"), Tooltip))
+	{
+		Widget->SetToolTipText(FText::FromString(Tooltip));
+	}
+
+	// Apply is_enabled
+	bool bIsEnabled;
+	if (Params->TryGetBoolField(TEXT("is_enabled"), bIsEnabled))
+	{
+		Widget->SetIsEnabled(bIsEnabled);
+	}
+
+	FBlueprintEditorUtils::MarkBlueprintAsModified(WidgetBlueprint);
+
+	TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+	Result->SetStringField(TEXT("message"), FString::Printf(TEXT("Updated properties on widget '%s'"), *ComponentName));
+	return Result;
+}

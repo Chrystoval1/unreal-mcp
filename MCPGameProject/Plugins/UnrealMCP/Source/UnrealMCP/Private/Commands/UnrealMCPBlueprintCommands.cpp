@@ -901,6 +901,28 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleCompileBlueprint(cons
     TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
     ResultObj->SetStringField(TEXT("name"), BlueprintName);
     ResultObj->SetBoolField(TEXT("compiled"), true);
+
+    // Include compile status and diagnostics
+    bool bHasError = (Blueprint->Status == BS_Error);
+    ResultObj->SetStringField(TEXT("compile_status"),
+        bHasError ? TEXT("Error") :
+        (Blueprint->Status == BS_UpToDateWithWarnings ? TEXT("WarningsPresent") : TEXT("Success")));
+
+    // Collect compiler results from the blueprint's message log
+    TArray<TSharedPtr<FJsonValue>> DiagnosticsArray;
+    if (Blueprint->UpgradeNotesLog.Num() > 0)
+    {
+        for (const FString& Note : Blueprint->UpgradeNotesLog)
+        {
+            TSharedPtr<FJsonObject> DiagObj = MakeShared<FJsonObject>();
+            DiagObj->SetStringField(TEXT("message"), Note);
+            DiagObj->SetStringField(TEXT("severity"), TEXT("Warning"));
+            DiagnosticsArray.Add(MakeShared<FJsonValueObject>(DiagObj));
+        }
+    }
+    ResultObj->SetArrayField(TEXT("diagnostics"), DiagnosticsArray);
+    ResultObj->SetBoolField(TEXT("has_errors"), bHasError);
+
     return ResultObj;
 }
 
