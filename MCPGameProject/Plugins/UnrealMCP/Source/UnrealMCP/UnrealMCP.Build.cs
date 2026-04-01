@@ -53,7 +53,11 @@ public class UnrealMCP : ModuleRules
 				"BlueprintGraph",
 				"Projects",
 				"AssetRegistry",
-				"AssetTools"
+				"AssetTools",
+				"LevelSequence",
+				"MovieScene",
+				"MovieSceneTracks",
+				"MovieSceneTools"
 			}
 		);
 		

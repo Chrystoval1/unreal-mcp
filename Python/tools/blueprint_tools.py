@@ -564,4 +564,190 @@ def register_blueprint_tools(mcp: FastMCP):
         except Exception as e:
             return error(f"Error setting blueprint variable properties: {e}")
 
+    # ------------------------------------------------------------------
+    # Function parameter management (Phase 2)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def add_function_parameter(
+        ctx: Context,
+        blueprint_name: str,
+        function_name: str,
+        param_name: str,
+        param_type: str,
+        direction: str = "input",
+    ) -> Dict[str, Any]:
+        """Add an input or output parameter to a Blueprint function.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            function_name: Name of the function to add the parameter to
+            param_name: Name for the new parameter
+            param_type: Type (Boolean, Integer, Float, String, Vector, Rotator, Transform, Name, Text, Object, Byte)
+            direction: "input" or "output" (default: input)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("add_function_parameter", {
+                "blueprint_name": blueprint_name,
+                "function_name": function_name,
+                "param_name": param_name,
+                "param_type": param_type,
+                "direction": direction,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding function parameter: {e}")
+
+    @mcp.tool()
+    def remove_function_parameter(
+        ctx: Context,
+        blueprint_name: str,
+        function_name: str,
+        param_name: str,
+    ) -> Dict[str, Any]:
+        """Remove a parameter from a Blueprint function.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            function_name: Name of the function
+            param_name: Name of the parameter to remove
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("remove_function_parameter", {
+                "blueprint_name": blueprint_name,
+                "function_name": function_name,
+                "param_name": param_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error removing function parameter: {e}")
+
+    # ------------------------------------------------------------------
+    # Variable lifecycle (Phase 2)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def rename_blueprint_variable(
+        ctx: Context,
+        blueprint_name: str,
+        old_name: str,
+        new_name: str,
+    ) -> Dict[str, Any]:
+        """Rename a variable in a Blueprint.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            old_name: Current name of the variable
+            new_name: New name for the variable
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("rename_blueprint_variable", {
+                "blueprint_name": blueprint_name,
+                "old_name": old_name,
+                "new_name": new_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error renaming blueprint variable: {e}")
+
+    @mcp.tool()
+    def change_blueprint_variable_type(
+        ctx: Context,
+        blueprint_name: str,
+        variable_name: str,
+        new_type: str,
+    ) -> Dict[str, Any]:
+        """Change the type of a Blueprint variable.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            variable_name: Name of the variable to change
+            new_type: New type (Boolean, Integer, Float, String, Vector, Rotator, Transform, Name, Text, Object, Byte)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("change_blueprint_variable_type", {
+                "blueprint_name": blueprint_name,
+                "variable_name": variable_name,
+                "new_type": new_type,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error changing variable type: {e}")
+
+    # ------------------------------------------------------------------
+    # Interface support (Phase 2)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def add_blueprint_interface(
+        ctx: Context,
+        blueprint_name: str,
+        interface_name: str,
+    ) -> Dict[str, Any]:
+        """Add a Blueprint interface implementation.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            interface_name: Name or path of the interface class to implement
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("add_blueprint_interface", {
+                "blueprint_name": blueprint_name,
+                "interface_name": interface_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding blueprint interface: {e}")
+
+    @mcp.tool()
+    def remove_blueprint_interface(
+        ctx: Context,
+        blueprint_name: str,
+        interface_name: str,
+    ) -> Dict[str, Any]:
+        """Remove a Blueprint interface implementation.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            interface_name: Name of the interface to remove
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("remove_blueprint_interface", {
+                "blueprint_name": blueprint_name,
+                "interface_name": interface_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error removing blueprint interface: {e}")
+
     logger.info("Blueprint tools registered successfully")

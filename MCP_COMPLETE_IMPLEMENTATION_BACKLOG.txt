@@ -242,15 +242,16 @@ Missing features
    - [x] create Blueprint function
    - [x] delete Blueprint function
    - [x] rename Blueprint function
-   - add function input parameter
-   - add function output parameter
+   - [x] add function input parameter
+   - [x] add function output parameter
+   - [x] remove function parameter
    - set return type
    - local variable management
 
 2. Variable lifecycle tools (partial).
    Add:
-   - rename variable
-   - change variable type
+   - [x] rename variable
+   - [x] change variable type
    - set default value
    - [x] set category
    - [x] set tooltip
@@ -261,10 +262,10 @@ Missing features
    - bitmask metadata
    - units metadata
 
-3. Interface and event dispatcher tools.
+3. Interface and event dispatcher tools (partial).
    Add:
-   - add Blueprint interface
-   - remove Blueprint interface
+   - [x] add Blueprint interface
+   - [x] remove Blueprint interface
    - implement interface function stubs
    - create event dispatcher
    - bind/unbind dispatcher usage helpers
@@ -421,31 +422,31 @@ Current state
 Missing features
 ----------------
 
-1. Add more widget types.
-   - Image
-   - Border
-   - Overlay
-   - HorizontalBox
-   - VerticalBox
-   - GridPanel
-   - ScrollBox
-   - SizeBox
-   - ScaleBox
-   - ProgressBar
-   - RichTextBlock
-   - CheckBox
-   - Slider
-   - EditableText
+1. [x] Add more widget types.
+   - [x] Image
+   - [x] Border
+   - [x] Overlay
+   - [x] HorizontalBox
+   - [x] VerticalBox
+   - [x] GridPanel
+   - [x] ScrollBox
+   - [x] SizeBox
+   - [x] ScaleBox
+   - [x] ProgressBar
+   - [x] RichTextBlock
+   - [x] CheckBox
+   - [x] Slider
+   - [x] EditableText
    - ListView
 
-2. Slot/layout editing.
+2. Slot/layout editing (partial).
    Add:
    - anchors
    - alignment
    - padding
    - Z-order
    - size rules
-   - canvas slot details
+   - [x] canvas slot position/size
 
 3. Styling support.
    Add:
@@ -454,19 +455,19 @@ Missing features
    - images/material brushes
    - button style state editing
 
-4. Binding/event breadth.
+4. Binding/event breadth (partial).
    Add:
    - bind more event types
    - create widget functions
    - create variable bindings
-   - set widget visibility
+   - [x] set widget visibility
    - set text/images/colors dynamically
 
-5. Widget hierarchy inspection.
+5. [x] Widget hierarchy inspection.
    Add:
-   - read widget tree
+   - [x] read widget tree
    - find widgets by type/name
-   - remove widget from tree
+   - [x] remove widget from tree
 
 6. UMG animations.
    Add:
@@ -483,16 +484,18 @@ Currently missing as a whole subsystem.
 Needed features
 ---------------
 
-1. Create LevelSequence assets.
-2. Bind actors to sequence.
-3. Add transform tracks.
+1. [x] Create LevelSequence assets.
+2. [x] Bind actors to sequence.
+3. [x] Add transform tracks.
 4. Add camera cuts.
 5. Add float/bool/color/property tracks.
-6. Keyframe creation and editing.
+6. [x] Keyframe creation and editing.
 7. Spawnable vs possessable control.
 8. Create CineCameraActor and set lens/focus/aperture.
 9. Add shot tracks and sub-sequences.
 10. Render sequence via Movie Render Queue if available.
+11. [x] Set playback range.
+12. [x] Get sequence bindings/tracks.
 
 
 P1 - Animation and rigging tools

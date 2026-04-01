@@ -57,6 +57,7 @@
 #include "Commands/UnrealMCPProjectCommands.h"
 #include "Commands/UnrealMCPCommonUtils.h"
 #include "Commands/UnrealMCPUMGCommands.h"
+#include "Commands/UnrealMCPSequencerCommands.h"
 
 // Default settings
 #define MCP_SERVER_HOST "127.0.0.1"
@@ -69,6 +70,7 @@ UUnrealMCPBridge::UUnrealMCPBridge()
     BlueprintNodeCommands = MakeShared<FUnrealMCPBlueprintNodeCommands>();
     ProjectCommands = MakeShared<FUnrealMCPProjectCommands>();
     UMGCommands = MakeShared<FUnrealMCPUMGCommands>();
+    SequencerCommands = MakeShared<FUnrealMCPSequencerCommands>();
 }
 
 UUnrealMCPBridge::~UUnrealMCPBridge()
@@ -78,6 +80,7 @@ UUnrealMCPBridge::~UUnrealMCPBridge()
     BlueprintNodeCommands.Reset();
     ProjectCommands.Reset();
     UMGCommands.Reset();
+    SequencerCommands.Reset();
 }
 
 // Initialize subsystem
@@ -312,7 +315,16 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      CommandType == TEXT("delete_blueprint_function") ||
                      CommandType == TEXT("rename_blueprint_function") ||
                      // Phase 1: Blueprint variable metadata
-                     CommandType == TEXT("set_blueprint_variable_properties"))
+                     CommandType == TEXT("set_blueprint_variable_properties") ||
+                     // Phase 2: Function parameter management
+                     CommandType == TEXT("add_function_parameter") ||
+                     CommandType == TEXT("remove_function_parameter") ||
+                     // Phase 2: Variable lifecycle
+                     CommandType == TEXT("rename_blueprint_variable") ||
+                     CommandType == TEXT("change_blueprint_variable_type") ||
+                     // Phase 2: Interface support
+                     CommandType == TEXT("add_blueprint_interface") ||
+                     CommandType == TEXT("remove_blueprint_interface"))
             {
                 ResultJson = BlueprintCommands->HandleCommand(CommandType, Params);
             }
@@ -349,9 +361,24 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      CommandType == TEXT("add_button_to_widget") ||
                      CommandType == TEXT("bind_widget_event") ||
                      CommandType == TEXT("set_text_block_binding") ||
-                     CommandType == TEXT("add_widget_to_viewport"))
+                     CommandType == TEXT("add_widget_to_viewport") ||
+                     // Phase 1: Additional widget types and management
+                     CommandType == TEXT("add_widget_to_widget") ||
+                     CommandType == TEXT("get_widget_tree") ||
+                     CommandType == TEXT("remove_widget_from_tree") ||
+                     CommandType == TEXT("set_widget_properties"))
             {
                 ResultJson = UMGCommands->HandleCommand(CommandType, Params);
+            }
+            // Sequencer Commands
+            else if (CommandType == TEXT("create_level_sequence") ||
+                     CommandType == TEXT("bind_actor_to_sequence") ||
+                     CommandType == TEXT("add_transform_track") ||
+                     CommandType == TEXT("add_keyframe") ||
+                     CommandType == TEXT("set_sequence_playback_range") ||
+                     CommandType == TEXT("get_sequence_bindings"))
+            {
+                ResultJson = SequencerCommands->HandleCommand(CommandType, Params);
             }
             else
             {
