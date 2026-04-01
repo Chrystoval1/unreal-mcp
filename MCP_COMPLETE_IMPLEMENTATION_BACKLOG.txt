@@ -506,16 +506,18 @@ Currently missing as a whole subsystem.
 Needed features
 ---------------
 
-1. Skeletal mesh assignment tools.
-2. Animation Blueprint creation.
+1. [x] Skeletal mesh assignment tools.
+2. [x] Animation Blueprint creation.
 3. Animation Blueprint graph/state machine creation helpers.
-4. Assign AnimBlueprint class to components.
-5. Animation sequence assignment and playback setup.
+4. [x] Assign AnimBlueprint class to components.
+5. [x] Animation sequence assignment and playback setup.
 6. Montage asset support.
 7. BlendSpace support.
 8. Skeleton socket query and editing.
 9. Retargeting helpers.
 10. Control Rig asset creation/control if the project has the module.
+11. [x] List skeletal meshes.
+12. [x] List animation assets.
 
 
 P1 - Niagara, FX, and audio
@@ -544,12 +546,14 @@ Currently missing as a whole subsystem.
 Needed features
 ---------------
 
-1. DataTable creation and row editing.
+1. [x] DataTable creation and row editing.
 2. CurveTable creation and row editing.
 3. Struct and Enum authoring helpers where practical.
 4. PrimaryDataAsset creation/editing.
 5. GameplayTag listing/validation helpers.
 6. Gameplay configuration asset editing.
+7. [x] List DataTables.
+8. [x] Get DataTable rows.
 
 
 P1 - AI and navigation
@@ -560,13 +564,15 @@ Currently missing as a whole subsystem.
 Needed features
 ---------------
 
-1. BehaviorTree asset creation.
-2. Blackboard asset creation.
-3. Blackboard key editing.
+1. [x] BehaviorTree asset creation.
+2. [x] Blackboard asset creation.
+3. [x] Blackboard key editing.
 4. AIController Blueprint helpers.
 5. EQS asset support if practical.
-6. Navigation build/rebuild tools.
+6. [x] Navigation build/rebuild tools.
 7. Nav query helpers for debugging.
+8. [x] List BehaviorTrees.
+9. [x] Get Blackboard keys.
 
 
 P1 - Landscape, foliage, and procedural world tools

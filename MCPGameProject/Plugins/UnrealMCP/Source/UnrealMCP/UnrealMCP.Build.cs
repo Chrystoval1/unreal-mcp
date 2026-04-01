@@ -57,7 +57,10 @@ public class UnrealMCP : ModuleRules
 				"LevelSequence",
 				"MovieScene",
 				"MovieSceneTracks",
-				"MovieSceneTools"
+				"MovieSceneTools",
+				"AIModule",
+				"GameplayTasks",
+				"Niagara"
 			}
 		);
 		

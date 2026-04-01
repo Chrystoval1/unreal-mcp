@@ -243,6 +243,9 @@ from tools.node_tools import register_blueprint_node_tools
 from tools.project_tools import register_project_tools
 from tools.umg_tools import register_umg_tools
 from tools.sequencer_tools import register_sequencer_tools
+from tools.animation_tools import register_animation_tools
+from tools.gameplay_data_tools import register_gameplay_data_tools
+from tools.ai_tools import register_ai_tools
 
 register_editor_tools(mcp)
 register_blueprint_tools(mcp)
@@ -250,6 +253,9 @@ register_blueprint_node_tools(mcp)
 register_project_tools(mcp)
 register_umg_tools(mcp)
 register_sequencer_tools(mcp)
+register_animation_tools(mcp)
+register_gameplay_data_tools(mcp)
+register_ai_tools(mcp)
 
 
 @mcp.prompt()

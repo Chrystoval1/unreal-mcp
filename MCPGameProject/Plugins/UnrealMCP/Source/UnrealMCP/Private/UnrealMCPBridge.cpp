@@ -58,6 +58,9 @@
 #include "Commands/UnrealMCPCommonUtils.h"
 #include "Commands/UnrealMCPUMGCommands.h"
 #include "Commands/UnrealMCPSequencerCommands.h"
+#include "Commands/UnrealMCPAnimationCommands.h"
+#include "Commands/UnrealMCPGameplayDataCommands.h"
+#include "Commands/UnrealMCPAICommands.h"
 
 // Default settings
 #define MCP_SERVER_HOST "127.0.0.1"
@@ -71,6 +74,9 @@ UUnrealMCPBridge::UUnrealMCPBridge()
     ProjectCommands = MakeShared<FUnrealMCPProjectCommands>();
     UMGCommands = MakeShared<FUnrealMCPUMGCommands>();
     SequencerCommands = MakeShared<FUnrealMCPSequencerCommands>();
+    AnimationCommands = MakeShared<FUnrealMCPAnimationCommands>();
+    GameplayDataCommands = MakeShared<FUnrealMCPGameplayDataCommands>();
+    AICommands = MakeShared<FUnrealMCPAICommands>();
 }
 
 UUnrealMCPBridge::~UUnrealMCPBridge()
@@ -81,6 +87,9 @@ UUnrealMCPBridge::~UUnrealMCPBridge()
     ProjectCommands.Reset();
     UMGCommands.Reset();
     SequencerCommands.Reset();
+    AnimationCommands.Reset();
+    GameplayDataCommands.Reset();
+    AICommands.Reset();
 }
 
 // Initialize subsystem
@@ -369,6 +378,34 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      CommandType == TEXT("set_widget_properties"))
             {
                 ResultJson = UMGCommands->HandleCommand(CommandType, Params);
+            }
+            // AI Commands
+            else if (CommandType == TEXT("create_behavior_tree") ||
+                     CommandType == TEXT("create_blackboard") ||
+                     CommandType == TEXT("add_blackboard_key") ||
+                     CommandType == TEXT("get_blackboard_keys") ||
+                     CommandType == TEXT("build_navigation_ai") ||
+                     CommandType == TEXT("list_behavior_trees"))
+            {
+                ResultJson = AICommands->HandleCommand(CommandType, Params);
+            }
+            // Gameplay Data Commands
+            else if (CommandType == TEXT("create_data_table") ||
+                     CommandType == TEXT("add_data_table_row") ||
+                     CommandType == TEXT("get_data_table_rows") ||
+                     CommandType == TEXT("list_data_tables"))
+            {
+                ResultJson = GameplayDataCommands->HandleCommand(CommandType, Params);
+            }
+            // Animation Commands
+            else if (CommandType == TEXT("set_skeletal_mesh") ||
+                     CommandType == TEXT("set_animation_asset") ||
+                     CommandType == TEXT("create_anim_blueprint") ||
+                     CommandType == TEXT("set_anim_blueprint_class") ||
+                     CommandType == TEXT("list_skeletal_meshes") ||
+                     CommandType == TEXT("list_animation_assets"))
+            {
+                ResultJson = AnimationCommands->HandleCommand(CommandType, Params);
             }
             // Sequencer Commands
             else if (CommandType == TEXT("create_level_sequence") ||

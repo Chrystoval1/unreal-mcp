@@ -14,6 +14,9 @@
 #include "Commands/UnrealMCPProjectCommands.h"
 #include "Commands/UnrealMCPUMGCommands.h"
 #include "Commands/UnrealMCPSequencerCommands.h"
+#include "Commands/UnrealMCPAnimationCommands.h"
+#include "Commands/UnrealMCPGameplayDataCommands.h"
+#include "Commands/UnrealMCPAICommands.h"
 #include "UnrealMCPBridge.generated.h"
 
 class FMCPServerRunnable;
@@ -63,4 +66,7 @@ private:
 	TSharedPtr<FUnrealMCPProjectCommands> ProjectCommands;
 	TSharedPtr<FUnrealMCPUMGCommands> UMGCommands;
 	TSharedPtr<FUnrealMCPSequencerCommands> SequencerCommands;
+	TSharedPtr<FUnrealMCPAnimationCommands> AnimationCommands;
+	TSharedPtr<FUnrealMCPGameplayDataCommands> GameplayDataCommands;
+	TSharedPtr<FUnrealMCPAICommands> AICommands;
 }; 
