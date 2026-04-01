@@ -382,63 +382,34 @@ def register_blueprint_node_tools(mcp: FastMCP):
             return error(f"Error disconnecting pin: {e}")
 
     # ------------------------------------------------------------------
-    # Control-flow and data nodes (new Phase 1)
+    # Generic node creation and graph utilities (Phase 2)
     # ------------------------------------------------------------------
 
     @mcp.tool()
-    def add_blueprint_control_flow_node(
+    def add_blueprint_generic_node(
         ctx: Context,
         blueprint_name: str,
         node_type: str,
         graph_name: str = "EventGraph",
         node_position: List[int] = None,
+        variable_name: str = "",
     ) -> Dict[str, Any]:
-        """Add a control-flow node to a Blueprint graph.
+        """Add a generic node to a Blueprint graph by type name.
+
+        Supports control-flow, data, and utility nodes from a single unified surface.
 
         Args:
             blueprint_name: Name of the target Blueprint
-            node_type: Type of control-flow node. Supported:
-                Branch, Sequence, Delay, RetriggerableDelay, PrintString
-            graph_name: Target graph name (default EventGraph, can target function graphs)
-            node_position: Optional [X, Y] position in the graph
-        """
-        try:
-            unreal = _get_connection()
-            if not unreal:
-                return CONNECTION_ERROR
-
-            params: Dict[str, Any] = {
-                "blueprint_name": blueprint_name,
-                "node_type": node_type,
-                "graph_name": graph_name,
-                "node_position": node_position or [0, 0],
-            }
-
-            response = unreal.send_command("add_blueprint_control_flow_node", params)
-            return unwrap(response)
-
-        except Exception as e:
-            return error(f"Error adding control-flow node: {e}")
-
-    @mcp.tool()
-    def add_blueprint_data_node(
-        ctx: Context,
-        blueprint_name: str,
-        node_type: str,
-        graph_name: str = "EventGraph",
-        node_position: List[int] = None,
-        target_class: str = "",
-    ) -> Dict[str, Any]:
-        """Add a data/utility node to a Blueprint graph.
-
-        Args:
-            blueprint_name: Name of the target Blueprint
-            node_type: Type of data node. Supported:
-                MakeArray, Cast, DestroyActor, SetTimerByFunctionName,
-                GetActorOfClass, GetAllActorsOfClass
+            node_type: Type of node to create. Supported types:
+                Control flow: Branch, Sequence, DoOnce, Gate, FlipFlop,
+                    ForLoop, ForEachLoop, WhileLoop
+                Timing: Delay, RetriggerableDelay
+                Utility: PrintString, SpawnActor, DestroyActor,
+                    SetTimerByFunctionName, GetAllActorsOfClass
+                Variables: VariableGet, VariableSet (requires variable_name)
             graph_name: Target graph name (default EventGraph)
             node_position: Optional [X, Y] position in the graph
-            target_class: Required for Cast node - class path to cast to
+            variable_name: Required for VariableGet/VariableSet node types
         """
         try:
             unreal = _get_connection()
@@ -451,14 +422,37 @@ def register_blueprint_node_tools(mcp: FastMCP):
                 "graph_name": graph_name,
                 "node_position": node_position or [0, 0],
             }
-            if target_class:
-                params["target_class"] = target_class
+            if variable_name:
+                params["variable_name"] = variable_name
 
-            response = unreal.send_command("add_blueprint_data_node", params)
+            response = unreal.send_command("add_blueprint_generic_node", params)
             return unwrap(response)
 
         except Exception as e:
-            return error(f"Error adding data node: {e}")
+            return error(f"Error adding generic node: {e}")
+
+    @mcp.tool()
+    def compile_blueprint_with_diagnostics(
+        ctx: Context,
+        blueprint_name: str,
+    ) -> Dict[str, Any]:
+        """Compile a Blueprint and return detailed diagnostics (errors and warnings).
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("compile_blueprint_with_diagnostics", {
+                "blueprint_name": blueprint_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error compiling blueprint with diagnostics: {e}")
 
     @mcp.tool()
     def list_node_pins(

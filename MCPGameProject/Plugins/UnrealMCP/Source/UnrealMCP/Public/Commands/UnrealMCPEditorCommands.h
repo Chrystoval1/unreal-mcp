@@ -68,15 +68,34 @@ private:
     TSharedPtr<FJsonObject> HandleFindActorsByClass(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleFindActorsByTag(const TSharedPtr<FJsonObject>& Params);
 
-    // Actor attachment (Phase 1)
-    TSharedPtr<FJsonObject> HandleAttachActorToActor(const TSharedPtr<FJsonObject>& Params);
+    // Content Browser operations (Phase 2)
+    TSharedPtr<FJsonObject> HandleMoveAsset(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleCreateFolder(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleDeleteFolder(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleReimportAsset(const TSharedPtr<FJsonObject>& Params);
+
+    // Actor attachment (Phase 2)
+    TSharedPtr<FJsonObject> HandleAttachActor(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleDetachActor(const TSharedPtr<FJsonObject>& Params);
 
-    // Actor selection (Phase 1)
+    // Actor selection (Phase 2)
     TSharedPtr<FJsonObject> HandleSelectActors(const TSharedPtr<FJsonObject>& Params);
-    TSharedPtr<FJsonObject> HandleClearSelection(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleGetSelectedActors(const TSharedPtr<FJsonObject>& Params);
 
-    // Actor component management in-level (Phase 1)
-    TSharedPtr<FJsonObject> HandleGetActorComponents(const TSharedPtr<FJsonObject>& Params);
+    // Level operations (Phase 2)
+    TSharedPtr<FJsonObject> HandleSaveAllLevels(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleAddSublevel(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleRemoveSublevel(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleToggleLevelVisibility(const TSharedPtr<FJsonObject>& Params);
+
+    // Material tools (Phase 2)
+    TSharedPtr<FJsonObject> HandleCreateMaterial(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleQueryMaterialParameters(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleBatchApplyMaterial(const TSharedPtr<FJsonObject>& Params);
+
+    // Project/runtime control (Phase 2)
+    TSharedPtr<FJsonObject> HandleBuildLighting(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleBuildNavigation(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleOpenAssetEditor(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleGetProjectSettings(const TSharedPtr<FJsonObject>& Params);
 };

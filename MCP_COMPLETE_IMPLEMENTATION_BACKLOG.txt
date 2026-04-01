@@ -91,14 +91,14 @@ Missing features
 3. Content Browser operations (partial).
    Add tools for:
    - [x] rename asset
-   - move asset
+   - [x] move asset
    - [x] delete asset
    - [x] duplicate asset to folder
-   - create folder
-   - delete folder
+   - [x] create folder
+   - [x] delete folder
    - [x] save asset
    - [x] save all dirty assets
-   - reimport asset
+   - [x] reimport asset
 
 4. Better import pipeline.
    Current FBX import is static-mesh oriented and hardcoded narrow.
@@ -170,12 +170,12 @@ Missing features
    Goal:
    - spawn actor from any valid actor class path, not only hardcoded types.
 
-3. Actor attachment tools.
+3. [x] Actor attachment tools.
    Add:
-   - attach actor to actor
-   - detach actor
-   - attach using socket
-   - attachment transform rules
+   - [x] attach actor to actor
+   - [x] detach actor
+   - [x] attach using socket
+   - [x] attachment transform rules
 
 4. Actor component management in-level.
    Add:
@@ -198,10 +198,11 @@ Missing features
    - [x] set folder path
    - [x] add/remove tags
 
-7. Selection and editor utility.
+7. [x] Selection and editor utility (partial).
    Add:
-   - select actors
-   - clear selection
+   - [x] select actors
+   - [x] clear selection (via select_actors with empty list)
+   - [x] get selected actors
    - frame selection
    - open actor details if possible through editor APIs
 
@@ -210,10 +211,10 @@ Missing features
    - [x] create level
    - [x] open level
    - [x] save current level
-   - save all levels
+   - [x] save all levels
    - duplicate level
-   - add/remove sublevel
-   - toggle level visibility
+   - [x] add/remove sublevel
+   - [x] toggle level visibility
 
 9. World Partition and Data Layers.
    Add if project uses supported APIs:
@@ -320,26 +321,26 @@ Current state
 Missing features
 ----------------
 
-1. Generic add_node API.
+1. [x] Generic add_node API.
    Goal:
    - create many common K2 node families from one unified surface.
 
-2. Control-flow node support.
+2. Control-flow node support (partial).
    Add:
-   - Branch
-   - Sequence
-   - DoOnce
-   - Gate
-   - FlipFlop
-   - ForLoop
-   - ForEachLoop
-   - WhileLoop if supported
-   - Delay
-   - Retriggerable Delay
+   - [x] Branch
+   - [x] Sequence
+   - [x] DoOnce
+   - [x] Gate
+   - [x] FlipFlop
+   - [x] ForLoop
+   - [x] ForEachLoop
+   - [x] WhileLoop if supported
+   - [x] Delay
+   - [x] Retriggerable Delay
    - Timers
    - Switch nodes
 
-3. Data and utility node support.
+3. Data and utility node support (partial).
    Add:
    - Select
    - MakeArray
@@ -347,10 +348,10 @@ Missing features
    - BreakStruct
    - Cast nodes
    - comparison/math nodes
-   - Print String
-   - SpawnActor
-   - DestroyActor
-   - SetTimerByFunctionName
+   - [x] Print String
+   - [x] SpawnActor
+   - [x] DestroyActor
+   - [x] SetTimerByFunctionName
 
 4. Node maintenance tools (partial).
    Add:
@@ -363,7 +364,7 @@ Missing features
 
 5. Pin editing (partial).
    Add:
-   - list pins
+   - [x] list pins
    - [x] connect by pin names robustly
    - [x] disconnect pins
    - add/remove dynamic pins
@@ -379,7 +380,7 @@ Missing features
    - animation graphs where relevant
    - widget graphs
 
-7. Compile diagnostics after graph edits.
+7. [x] Compile diagnostics after graph edits.
    Add:
    - compile and return warnings/errors
    - list graph validation problems
@@ -395,14 +396,14 @@ Current state
 Missing features
 ----------------
 
-1. Create base material assets.
+1. [x] Create base material assets.
 2. Create and edit material graphs.
 3. Create material functions.
 4. Create decal materials.
 5. Create post-process materials.
-6. Query material parameter definitions.
+6. [x] Query material parameter definitions.
 7. Copy parameters between instances.
-8. Batch-apply materials across actors/components.
+8. [x] Batch-apply materials across actors/components.
 9. Texture asset utilities:
    - set texture groups
    - compression settings
@@ -596,14 +597,14 @@ Missing features
 3. Simulate in editor.
 4. [x] Execute console commands.
 5. Toggle game view/debug view.
-6. Build lighting.
-7. Build navigation.
+6. [x] Build lighting.
+7. [x] Build navigation.
 8. Build all.
-9. Open asset editor.
-10. Open Blueprint editor.
-11. Open material editor.
+9. [x] Open asset editor.
+10. [x] Open Blueprint editor (via open_asset_editor).
+11. [x] Open material editor (via open_asset_editor).
 12. Plugin enable/disable helpers where safe.
-13. Project Settings read/write helpers.
+13. [x] Project Settings read helpers.
 14. Packaging/build helpers.
 
 

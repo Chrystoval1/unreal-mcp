@@ -863,11 +863,94 @@ def register_editor_tools(mcp: FastMCP):
             return []
 
     # ------------------------------------------------------------------
-    # Actor attachment (new Phase 1)
+    # Content Browser operations (Phase 2)
     # ------------------------------------------------------------------
 
     @mcp.tool()
-    def attach_actor_to_actor(
+    def move_asset(
+        ctx: Context,
+        asset_path: str,
+        destination_path: str,
+    ) -> Dict[str, Any]:
+        """Move an asset to a different folder in the Content Browser.
+
+        Args:
+            asset_path: Full path of the asset (e.g. /Game/Meshes/MyMesh)
+            destination_path: Destination folder path (e.g. /Game/NewFolder)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "move_asset", {"asset_path": asset_path, "destination_path": destination_path}
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error moving asset: {e}")
+
+    @mcp.tool()
+    def create_folder(ctx: Context, folder_path: str) -> Dict[str, Any]:
+        """Create a folder in the Content Browser.
+
+        Args:
+            folder_path: Full path for the new folder (e.g. /Game/NewFolder/Subfolder)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("create_folder", {"folder_path": folder_path})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating folder: {e}")
+
+    @mcp.tool()
+    def delete_folder(ctx: Context, folder_path: str) -> Dict[str, Any]:
+        """Delete a folder from the Content Browser.
+
+        Args:
+            folder_path: Full path of the folder to delete (e.g. /Game/OldFolder)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("delete_folder", {"folder_path": folder_path})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error deleting folder: {e}")
+
+    @mcp.tool()
+    def reimport_asset(ctx: Context, asset_path: str) -> Dict[str, Any]:
+        """Reimport an asset from its original source file.
+
+        Args:
+            asset_path: Full path of the asset to reimport (e.g. /Game/Meshes/MyMesh)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("reimport_asset", {"asset_path": asset_path})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error reimporting asset: {e}")
+
+    # ------------------------------------------------------------------
+    # Actor attachment (Phase 2)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def attach_actor(
         ctx: Context,
         child_name: str,
         parent_name: str,
@@ -880,7 +963,7 @@ def register_editor_tools(mcp: FastMCP):
             child_name: Name of the actor to attach
             parent_name: Name of the parent actor
             socket_name: Optional socket name on the parent
-            attachment_rule: KeepWorld (default), KeepRelative, or SnapToTarget
+            attachment_rule: KeepWorld, KeepRelative, or SnapToTarget
         """
         try:
             unreal = _get_connection()
@@ -895,7 +978,7 @@ def register_editor_tools(mcp: FastMCP):
             if socket_name:
                 params["socket_name"] = socket_name
 
-            response = unreal.send_command("attach_actor_to_actor", params)
+            response = unreal.send_command("attach_actor", params)
             return unwrap(response)
 
         except Exception as e:
@@ -920,12 +1003,12 @@ def register_editor_tools(mcp: FastMCP):
             return error(f"Error detaching actor: {e}")
 
     # ------------------------------------------------------------------
-    # Actor selection (new Phase 1)
+    # Actor selection (Phase 2)
     # ------------------------------------------------------------------
 
     @mcp.tool()
     def select_actors(ctx: Context, names: List[str]) -> Dict[str, Any]:
-        """Select actors in the editor by name (replaces current selection).
+        """Select actors in the editor viewport by name.
 
         Args:
             names: List of actor names to select
@@ -942,54 +1025,230 @@ def register_editor_tools(mcp: FastMCP):
             return error(f"Error selecting actors: {e}")
 
     @mcp.tool()
-    def clear_selection(ctx: Context) -> Dict[str, Any]:
-        """Clear the current actor selection in the editor."""
+    def get_selected_actors(ctx: Context) -> Dict[str, Any]:
+        """Get the currently selected actors in the editor."""
         try:
             unreal = _get_connection()
             if not unreal:
                 return CONNECTION_ERROR
 
-            response = unreal.send_command("clear_selection", {})
+            response = unreal.send_command("get_selected_actors", {})
             return unwrap(response)
 
         except Exception as e:
-            return error(f"Error clearing selection: {e}")
+            return error(f"Error getting selected actors: {e}")
+
+    # ------------------------------------------------------------------
+    # Level operations (Phase 2)
+    # ------------------------------------------------------------------
 
     @mcp.tool()
-    def get_selected_actors(ctx: Context) -> List[Dict[str, Any]]:
-        """Get the currently selected actors in the editor."""
+    def save_all_levels(ctx: Context) -> Dict[str, Any]:
+        """Save all levels and dirty packages."""
         try:
             unreal = _get_connection()
             if not unreal:
-                return []
+                return CONNECTION_ERROR
 
-            response = unreal.send_command("get_selected_actors", {})
-            return unwrap_list(response, "actors")
+            response = unreal.send_command("save_all_levels", {})
+            return unwrap(response)
 
         except Exception as e:
-            logger.error(f"Error getting selected actors: {e}")
-            return []
-
-    # ------------------------------------------------------------------
-    # Actor component management (new Phase 1)
-    # ------------------------------------------------------------------
+            return error(f"Error saving all levels: {e}")
 
     @mcp.tool()
-    def get_actor_components(ctx: Context, name: str) -> Dict[str, Any]:
-        """Get all components of an actor in the level.
+    def add_sublevel(ctx: Context, level_path: str) -> Dict[str, Any]:
+        """Add a sublevel to the current persistent level.
 
         Args:
-            name: Name of the actor
+            level_path: Content Browser path of the level to add (e.g. /Game/Maps/SubLevel)
         """
         try:
             unreal = _get_connection()
             if not unreal:
                 return CONNECTION_ERROR
 
-            response = unreal.send_command("get_actor_components", {"name": name})
+            response = unreal.send_command("add_sublevel", {"level_path": level_path})
             return unwrap(response)
 
         except Exception as e:
-            return error(f"Error getting actor components: {e}")
+            return error(f"Error adding sublevel: {e}")
+
+    @mcp.tool()
+    def remove_sublevel(ctx: Context, level_path: str) -> Dict[str, Any]:
+        """Remove a sublevel from the current persistent level.
+
+        Args:
+            level_path: Path of the sublevel to remove
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("remove_sublevel", {"level_path": level_path})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error removing sublevel: {e}")
+
+    @mcp.tool()
+    def toggle_level_visibility(ctx: Context, level_path: str) -> Dict[str, Any]:
+        """Toggle the editor visibility of a streaming sublevel.
+
+        Args:
+            level_path: Path of the sublevel to toggle
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("toggle_level_visibility", {"level_path": level_path})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error toggling level visibility: {e}")
+
+    # ------------------------------------------------------------------
+    # Material tools (Phase 2)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def create_material(
+        ctx: Context,
+        material_name: str,
+        destination_path: str = "/Game/Materials",
+    ) -> Dict[str, Any]:
+        """Create a new base material asset.
+
+        Args:
+            material_name: Name for the new material
+            destination_path: Content Browser path for the material (default /Game/Materials)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("create_material", {
+                "material_name": material_name,
+                "destination_path": destination_path,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating material: {e}")
+
+    @mcp.tool()
+    def query_material_parameters(ctx: Context, material_path: str) -> Dict[str, Any]:
+        """Query all parameters (scalar, vector, texture) defined on a material or material instance.
+
+        Args:
+            material_path: Content Browser path of the material
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("query_material_parameters", {"material_path": material_path})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error querying material parameters: {e}")
+
+    @mcp.tool()
+    def batch_apply_material(
+        ctx: Context,
+        material_path: str,
+        actor_names: List[str],
+        material_slot: int = 0,
+    ) -> Dict[str, Any]:
+        """Apply a material to multiple actors at once.
+
+        Args:
+            material_path: Content Browser path of the material to apply
+            actor_names: List of actor names to apply the material to
+            material_slot: Material slot index (default 0)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("batch_apply_material", {
+                "material_path": material_path,
+                "actor_names": actor_names,
+                "material_slot": int(material_slot),
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error batch applying material: {e}")
+
+    # ------------------------------------------------------------------
+    # Project/runtime control (Phase 2)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def build_lighting(ctx: Context) -> Dict[str, Any]:
+        """Build lighting for the current level."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("build_lighting", {})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error building lighting: {e}")
+
+    @mcp.tool()
+    def build_navigation(ctx: Context) -> Dict[str, Any]:
+        """Build navigation mesh for the current level."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("build_navigation", {})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error building navigation: {e}")
+
+    @mcp.tool()
+    def open_asset_editor(ctx: Context, asset_path: str) -> Dict[str, Any]:
+        """Open the asset editor for a specific asset (Blueprint editor, Material editor, etc.).
+
+        Args:
+            asset_path: Content Browser path of the asset to open
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("open_asset_editor", {"asset_path": asset_path})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error opening asset editor: {e}")
+
+    @mcp.tool()
+    def get_project_settings(ctx: Context) -> Dict[str, Any]:
+        """Get project settings and information (project name, engine version, current level, etc.)."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("get_project_settings", {})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error getting project settings: {e}")
 
     logger.info("Editor tools registered successfully")

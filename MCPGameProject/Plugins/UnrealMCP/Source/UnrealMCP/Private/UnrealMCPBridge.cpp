@@ -264,15 +264,31 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      // Phase 1: Actor queries
                      CommandType == TEXT("find_actors_by_class") ||
                      CommandType == TEXT("find_actors_by_tag") ||
-                     // Phase 1: Actor attachment
-                     CommandType == TEXT("attach_actor_to_actor") ||
+                     // Phase 2: Content Browser
+                     CommandType == TEXT("move_asset") ||
+                     CommandType == TEXT("create_folder") ||
+                     CommandType == TEXT("delete_folder") ||
+                     CommandType == TEXT("reimport_asset") ||
+                     // Phase 2: Actor attachment
+                     CommandType == TEXT("attach_actor") ||
                      CommandType == TEXT("detach_actor") ||
-                     // Phase 1: Actor selection
+                     // Phase 2: Actor selection
                      CommandType == TEXT("select_actors") ||
-                     CommandType == TEXT("clear_selection") ||
                      CommandType == TEXT("get_selected_actors") ||
-                     // Phase 1: Actor component management
-                     CommandType == TEXT("get_actor_components"))
+                     // Phase 2: Level operations
+                     CommandType == TEXT("save_all_levels") ||
+                     CommandType == TEXT("add_sublevel") ||
+                     CommandType == TEXT("remove_sublevel") ||
+                     CommandType == TEXT("toggle_level_visibility") ||
+                     // Phase 2: Material tools
+                     CommandType == TEXT("create_material") ||
+                     CommandType == TEXT("query_material_parameters") ||
+                     CommandType == TEXT("batch_apply_material") ||
+                     // Phase 2: Project/runtime control
+                     CommandType == TEXT("build_lighting") ||
+                     CommandType == TEXT("build_navigation") ||
+                     CommandType == TEXT("open_asset_editor") ||
+                     CommandType == TEXT("get_project_settings"))
             {
                 ResultJson = EditorCommands->HandleCommand(CommandType, Params);
             }
@@ -314,10 +330,10 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      CommandType == TEXT("delete_blueprint_node") ||
                      CommandType == TEXT("set_node_pin_value") ||
                      CommandType == TEXT("disconnect_blueprint_node_pin") ||
-                     // Phase 1: Control-flow and generic nodes
-                     CommandType == TEXT("add_blueprint_control_flow_node") ||
-                     CommandType == TEXT("add_blueprint_data_node") ||
-                     CommandType == TEXT("list_node_pins"))
+                     // Phase 2: Generic node creation and graph utilities
+                     CommandType == TEXT("add_blueprint_generic_node") ||
+                     CommandType == TEXT("list_node_pins") ||
+                     CommandType == TEXT("compile_blueprint_with_diagnostics"))
             {
                 ResultJson = BlueprintNodeCommands->HandleCommand(CommandType, Params);
             }
@@ -333,12 +349,7 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      CommandType == TEXT("add_button_to_widget") ||
                      CommandType == TEXT("bind_widget_event") ||
                      CommandType == TEXT("set_text_block_binding") ||
-                     CommandType == TEXT("add_widget_to_viewport") ||
-                     // Phase 1: Additional widget types and management
-                     CommandType == TEXT("add_widget_to_widget") ||
-                     CommandType == TEXT("get_widget_tree") ||
-                     CommandType == TEXT("remove_widget_from_tree") ||
-                     CommandType == TEXT("set_widget_properties"))
+                     CommandType == TEXT("add_widget_to_viewport"))
             {
                 ResultJson = UMGCommands->HandleCommand(CommandType, Params);
             }
