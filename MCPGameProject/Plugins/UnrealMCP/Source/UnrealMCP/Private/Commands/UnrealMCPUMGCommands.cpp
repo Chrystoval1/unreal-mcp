@@ -32,6 +32,16 @@
 #include "Components/Slider.h"
 #include "Components/EditableTextBox.h"
 #include "Components/GridPanel.h"
+#include "Components/GridSlot.h"
+#include "Components/HorizontalBoxSlot.h"
+#include "Components/VerticalBoxSlot.h"
+#include "Components/ScrollBoxSlot.h"
+#include "Components/BorderSlot.h"
+#include "Components/OverlaySlot.h"
+#include "Components/SizeBoxSlot.h"
+#include "Components/ScaleBoxSlot.h"
+#include "Components/UniformGridSlot.h"
+#include "Layout/Margin.h"
 #include "Components/Spacer.h"
 #include "K2Node_FunctionEntry.h"
 #include "K2Node_CallFunction.h"
@@ -87,6 +97,10 @@ TSharedPtr<FJsonObject> FUnrealMCPUMGCommands::HandleCommand(const FString& Comm
 	else if (CommandName == TEXT("set_widget_properties"))
 	{
 		return HandleSetWidgetProperties(Params);
+	}
+	else if (CommandName == TEXT("set_widget_slot_properties"))
+	{
+		return HandleSetWidgetSlotProperties(Params);
 	}
 
 	return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Unknown UMG command: %s"), *CommandName));
@@ -930,9 +944,348 @@ TSharedPtr<FJsonObject> FUnrealMCPUMGCommands::HandleSetWidgetProperties(const T
 		Widget->SetIsEnabled(bIsEnabled);
 	}
 
+	// Type-specific styling
+	auto ParseColor = [&Params](const FString& Field, FLinearColor& Out) -> bool
+	{
+		const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
+		if (Params->TryGetArrayField(Field, Arr) && Arr->Num() >= 3)
+		{
+			Out.R = (*Arr)[0]->AsNumber();
+			Out.G = (*Arr)[1]->AsNumber();
+			Out.B = (*Arr)[2]->AsNumber();
+			Out.A = Arr->Num() >= 4 ? (*Arr)[3]->AsNumber() : 1.0f;
+			return true;
+		}
+		return false;
+	};
+
+	if (UTextBlock* TextBlock = Cast<UTextBlock>(Widget))
+	{
+		FString TextValue;
+		if (Params->TryGetStringField(TEXT("text"), TextValue))
+		{
+			TextBlock->SetText(FText::FromString(TextValue));
+		}
+		FLinearColor Color;
+		if (ParseColor(TEXT("color"), Color))
+		{
+			TextBlock->SetColorAndOpacity(FSlateColor(Color));
+		}
+		double FontSize;
+		if (Params->TryGetNumberField(TEXT("font_size"), FontSize))
+		{
+			FSlateFontInfo Font = TextBlock->GetFont();
+			Font.Size = FontSize;
+			TextBlock->SetFont(Font);
+		}
+		FString Justification;
+		if (Params->TryGetStringField(TEXT("justification"), Justification))
+		{
+			if (Justification == TEXT("Left")) TextBlock->SetJustification(ETextJustify::Left);
+			else if (Justification == TEXT("Center")) TextBlock->SetJustification(ETextJustify::Center);
+			else if (Justification == TEXT("Right")) TextBlock->SetJustification(ETextJustify::Right);
+		}
+	}
+	else if (UButton* Button = Cast<UButton>(Widget))
+	{
+		FLinearColor Color;
+		if (ParseColor(TEXT("color"), Color))
+		{
+			Button->SetColorAndOpacity(Color);
+		}
+		FLinearColor BgColor;
+		if (ParseColor(TEXT("background_color"), BgColor))
+		{
+			Button->SetBackgroundColor(BgColor);
+		}
+	}
+	else if (UImage* Image = Cast<UImage>(Widget))
+	{
+		FLinearColor Color;
+		if (ParseColor(TEXT("color"), Color))
+		{
+			Image->SetColorAndOpacity(Color);
+		}
+	}
+	else if (UBorder* Border = Cast<UBorder>(Widget))
+	{
+		FLinearColor BgColor;
+		if (ParseColor(TEXT("background_color"), BgColor))
+		{
+			Border->SetBrushColor(BgColor);
+		}
+		FLinearColor ContentColor;
+		if (ParseColor(TEXT("content_color"), ContentColor))
+		{
+			Border->SetContentColorAndOpacity(ContentColor);
+		}
+	}
+	else if (UProgressBar* ProgressBar = Cast<UProgressBar>(Widget))
+	{
+		double Percent;
+		if (Params->TryGetNumberField(TEXT("percent"), Percent))
+		{
+			ProgressBar->SetPercent(Percent);
+		}
+		FLinearColor FillColor;
+		if (ParseColor(TEXT("fill_color"), FillColor))
+		{
+			ProgressBar->SetFillColorAndOpacity(FillColor);
+		}
+	}
+	else if (UCheckBox* CheckBox = Cast<UCheckBox>(Widget))
+	{
+		bool bIsChecked;
+		if (Params->TryGetBoolField(TEXT("is_checked"), bIsChecked))
+		{
+			CheckBox->SetIsChecked(bIsChecked);
+		}
+	}
+	else if (USlider* Slider = Cast<USlider>(Widget))
+	{
+		double SliderValue;
+		if (Params->TryGetNumberField(TEXT("value"), SliderValue)) Slider->SetValue(SliderValue);
+		double MinValue;
+		if (Params->TryGetNumberField(TEXT("min_value"), MinValue)) Slider->SetMinValue(MinValue);
+		double MaxValue;
+		if (Params->TryGetNumberField(TEXT("max_value"), MaxValue)) Slider->SetMaxValue(MaxValue);
+	}
+
 	FBlueprintEditorUtils::MarkBlueprintAsModified(WidgetBlueprint);
 
 	TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
 	Result->SetStringField(TEXT("message"), FString::Printf(TEXT("Updated properties on widget '%s'"), *ComponentName));
+	return Result;
+}
+
+namespace
+{
+	static EHorizontalAlignment ParseHAlign(const FString& In)
+	{
+		if (In == TEXT("Left")) return HAlign_Left;
+		if (In == TEXT("Center")) return HAlign_Center;
+		if (In == TEXT("Right")) return HAlign_Right;
+		if (In == TEXT("Fill")) return HAlign_Fill;
+		return HAlign_Fill;
+	}
+
+	static EVerticalAlignment ParseVAlign(const FString& In)
+	{
+		if (In == TEXT("Top")) return VAlign_Top;
+		if (In == TEXT("Center")) return VAlign_Center;
+		if (In == TEXT("Bottom")) return VAlign_Bottom;
+		if (In == TEXT("Fill")) return VAlign_Fill;
+		return VAlign_Fill;
+	}
+
+	static FMargin ParseMargin(const TSharedPtr<FJsonObject>& Params, const FString& Field)
+	{
+		FMargin M;
+		const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
+		if (Params->TryGetArrayField(Field, Arr))
+		{
+			if (Arr->Num() == 4)
+			{
+				M.Left = (*Arr)[0]->AsNumber();
+				M.Top = (*Arr)[1]->AsNumber();
+				M.Right = (*Arr)[2]->AsNumber();
+				M.Bottom = (*Arr)[3]->AsNumber();
+			}
+			else if (Arr->Num() == 2)
+			{
+				M.Left = M.Right = (*Arr)[0]->AsNumber();
+				M.Top = M.Bottom = (*Arr)[1]->AsNumber();
+			}
+			else if (Arr->Num() == 1)
+			{
+				const float V = (*Arr)[0]->AsNumber();
+				M.Left = M.Right = M.Top = M.Bottom = V;
+			}
+		}
+		return M;
+	}
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPUMGCommands::HandleSetWidgetSlotProperties(const TSharedPtr<FJsonObject>& Params)
+{
+	FString WidgetBlueprintName;
+	if (!Params->TryGetStringField(TEXT("widget_name"), WidgetBlueprintName))
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'widget_name' parameter"));
+	}
+
+	FString ComponentName;
+	if (!Params->TryGetStringField(TEXT("component_name"), ComponentName))
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'component_name' parameter"));
+	}
+
+	UWidgetBlueprint* WidgetBlueprint = FindWidgetBlueprint(WidgetBlueprintName);
+	if (!WidgetBlueprint)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Widget Blueprint not found: %s"), *WidgetBlueprintName));
+	}
+
+	UWidgetTree* WidgetTree = WidgetBlueprint->WidgetTree;
+	if (!WidgetTree)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Widget tree not found"));
+	}
+
+	UWidget* Widget = WidgetTree->FindWidget(FName(*ComponentName));
+	if (!Widget)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Widget not found: %s"), *ComponentName));
+	}
+
+	UPanelSlot* Slot = Widget->Slot;
+	if (!Slot)
+	{
+		return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Widget has no parent slot"));
+	}
+
+	FString SlotType = TEXT("Unknown");
+
+	FString HAlignStr, VAlignStr;
+	const bool bHasHAlign = Params->TryGetStringField(TEXT("h_align"), HAlignStr);
+	const bool bHasVAlign = Params->TryGetStringField(TEXT("v_align"), VAlignStr);
+
+	if (UCanvasPanelSlot* CanvasSlot = Cast<UCanvasPanelSlot>(Slot))
+	{
+		SlotType = TEXT("Canvas");
+		const TArray<TSharedPtr<FJsonValue>>* PosArr = nullptr;
+		if (Params->TryGetArrayField(TEXT("position"), PosArr) && PosArr->Num() >= 2)
+		{
+			CanvasSlot->SetPosition(FVector2D((*PosArr)[0]->AsNumber(), (*PosArr)[1]->AsNumber()));
+		}
+		const TArray<TSharedPtr<FJsonValue>>* SizeArr = nullptr;
+		if (Params->TryGetArrayField(TEXT("size"), SizeArr) && SizeArr->Num() >= 2)
+		{
+			CanvasSlot->SetSize(FVector2D((*SizeArr)[0]->AsNumber(), (*SizeArr)[1]->AsNumber()));
+		}
+		const TArray<TSharedPtr<FJsonValue>>* AnchorMinArr = nullptr;
+		const TArray<TSharedPtr<FJsonValue>>* AnchorMaxArr = nullptr;
+		FAnchors Anchors = CanvasSlot->GetAnchors();
+		if (Params->TryGetArrayField(TEXT("anchor_min"), AnchorMinArr) && AnchorMinArr->Num() >= 2)
+		{
+			Anchors.Minimum = FVector2D((*AnchorMinArr)[0]->AsNumber(), (*AnchorMinArr)[1]->AsNumber());
+		}
+		if (Params->TryGetArrayField(TEXT("anchor_max"), AnchorMaxArr) && AnchorMaxArr->Num() >= 2)
+		{
+			Anchors.Maximum = FVector2D((*AnchorMaxArr)[0]->AsNumber(), (*AnchorMaxArr)[1]->AsNumber());
+		}
+		CanvasSlot->SetAnchors(Anchors);
+		const TArray<TSharedPtr<FJsonValue>>* AlignArr = nullptr;
+		if (Params->TryGetArrayField(TEXT("alignment"), AlignArr) && AlignArr->Num() >= 2)
+		{
+			CanvasSlot->SetAlignment(FVector2D((*AlignArr)[0]->AsNumber(), (*AlignArr)[1]->AsNumber()));
+		}
+		int32 ZOrder;
+		if (Params->TryGetNumberField(TEXT("z_order"), ZOrder))
+		{
+			CanvasSlot->SetZOrder(ZOrder);
+		}
+		bool bSizeToContent;
+		if (Params->TryGetBoolField(TEXT("size_to_content"), bSizeToContent))
+		{
+			CanvasSlot->SetAutoSize(bSizeToContent);
+		}
+	}
+	else if (UHorizontalBoxSlot* HBoxSlot = Cast<UHorizontalBoxSlot>(Slot))
+	{
+		SlotType = TEXT("HorizontalBox");
+		if (Params->HasField(TEXT("padding"))) HBoxSlot->SetPadding(ParseMargin(Params, TEXT("padding")));
+		if (bHasHAlign) HBoxSlot->SetHorizontalAlignment(ParseHAlign(HAlignStr));
+		if (bHasVAlign) HBoxSlot->SetVerticalAlignment(ParseVAlign(VAlignStr));
+		FString SizeRule;
+		if (Params->TryGetStringField(TEXT("size_rule"), SizeRule))
+		{
+			FSlateChildSize S;
+			S.SizeRule = (SizeRule == TEXT("Fill")) ? ESlateSizeRule::Fill : ESlateSizeRule::Automatic;
+			double FillVal;
+			if (Params->TryGetNumberField(TEXT("fill_value"), FillVal)) S.Value = FillVal;
+			HBoxSlot->SetSize(S);
+		}
+	}
+	else if (UVerticalBoxSlot* VBoxSlot = Cast<UVerticalBoxSlot>(Slot))
+	{
+		SlotType = TEXT("VerticalBox");
+		if (Params->HasField(TEXT("padding"))) VBoxSlot->SetPadding(ParseMargin(Params, TEXT("padding")));
+		if (bHasHAlign) VBoxSlot->SetHorizontalAlignment(ParseHAlign(HAlignStr));
+		if (bHasVAlign) VBoxSlot->SetVerticalAlignment(ParseVAlign(VAlignStr));
+		FString SizeRule;
+		if (Params->TryGetStringField(TEXT("size_rule"), SizeRule))
+		{
+			FSlateChildSize S;
+			S.SizeRule = (SizeRule == TEXT("Fill")) ? ESlateSizeRule::Fill : ESlateSizeRule::Automatic;
+			double FillVal;
+			if (Params->TryGetNumberField(TEXT("fill_value"), FillVal)) S.Value = FillVal;
+			VBoxSlot->SetSize(S);
+		}
+	}
+	else if (UGridSlot* GridSlot = Cast<UGridSlot>(Slot))
+	{
+		SlotType = TEXT("Grid");
+		if (Params->HasField(TEXT("padding"))) GridSlot->SetPadding(ParseMargin(Params, TEXT("padding")));
+		if (bHasHAlign) GridSlot->SetHorizontalAlignment(ParseHAlign(HAlignStr));
+		if (bHasVAlign) GridSlot->SetVerticalAlignment(ParseVAlign(VAlignStr));
+		int32 Row, Column, RowSpan, ColumnSpan, Layer;
+		if (Params->TryGetNumberField(TEXT("row"), Row)) GridSlot->SetRow(Row);
+		if (Params->TryGetNumberField(TEXT("column"), Column)) GridSlot->SetColumn(Column);
+		if (Params->TryGetNumberField(TEXT("row_span"), RowSpan)) GridSlot->SetRowSpan(RowSpan);
+		if (Params->TryGetNumberField(TEXT("column_span"), ColumnSpan)) GridSlot->SetColumnSpan(ColumnSpan);
+		if (Params->TryGetNumberField(TEXT("layer"), Layer)) GridSlot->SetLayer(Layer);
+	}
+	else if (UUniformGridSlot* UGridSlot = Cast<UUniformGridSlot>(Slot))
+	{
+		SlotType = TEXT("UniformGrid");
+		if (bHasHAlign) UGridSlot->SetHorizontalAlignment(ParseHAlign(HAlignStr));
+		if (bHasVAlign) UGridSlot->SetVerticalAlignment(ParseVAlign(VAlignStr));
+		int32 Row, Column;
+		if (Params->TryGetNumberField(TEXT("row"), Row)) UGridSlot->SetRow(Row);
+		if (Params->TryGetNumberField(TEXT("column"), Column)) UGridSlot->SetColumn(Column);
+	}
+	else if (UScrollBoxSlot* ScrollSlot = Cast<UScrollBoxSlot>(Slot))
+	{
+		SlotType = TEXT("ScrollBox");
+		if (Params->HasField(TEXT("padding"))) ScrollSlot->SetPadding(ParseMargin(Params, TEXT("padding")));
+		if (bHasHAlign) ScrollSlot->SetHorizontalAlignment(ParseHAlign(HAlignStr));
+		if (bHasVAlign) ScrollSlot->SetVerticalAlignment(ParseVAlign(VAlignStr));
+	}
+	else if (UBorderSlot* BorderSlot = Cast<UBorderSlot>(Slot))
+	{
+		SlotType = TEXT("Border");
+		if (Params->HasField(TEXT("padding"))) BorderSlot->SetPadding(ParseMargin(Params, TEXT("padding")));
+		if (bHasHAlign) BorderSlot->SetHorizontalAlignment(ParseHAlign(HAlignStr));
+		if (bHasVAlign) BorderSlot->SetVerticalAlignment(ParseVAlign(VAlignStr));
+	}
+	else if (UOverlaySlot* OverlaySlot = Cast<UOverlaySlot>(Slot))
+	{
+		SlotType = TEXT("Overlay");
+		if (Params->HasField(TEXT("padding"))) OverlaySlot->SetPadding(ParseMargin(Params, TEXT("padding")));
+		if (bHasHAlign) OverlaySlot->SetHorizontalAlignment(ParseHAlign(HAlignStr));
+		if (bHasVAlign) OverlaySlot->SetVerticalAlignment(ParseVAlign(VAlignStr));
+	}
+	else if (USizeBoxSlot* SizeBoxSlot = Cast<USizeBoxSlot>(Slot))
+	{
+		SlotType = TEXT("SizeBox");
+		if (Params->HasField(TEXT("padding"))) SizeBoxSlot->SetPadding(ParseMargin(Params, TEXT("padding")));
+		if (bHasHAlign) SizeBoxSlot->SetHorizontalAlignment(ParseHAlign(HAlignStr));
+		if (bHasVAlign) SizeBoxSlot->SetVerticalAlignment(ParseVAlign(VAlignStr));
+	}
+	else if (UScaleBoxSlot* ScaleBoxSlot = Cast<UScaleBoxSlot>(Slot))
+	{
+		SlotType = TEXT("ScaleBox");
+		if (Params->HasField(TEXT("padding"))) ScaleBoxSlot->SetPadding(ParseMargin(Params, TEXT("padding")));
+		if (bHasHAlign) ScaleBoxSlot->SetHorizontalAlignment(ParseHAlign(HAlignStr));
+		if (bHasVAlign) ScaleBoxSlot->SetVerticalAlignment(ParseVAlign(VAlignStr));
+	}
+
+	FBlueprintEditorUtils::MarkBlueprintAsModified(WidgetBlueprint);
+
+	TSharedPtr<FJsonObject> Result = MakeShared<FJsonObject>();
+	Result->SetBoolField(TEXT("success"), true);
+	Result->SetStringField(TEXT("widget_name"), ComponentName);
+	Result->SetStringField(TEXT("slot_type"), SlotType);
 	return Result;
 }

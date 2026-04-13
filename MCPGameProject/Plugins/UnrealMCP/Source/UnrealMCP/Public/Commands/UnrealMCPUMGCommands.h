@@ -85,4 +85,7 @@ private:
     TSharedPtr<FJsonObject> HandleGetWidgetTree(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleRemoveWidgetFromTree(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleSetWidgetProperties(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 2: Slot/layout configuration
+    TSharedPtr<FJsonObject> HandleSetWidgetSlotProperties(const TSharedPtr<FJsonObject>& Params);
 };

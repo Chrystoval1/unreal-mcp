@@ -8,6 +8,7 @@
 #include "NiagaraSystem.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
+#include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "Editor.h"
 #include "EngineUtils.h"
@@ -33,6 +34,14 @@ TSharedPtr<FJsonObject> FUnrealMCPFXAudioCommands::HandleCommand(const FString& 
     else if (CommandType == TEXT("set_niagara_parameter"))
     {
         return HandleSetNiagaraParameter(Params);
+    }
+    else if (CommandType == TEXT("spawn_sound_at_location"))
+    {
+        return HandleSpawnSoundAtLocation(Params);
+    }
+    else if (CommandType == TEXT("play_sound_2d"))
+    {
+        return HandlePlaySound2D(Params);
     }
 
     return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Unknown FX/Audio command: %s"), *CommandType));
@@ -256,5 +265,90 @@ TSharedPtr<FJsonObject> FUnrealMCPFXAudioCommands::HandleSetNiagaraParameter(con
     ResultObj->SetBoolField(TEXT("success"), true);
     ResultObj->SetStringField(TEXT("parameter"), ParameterName);
     ResultObj->SetStringField(TEXT("actor"), ActorName);
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPFXAudioCommands::HandleSpawnSoundAtLocation(const TSharedPtr<FJsonObject>& Params)
+{
+    FString SoundPath;
+    Params->TryGetStringField(TEXT("sound_path"), SoundPath);
+    if (SoundPath.IsEmpty())
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("sound_path is required"));
+    }
+
+    USoundBase* Sound = Cast<USoundBase>(StaticLoadObject(USoundBase::StaticClass(), nullptr, *SoundPath));
+    if (!Sound)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Sound not found: %s"), *SoundPath));
+    }
+
+    UWorld* World = GEditor ? GEditor->GetEditorWorldContext().World() : nullptr;
+    if (!World)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("No editor world available"));
+    }
+
+    FVector Location(0.0, 0.0, 0.0);
+    const TArray<TSharedPtr<FJsonValue>>* LocationArray;
+    if (Params->TryGetArrayField(TEXT("location"), LocationArray) && LocationArray->Num() >= 3)
+    {
+        Location.X = (*LocationArray)[0]->AsNumber();
+        Location.Y = (*LocationArray)[1]->AsNumber();
+        Location.Z = (*LocationArray)[2]->AsNumber();
+    }
+
+    double VolumeMultiplier = 1.0;
+    Params->TryGetNumberField(TEXT("volume"), VolumeMultiplier);
+
+    double PitchMultiplier = 1.0;
+    Params->TryGetNumberField(TEXT("pitch"), PitchMultiplier);
+
+    double StartTime = 0.0;
+    Params->TryGetNumberField(TEXT("start_time"), StartTime);
+
+    UGameplayStatics::PlaySoundAtLocation(
+        World, Sound, Location, VolumeMultiplier, PitchMultiplier, StartTime
+    );
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShareable(new FJsonObject);
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("sound"), SoundPath);
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPFXAudioCommands::HandlePlaySound2D(const TSharedPtr<FJsonObject>& Params)
+{
+    FString SoundPath;
+    Params->TryGetStringField(TEXT("sound_path"), SoundPath);
+    if (SoundPath.IsEmpty())
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("sound_path is required"));
+    }
+
+    USoundBase* Sound = Cast<USoundBase>(StaticLoadObject(USoundBase::StaticClass(), nullptr, *SoundPath));
+    if (!Sound)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Sound not found: %s"), *SoundPath));
+    }
+
+    UWorld* World = GEditor ? GEditor->GetEditorWorldContext().World() : nullptr;
+    if (!World)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("No editor world available"));
+    }
+
+    double VolumeMultiplier = 1.0;
+    Params->TryGetNumberField(TEXT("volume"), VolumeMultiplier);
+    double PitchMultiplier = 1.0;
+    Params->TryGetNumberField(TEXT("pitch"), PitchMultiplier);
+    double StartTime = 0.0;
+    Params->TryGetNumberField(TEXT("start_time"), StartTime);
+
+    UGameplayStatics::PlaySound2D(World, Sound, VolumeMultiplier, PitchMultiplier, StartTime);
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShareable(new FJsonObject);
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("sound"), SoundPath);
     return ResultObj;
 }

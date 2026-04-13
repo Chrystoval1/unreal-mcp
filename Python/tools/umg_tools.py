@@ -5,7 +5,7 @@ This module provides tools for creating and manipulating UMG Widget Blueprints i
 """
 
 import logging
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from mcp.server.fastmcp import Context, FastMCP
 
@@ -332,16 +332,45 @@ def register_umg_tools(mcp: FastMCP):
         component_name: str,
         visibility: str = "",
         tooltip: str = "",
-        is_enabled: bool = None,
+        is_enabled: Optional[bool] = None,
+        text: str = "",
+        color: Optional[List[float]] = None,
+        font_size: Optional[float] = None,
+        justification: str = "",
+        background_color: Optional[List[float]] = None,
+        content_color: Optional[List[float]] = None,
+        fill_color: Optional[List[float]] = None,
+        percent: Optional[float] = None,
+        is_checked: Optional[bool] = None,
+        value: Optional[float] = None,
+        min_value: Optional[float] = None,
+        max_value: Optional[float] = None,
     ) -> Dict[str, Any]:
-        """Set properties on a widget in a Widget Blueprint.
+        """Set properties and type-specific styling on a widget in a Widget Blueprint.
 
-        Args:
-            widget_name: Name of the Widget Blueprint
-            component_name: Name of the widget component
-            visibility: Visible, Collapsed, Hidden, HitTestInvisible, SelfHitTestInvisible
-            tooltip: Tooltip text
-            is_enabled: Whether the widget is enabled
+        Common (all widgets):
+            visibility, tooltip, is_enabled
+
+        TextBlock:
+            text, color [r,g,b,a], font_size, justification (Left/Center/Right)
+
+        Button:
+            color [r,g,b,a], background_color [r,g,b,a]
+
+        Image:
+            color [r,g,b,a]
+
+        Border:
+            background_color, content_color
+
+        ProgressBar:
+            percent (0..1), fill_color
+
+        CheckBox:
+            is_checked
+
+        Slider:
+            value, min_value, max_value
         """
         try:
             unreal = _get_connection()
@@ -352,17 +381,101 @@ def register_umg_tools(mcp: FastMCP):
                 "widget_name": widget_name,
                 "component_name": component_name,
             }
-            if visibility:
-                params["visibility"] = visibility
-            if tooltip:
-                params["tooltip"] = tooltip
-            if is_enabled is not None:
-                params["is_enabled"] = is_enabled
+            if visibility: params["visibility"] = visibility
+            if tooltip: params["tooltip"] = tooltip
+            if is_enabled is not None: params["is_enabled"] = is_enabled
+            if text: params["text"] = text
+            if color is not None: params["color"] = color
+            if font_size is not None: params["font_size"] = font_size
+            if justification: params["justification"] = justification
+            if background_color is not None: params["background_color"] = background_color
+            if content_color is not None: params["content_color"] = content_color
+            if fill_color is not None: params["fill_color"] = fill_color
+            if percent is not None: params["percent"] = percent
+            if is_checked is not None: params["is_checked"] = is_checked
+            if value is not None: params["value"] = value
+            if min_value is not None: params["min_value"] = min_value
+            if max_value is not None: params["max_value"] = max_value
 
             response = unreal.send_command("set_widget_properties", params)
             return unwrap(response)
 
         except Exception as e:
             return error(f"Error setting widget properties: {e}")
+
+    @mcp.tool()
+    def set_widget_slot_properties(
+        ctx: Context,
+        widget_name: str,
+        component_name: str,
+        position: Optional[List[float]] = None,
+        size: Optional[List[float]] = None,
+        anchor_min: Optional[List[float]] = None,
+        anchor_max: Optional[List[float]] = None,
+        alignment: Optional[List[float]] = None,
+        z_order: Optional[int] = None,
+        size_to_content: Optional[bool] = None,
+        padding: Optional[List[float]] = None,
+        h_align: str = "",
+        v_align: str = "",
+        size_rule: str = "",
+        fill_value: Optional[float] = None,
+        row: Optional[int] = None,
+        column: Optional[int] = None,
+        row_span: Optional[int] = None,
+        column_span: Optional[int] = None,
+        layer: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """Configure a widget's parent-slot layout (Canvas/HBox/VBox/Grid/Scroll/Border/Overlay/SizeBox/ScaleBox).
+
+        Args:
+            widget_name: Name of the Widget Blueprint
+            component_name: Name of the child widget whose slot to edit
+            position: [X, Y] Canvas position
+            size: [W, H] Canvas size
+            anchor_min: [X, Y] Canvas anchor min (0..1)
+            anchor_max: [X, Y] Canvas anchor max (0..1)
+            alignment: [X, Y] Canvas alignment (0..1)
+            z_order: Canvas Z-order
+            size_to_content: Canvas auto-size to content
+            padding: [L,T,R,B] or [H,V] or [V] margin
+            h_align: Left/Center/Right/Fill
+            v_align: Top/Center/Bottom/Fill
+            size_rule: Automatic / Fill (HBox/VBox)
+            fill_value: Fill weight when size_rule=Fill
+            row, column, row_span, column_span, layer: Grid/UniformGrid placement
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "widget_name": widget_name,
+                "component_name": component_name,
+            }
+            if position is not None: params["position"] = position
+            if size is not None: params["size"] = size
+            if anchor_min is not None: params["anchor_min"] = anchor_min
+            if anchor_max is not None: params["anchor_max"] = anchor_max
+            if alignment is not None: params["alignment"] = alignment
+            if z_order is not None: params["z_order"] = z_order
+            if size_to_content is not None: params["size_to_content"] = size_to_content
+            if padding is not None: params["padding"] = padding
+            if h_align: params["h_align"] = h_align
+            if v_align: params["v_align"] = v_align
+            if size_rule: params["size_rule"] = size_rule
+            if fill_value is not None: params["fill_value"] = fill_value
+            if row is not None: params["row"] = row
+            if column is not None: params["column"] = column
+            if row_span is not None: params["row_span"] = row_span
+            if column_span is not None: params["column_span"] = column_span
+            if layer is not None: params["layer"] = layer
+
+            response = unreal.send_command("set_widget_slot_properties", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error setting widget slot properties: {e}")
 
     logger.info("UMG tools registered successfully")

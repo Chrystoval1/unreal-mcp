@@ -71,13 +71,13 @@ Missing features
 
 1. [x] Generic asset listing by class/path/filter.
    Examples:
-   - list static meshes
-   - list skeletal meshes
-   - list textures
-   - list Blueprints
-   - list Niagara systems
-   - list sounds
-   - search by path prefix and class
+   - [x] list static meshes
+   - [x] list skeletal meshes
+   - [x] list textures
+   - [x] list Blueprints
+   - [x] list Niagara systems
+   - [x] list sounds
+   - [x] search by path prefix and class
 
 2. [x] Asset metadata inspection.
    Examples:
@@ -103,23 +103,23 @@ Missing features
 4. Better import pipeline.
    Current FBX import is static-mesh oriented and hardcoded narrow.
    Add support for:
-   - SkeletalMesh import
-   - AnimationSequence import
-   - PhysicsAsset generation
-   - texture-only import
-   - audio import
+   - [x] SkeletalMesh import
+   - [x] AnimationSequence import
+   - [x] PhysicsAsset generation
+   - [x] texture-only import
+   - [x] audio import
    - glTF import
    - USD import if plugin available
 
 5. Import options control.
    Add parameters for:
-   - combine meshes
-   - generate collision
-   - import materials
-   - import textures
+   - [x] combine meshes
+   - [x] generate collision
+   - [x] import materials
+   - [x] import textures
    - LOD import
    - normal/tangent handling
-   - skeleton selection
+   - [x] skeleton selection
    - animation import flags
 
 6. Asset export tools.
@@ -245,34 +245,34 @@ Missing features
    - [x] add function input parameter
    - [x] add function output parameter
    - [x] remove function parameter
-   - set return type
-   - local variable management
+   - [x] set return type
+   - [x] local variable management
 
 2. Variable lifecycle tools (partial).
    Add:
    - [x] rename variable
    - [x] change variable type
-   - set default value
+   - [x] set default value
    - [x] set category
    - [x] set tooltip
    - [x] replication flags
    - [x] ExposeOnSpawn
-   - Cinematics exposure
-   - UI slider/clamp ranges
-   - bitmask metadata
-   - units metadata
+   - [x] Cinematics exposure
+   - [x] UI slider/clamp ranges
+   - [x] bitmask metadata
+   - [x] units metadata
 
 3. Interface and event dispatcher tools (partial).
    Add:
    - [x] add Blueprint interface
    - [x] remove Blueprint interface
-   - implement interface function stubs
-   - create event dispatcher
-   - bind/unbind dispatcher usage helpers
+   - [x] implement interface function stubs
+   - [x] create event dispatcher
+   - [x] bind/unbind dispatcher usage helpers
 
 4. Macro support.
    Add:
-   - create macro
+   - [x] create macro
    - add macro inputs/outputs
    - inspect macro graph
 
@@ -295,20 +295,20 @@ Missing features
 
 7. Better component classes in Blueprint.
    Add first-class helpers for:
-   - SkeletalMeshComponent
-   - NiagaraComponent
-   - AudioComponent
-   - WidgetComponent
-   - SplineComponent
-   - InstancedStaticMeshComponent
-   - HierarchicalInstancedStaticMeshComponent
-   - SpringArmComponent
-   - SceneCapture components
+   - [x] SkeletalMeshComponent
+   - [x] NiagaraComponent
+   - [x] AudioComponent
+   - [x] WidgetComponent
+   - [x] SplineComponent
+   - [x] InstancedStaticMeshComponent
+   - [x] HierarchicalInstancedStaticMeshComponent
+   - [x] SpringArmComponent
+   - [x] SceneCapture components
 
 8. Socket-aware tools.
    Add:
-   - attach component to socket
-   - list sockets from mesh/skeleton
+   - [x] attach component to socket
+   - [x] list sockets from mesh/skeleton
 
 
 P1 - Blueprint graph editing
@@ -339,16 +339,16 @@ Missing features
    - [x] Delay
    - [x] Retriggerable Delay
    - Timers
-   - Switch nodes
+   - [x] Switch nodes
 
 3. Data and utility node support (partial).
    Add:
-   - Select
-   - MakeArray
-   - MakeStruct
-   - BreakStruct
-   - Cast nodes
-   - comparison/math nodes
+   - [x] Select
+   - [x] MakeArray
+   - [x] MakeStruct
+   - [x] BreakStruct
+   - [x] Cast nodes
+   - [x] comparison/math nodes
    - [x] Print String
    - [x] SpawnActor
    - [x] DestroyActor
@@ -357,27 +357,27 @@ Missing features
 4. Node maintenance tools (partial).
    Add:
    - [x] delete node
-   - duplicate node
-   - move node
-   - comment node
-   - create reroute node
-   - rename comment blocks
+   - [x] duplicate node
+   - [x] move node
+   - [x] comment node
+   - [x] create reroute node
+   - [x] rename comment blocks
 
 5. Pin editing (partial).
    Add:
    - [x] list pins
    - [x] connect by pin names robustly
    - [x] disconnect pins
-   - add/remove dynamic pins
-   - change pin type where supported
+   - [x] add/remove dynamic pins
+   - [x] change pin type where supported
    - [x] set literal/default pin values
 
 6. Graph targeting.
    Current limitation:
    - many operations are event-graph-centric.
    Add support for:
-   - function graphs
-   - macro graphs
+   - [x] function graphs
+   - [x] macro graphs
    - animation graphs where relevant
    - widget graphs
 
@@ -528,11 +528,13 @@ Currently missing as a whole subsystem.
 Needed features
 ---------------
 
-1. Spawn Niagara systems in level.
+1. [x] Spawn Niagara systems in level.
 2. Add NiagaraComponent to actors/Blueprints.
-3. Set Niagara user parameters.
+3. [x] Set Niagara user parameters.
 4. Create simple Niagara emitters/systems if API coverage is viable.
-5. Audio asset listing and assignment.
+5. [x] Audio asset listing and assignment (listing; assignment pending).
+   - [x] list_audio_assets (SoundWave + SoundCue)
+   - [x] list_niagara_systems
 6. Add AudioComponent.
 7. Play/stop sounds in-editor or in PIE.
 8. SoundCue and MetaSound support where editor APIs allow.

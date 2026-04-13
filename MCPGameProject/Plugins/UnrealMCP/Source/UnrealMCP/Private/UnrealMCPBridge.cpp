@@ -61,6 +61,7 @@
 #include "Commands/UnrealMCPAnimationCommands.h"
 #include "Commands/UnrealMCPGameplayDataCommands.h"
 #include "Commands/UnrealMCPAICommands.h"
+#include "Commands/UnrealMCPFXAudioCommands.h"
 
 // Default settings
 #define MCP_SERVER_HOST "127.0.0.1"
@@ -77,6 +78,7 @@ UUnrealMCPBridge::UUnrealMCPBridge()
     AnimationCommands = MakeShared<FUnrealMCPAnimationCommands>();
     GameplayDataCommands = MakeShared<FUnrealMCPGameplayDataCommands>();
     AICommands = MakeShared<FUnrealMCPAICommands>();
+    FXAudioCommands = MakeShared<FUnrealMCPFXAudioCommands>();
 }
 
 UUnrealMCPBridge::~UUnrealMCPBridge()
@@ -90,6 +92,7 @@ UUnrealMCPBridge::~UUnrealMCPBridge()
     AnimationCommands.Reset();
     GameplayDataCommands.Reset();
     AICommands.Reset();
+    FXAudioCommands.Reset();
 }
 
 // Initialize subsystem
@@ -300,7 +303,13 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      CommandType == TEXT("build_lighting") ||
                      CommandType == TEXT("build_navigation") ||
                      CommandType == TEXT("open_asset_editor") ||
-                     CommandType == TEXT("get_project_settings"))
+                     CommandType == TEXT("get_project_settings") ||
+                     // Phase 2: Mesh socket introspection
+                     CommandType == TEXT("list_mesh_sockets") ||
+                     // Phase 2: Generic asset property editing
+                     CommandType == TEXT("set_asset_property") ||
+                     // Phase 3: Generic asset creation
+                     CommandType == TEXT("create_asset"))
             {
                 ResultJson = EditorCommands->HandleCommand(CommandType, Params);
             }
@@ -333,7 +342,15 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      CommandType == TEXT("change_blueprint_variable_type") ||
                      // Phase 2: Interface support
                      CommandType == TEXT("add_blueprint_interface") ||
-                     CommandType == TEXT("remove_blueprint_interface"))
+                     CommandType == TEXT("remove_blueprint_interface") ||
+                     // Phase 2: Variable default + event dispatchers
+                     CommandType == TEXT("set_blueprint_variable_default_value") ||
+                     CommandType == TEXT("create_event_dispatcher") ||
+                     CommandType == TEXT("add_blueprint_local_variable") ||
+                     CommandType == TEXT("list_blueprint_graphs") ||
+                     CommandType == TEXT("create_blueprint_macro") ||
+                     CommandType == TEXT("add_function_return_value") ||
+                     CommandType == TEXT("implement_interface_function"))
             {
                 ResultJson = BlueprintCommands->HandleCommand(CommandType, Params);
             }
@@ -354,7 +371,16 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      // Phase 2: Generic node creation and graph utilities
                      CommandType == TEXT("add_blueprint_generic_node") ||
                      CommandType == TEXT("list_node_pins") ||
-                     CommandType == TEXT("compile_blueprint_with_diagnostics"))
+                     CommandType == TEXT("compile_blueprint_with_diagnostics") ||
+                     // Phase 2: Comment nodes
+                     CommandType == TEXT("add_blueprint_comment_node") ||
+                     CommandType == TEXT("move_blueprint_node") ||
+                     CommandType == TEXT("add_blueprint_reroute_node") ||
+                     CommandType == TEXT("duplicate_blueprint_node") ||
+                     CommandType == TEXT("update_blueprint_comment_node") ||
+                     CommandType == TEXT("add_node_dynamic_pin") ||
+                     CommandType == TEXT("remove_node_dynamic_pin") ||
+                     CommandType == TEXT("change_pin_type"))
             {
                 ResultJson = BlueprintNodeCommands->HandleCommand(CommandType, Params);
             }
@@ -375,7 +401,8 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      CommandType == TEXT("add_widget_to_widget") ||
                      CommandType == TEXT("get_widget_tree") ||
                      CommandType == TEXT("remove_widget_from_tree") ||
-                     CommandType == TEXT("set_widget_properties"))
+                     CommandType == TEXT("set_widget_properties") ||
+                     CommandType == TEXT("set_widget_slot_properties"))
             {
                 ResultJson = UMGCommands->HandleCommand(CommandType, Params);
             }
@@ -416,6 +443,16 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
                      CommandType == TEXT("get_sequence_bindings"))
             {
                 ResultJson = SequencerCommands->HandleCommand(CommandType, Params);
+            }
+            // FX / Audio Commands (Niagara + audio assets)
+            else if (CommandType == TEXT("list_audio_assets") ||
+                     CommandType == TEXT("list_niagara_systems") ||
+                     CommandType == TEXT("spawn_niagara_at_location") ||
+                     CommandType == TEXT("set_niagara_parameter") ||
+                     CommandType == TEXT("spawn_sound_at_location") ||
+                     CommandType == TEXT("play_sound_2d"))
+            {
+                ResultJson = FXAudioCommands->HandleCommand(CommandType, Params);
             }
             else
             {

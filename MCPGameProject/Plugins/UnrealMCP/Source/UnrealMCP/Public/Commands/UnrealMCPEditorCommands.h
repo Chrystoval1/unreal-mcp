@@ -98,4 +98,13 @@ private:
     TSharedPtr<FJsonObject> HandleBuildNavigation(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleOpenAssetEditor(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleGetProjectSettings(const TSharedPtr<FJsonObject>& Params);
+
+    // Mesh socket introspection (Phase 2)
+    TSharedPtr<FJsonObject> HandleListMeshSockets(const TSharedPtr<FJsonObject>& Params);
+
+    // Generic asset property editing (Phase 2)
+    TSharedPtr<FJsonObject> HandleSetAssetProperty(const TSharedPtr<FJsonObject>& Params);
+
+    // Generic asset creation (Phase 3)
+    TSharedPtr<FJsonObject> HandleCreateAsset(const TSharedPtr<FJsonObject>& Params);
 };

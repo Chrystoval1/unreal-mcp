@@ -52,6 +52,30 @@ private:
     TSharedPtr<FJsonObject> HandleAddBlueprintInterface(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleRemoveBlueprintInterface(const TSharedPtr<FJsonObject>& Params);
 
+    // Phase 2: Variable default values and event dispatchers
+    TSharedPtr<FJsonObject> HandleSetBlueprintVariableDefaultValue(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleCreateEventDispatcher(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 2: Local variables
+    TSharedPtr<FJsonObject> HandleAddBlueprintLocalVariable(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 2: Graph discovery
+    TSharedPtr<FJsonObject> HandleListBlueprintGraphs(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 2: Macro graph creation
+    TSharedPtr<FJsonObject> HandleCreateBlueprintMacro(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 2: Function return type
+    TSharedPtr<FJsonObject> HandleAddFunctionReturnValue(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 2: Interface function stub
+    TSharedPtr<FJsonObject> HandleImplementInterfaceFunction(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 3: Macro graph editing
+    TSharedPtr<FJsonObject> HandleAddMacroInput(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleAddMacroOutput(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleInspectMacroGraph(const TSharedPtr<FJsonObject>& Params);
+
     // Helper functions
     TSharedPtr<FJsonObject> AddComponentToBlueprint(const FString& BlueprintName, const FString& ComponentType,
                                                    const FString& ComponentName, const FString& MeshType,

@@ -246,6 +246,7 @@ from tools.sequencer_tools import register_sequencer_tools
 from tools.animation_tools import register_animation_tools
 from tools.gameplay_data_tools import register_gameplay_data_tools
 from tools.ai_tools import register_ai_tools
+from tools.fx_audio_tools import register_fx_audio_tools
 
 register_editor_tools(mcp)
 register_blueprint_tools(mcp)
@@ -256,6 +257,7 @@ register_sequencer_tools(mcp)
 register_animation_tools(mcp)
 register_gameplay_data_tools(mcp)
 register_ai_tools(mcp)
+register_fx_audio_tools(mcp)
 
 
 @mcp.prompt()

@@ -16,6 +16,10 @@
 #include "Engine/SpotLight.h"
 #include "Camera/CameraActor.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshSocket.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/SkeletalMeshSocket.h"
 #include "EditorSubsystem.h"
 #include "Subsystems/EditorActorSubsystem.h"
 #include "Engine/Blueprint.h"
@@ -29,6 +33,9 @@
 #include "Components/MeshComponent.h"
 #include "EditorAssetLibrary.h"
 #include "Factories/FbxImportUI.h"
+#include "Factories/FbxStaticMeshImportData.h"
+#include "Engine/SkeletalMesh.h"
+#include "Animation/Skeleton.h"
 #include "Factories/FbxStaticMeshImportData.h"
 #include "Factories/MaterialInstanceConstantFactoryNew.h"
 #include "MaterialEditingLibrary.h"
@@ -466,6 +473,18 @@ TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleCommand(const FString& C
     else if (CommandType == TEXT("get_project_settings"))
     {
         return HandleGetProjectSettings(Params);
+    }
+    else if (CommandType == TEXT("list_mesh_sockets"))
+    {
+        return HandleListMeshSockets(Params);
+    }
+    else if (CommandType == TEXT("set_asset_property"))
+    {
+        return HandleSetAssetProperty(Params);
+    }
+    else if (CommandType == TEXT("create_asset"))
+    {
+        return HandleCreateAsset(Params);
     }
 
     return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Unknown editor command: %s"), *CommandType));
@@ -938,20 +957,86 @@ TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleImportAsset(const TShare
     const FString FileExtension = FPaths::GetExtension(SourceFilename).ToLower();
     if (FileExtension == TEXT("fbx"))
     {
+        // Determine import type: "static_mesh" (default), "skeletal_mesh", "animation"
+        FString ImportTypeStr = TEXT("static_mesh");
+        Params->TryGetStringField(TEXT("import_type"), ImportTypeStr);
+        ImportTypeStr = ImportTypeStr.ToLower();
+
         UFbxImportUI* FbxImportOptions = NewObject<UFbxImportUI>();
         FbxImportOptions->bAutomatedImportShouldDetectType = false;
-        FbxImportOptions->MeshTypeToImport = FBXIT_StaticMesh;
-        FbxImportOptions->bImportMesh = true;
-        FbxImportOptions->bImportAsSkeletal = false;
-        FbxImportOptions->bImportAnimations = false;
-        FbxImportOptions->bCreatePhysicsAsset = false;
-        FbxImportOptions->bImportMaterials = true;
-        FbxImportOptions->bImportTextures = true;
 
-        if (FbxImportOptions->StaticMeshImportData)
+        bool bImportMaterials = true;
+        Params->TryGetBoolField(TEXT("import_materials"), bImportMaterials);
+        FbxImportOptions->bImportMaterials = bImportMaterials;
+
+        bool bImportTextures = true;
+        Params->TryGetBoolField(TEXT("import_textures"), bImportTextures);
+        FbxImportOptions->bImportTextures = bImportTextures;
+
+        if (ImportTypeStr == TEXT("skeletal_mesh"))
         {
-            FbxImportOptions->StaticMeshImportData->bCombineMeshes = true;
-            FbxImportOptions->StaticMeshImportData->bAutoGenerateCollision = false;
+            FbxImportOptions->MeshTypeToImport = FBXIT_SkeletalMesh;
+            FbxImportOptions->bImportMesh = true;
+            FbxImportOptions->bImportAsSkeletal = true;
+            FbxImportOptions->bImportAnimations = false;
+            FbxImportOptions->bCreatePhysicsAsset = true;
+
+            bool bCreatePhysicsAsset = true;
+            if (Params->TryGetBoolField(TEXT("create_physics_asset"), bCreatePhysicsAsset))
+            {
+                FbxImportOptions->bCreatePhysicsAsset = bCreatePhysicsAsset;
+            }
+
+            // Optional skeleton reference
+            FString SkeletonPath;
+            if (Params->TryGetStringField(TEXT("skeleton"), SkeletonPath) && !SkeletonPath.IsEmpty())
+            {
+                FbxImportOptions->Skeleton = LoadObject<USkeleton>(nullptr, *SkeletonPath);
+            }
+        }
+        else if (ImportTypeStr == TEXT("animation"))
+        {
+            FbxImportOptions->MeshTypeToImport = FBXIT_Animation;
+            FbxImportOptions->bImportMesh = false;
+            FbxImportOptions->bImportAsSkeletal = false;
+            FbxImportOptions->bImportAnimations = true;
+            FbxImportOptions->bCreatePhysicsAsset = false;
+
+            FString SkeletonPath;
+            if (Params->TryGetStringField(TEXT("skeleton"), SkeletonPath) && !SkeletonPath.IsEmpty())
+            {
+                FbxImportOptions->Skeleton = LoadObject<USkeleton>(nullptr, *SkeletonPath);
+            }
+            else
+            {
+                return FUnrealMCPCommonUtils::CreateErrorResponse(
+                    TEXT("Animation import requires a 'skeleton' parameter (asset path to USkeleton)"));
+            }
+        }
+        else
+        {
+            FbxImportOptions->MeshTypeToImport = FBXIT_StaticMesh;
+            FbxImportOptions->bImportMesh = true;
+            FbxImportOptions->bImportAsSkeletal = false;
+            FbxImportOptions->bImportAnimations = false;
+            FbxImportOptions->bCreatePhysicsAsset = false;
+
+            if (FbxImportOptions->StaticMeshImportData)
+            {
+                FbxImportOptions->StaticMeshImportData->bCombineMeshes = true;
+                FbxImportOptions->StaticMeshImportData->bAutoGenerateCollision = false;
+
+                bool bCombineMeshes = true;
+                if (Params->TryGetBoolField(TEXT("combine_meshes"), bCombineMeshes))
+                {
+                    FbxImportOptions->StaticMeshImportData->bCombineMeshes = bCombineMeshes;
+                }
+                bool bGenerateCollision = false;
+                if (Params->TryGetBoolField(TEXT("generate_collision"), bGenerateCollision))
+                {
+                    FbxImportOptions->StaticMeshImportData->bAutoGenerateCollision = bGenerateCollision;
+                }
+            }
         }
 
         ImportTask->Options = FbxImportOptions;
@@ -2564,5 +2649,238 @@ TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleGetProjectSettings(const
         ResultObj->SetStringField(TEXT("company_name"), ProjectSettings->CompanyName);
     }
 
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleListMeshSockets(const TSharedPtr<FJsonObject>& Params)
+{
+    FString AssetPath;
+    if (!Params->TryGetStringField(TEXT("asset_path"), AssetPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'asset_path' parameter"));
+    }
+
+    UObject* Asset = LoadObject<UObject>(nullptr, *AssetPath);
+    if (!Asset)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Asset not found: %s"), *AssetPath));
+    }
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("asset_path"), AssetPath);
+
+    TArray<TSharedPtr<FJsonValue>> SocketsArray;
+
+    if (UStaticMesh* StaticMesh = Cast<UStaticMesh>(Asset))
+    {
+        ResultObj->SetStringField(TEXT("asset_type"), TEXT("StaticMesh"));
+        for (UStaticMeshSocket* Socket : StaticMesh->Sockets)
+        {
+            if (!Socket) continue;
+            TSharedPtr<FJsonObject> SocketObj = MakeShared<FJsonObject>();
+            SocketObj->SetStringField(TEXT("name"), Socket->SocketName.ToString());
+            SocketObj->SetStringField(TEXT("bone"), TEXT(""));
+            TSharedPtr<FJsonObject> LocObj = MakeShared<FJsonObject>();
+            LocObj->SetNumberField(TEXT("x"), Socket->RelativeLocation.X);
+            LocObj->SetNumberField(TEXT("y"), Socket->RelativeLocation.Y);
+            LocObj->SetNumberField(TEXT("z"), Socket->RelativeLocation.Z);
+            SocketObj->SetObjectField(TEXT("relative_location"), LocObj);
+            TSharedPtr<FJsonObject> RotObj = MakeShared<FJsonObject>();
+            RotObj->SetNumberField(TEXT("pitch"), Socket->RelativeRotation.Pitch);
+            RotObj->SetNumberField(TEXT("yaw"), Socket->RelativeRotation.Yaw);
+            RotObj->SetNumberField(TEXT("roll"), Socket->RelativeRotation.Roll);
+            SocketObj->SetObjectField(TEXT("relative_rotation"), RotObj);
+            SocketsArray.Add(MakeShared<FJsonValueObject>(SocketObj));
+        }
+    }
+    else if (USkeletalMesh* SkelMesh = Cast<USkeletalMesh>(Asset))
+    {
+        ResultObj->SetStringField(TEXT("asset_type"), TEXT("SkeletalMesh"));
+        const TArray<USkeletalMeshSocket*>& Sockets = SkelMesh->GetMeshOnlySocketList();
+        for (USkeletalMeshSocket* Socket : Sockets)
+        {
+            if (!Socket) continue;
+            TSharedPtr<FJsonObject> SocketObj = MakeShared<FJsonObject>();
+            SocketObj->SetStringField(TEXT("name"), Socket->SocketName.ToString());
+            SocketObj->SetStringField(TEXT("bone"), Socket->BoneName.ToString());
+            TSharedPtr<FJsonObject> LocObj = MakeShared<FJsonObject>();
+            LocObj->SetNumberField(TEXT("x"), Socket->RelativeLocation.X);
+            LocObj->SetNumberField(TEXT("y"), Socket->RelativeLocation.Y);
+            LocObj->SetNumberField(TEXT("z"), Socket->RelativeLocation.Z);
+            SocketObj->SetObjectField(TEXT("relative_location"), LocObj);
+            TSharedPtr<FJsonObject> RotObj = MakeShared<FJsonObject>();
+            RotObj->SetNumberField(TEXT("pitch"), Socket->RelativeRotation.Pitch);
+            RotObj->SetNumberField(TEXT("yaw"), Socket->RelativeRotation.Yaw);
+            RotObj->SetNumberField(TEXT("roll"), Socket->RelativeRotation.Roll);
+            SocketObj->SetObjectField(TEXT("relative_rotation"), RotObj);
+            SocketsArray.Add(MakeShared<FJsonValueObject>(SocketObj));
+        }
+    }
+    else
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Asset is neither StaticMesh nor SkeletalMesh: %s"), *AssetPath));
+    }
+
+    ResultObj->SetArrayField(TEXT("sockets"), SocketsArray);
+    ResultObj->SetNumberField(TEXT("count"), SocketsArray.Num());
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleCreateAsset(const TSharedPtr<FJsonObject>& Params)
+{
+    FString AssetName;
+    if (!Params->TryGetStringField(TEXT("asset_name"), AssetName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'asset_name' parameter"));
+    }
+
+    FString PackagePath;
+    if (!Params->TryGetStringField(TEXT("package_path"), PackagePath))
+    {
+        PackagePath = TEXT("/Game/");
+    }
+    if (!PackagePath.EndsWith(TEXT("/")))
+    {
+        PackagePath += TEXT("/");
+    }
+
+    FString AssetClassName;
+    if (!Params->TryGetStringField(TEXT("asset_class"), AssetClassName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'asset_class' parameter (e.g. DataAsset, DataTable, CurveFloat, UserDefinedStruct)"));
+    }
+
+    FString FactoryClassName;
+    Params->TryGetStringField(TEXT("factory_class"), FactoryClassName);
+
+    // Resolve asset UClass
+    UClass* AssetClass = nullptr;
+    if (AssetClassName.Contains(TEXT(".")) || AssetClassName.Contains(TEXT("/")))
+    {
+        AssetClass = LoadClass<UObject>(nullptr, *AssetClassName);
+    }
+    if (!AssetClass)
+    {
+        AssetClass = FindFirstObject<UClass>(*AssetClassName, EFindFirstObjectOptions::ExactClass);
+    }
+    if (!AssetClass)
+    {
+        // Try with "U" prefix
+        const FString PrefixedName = FString::Printf(TEXT("U%s"), *AssetClassName);
+        AssetClass = FindFirstObject<UClass>(*PrefixedName, EFindFirstObjectOptions::ExactClass);
+    }
+    if (!AssetClass)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Could not resolve asset class: %s"), *AssetClassName));
+    }
+
+    // Resolve factory UClass (optional — some asset classes work with a blank factory)
+    UClass* FactoryClass = nullptr;
+    if (!FactoryClassName.IsEmpty())
+    {
+        if (FactoryClassName.Contains(TEXT(".")) || FactoryClassName.Contains(TEXT("/")))
+        {
+            FactoryClass = LoadClass<UFactory>(nullptr, *FactoryClassName);
+        }
+        if (!FactoryClass)
+        {
+            FactoryClass = FindFirstObject<UClass>(*FactoryClassName, EFindFirstObjectOptions::ExactClass);
+        }
+    }
+
+    UFactory* Factory = nullptr;
+    if (FactoryClass && FactoryClass->IsChildOf(UFactory::StaticClass()))
+    {
+        Factory = NewObject<UFactory>(GetTransientPackage(), FactoryClass);
+    }
+
+    // Structs / Enums / DataTable / Curves need specific factories — auto-guess if missing
+    if (!Factory)
+    {
+        FString GuessedFactory;
+        const FString Name = AssetClass->GetName();
+        if (Name == TEXT("DataTable")) GuessedFactory = TEXT("DataTableFactory");
+        else if (Name == TEXT("CurveTable")) GuessedFactory = TEXT("CurveTableFactory");
+        else if (Name == TEXT("CurveFloat")) GuessedFactory = TEXT("CurveFloatFactory");
+        else if (Name == TEXT("CurveVector")) GuessedFactory = TEXT("CurveVectorFactory");
+        else if (Name == TEXT("CurveLinearColor")) GuessedFactory = TEXT("CurveLinearColorFactory");
+        else if (Name == TEXT("UserDefinedStruct")) GuessedFactory = TEXT("StructureFactory");
+        else if (Name == TEXT("UserDefinedEnum")) GuessedFactory = TEXT("EnumFactory");
+        else if (Name == TEXT("DataAsset")) GuessedFactory = TEXT("DataAssetFactory");
+        else if (Name == TEXT("Material")) GuessedFactory = TEXT("MaterialFactoryNew");
+        else if (Name == TEXT("MaterialFunction")) GuessedFactory = TEXT("MaterialFunctionFactoryNew");
+        else if (Name == TEXT("BlendSpace")) GuessedFactory = TEXT("BlendSpaceFactoryNew");
+
+        if (!GuessedFactory.IsEmpty())
+        {
+            UClass* GuessedFactoryClass = FindFirstObject<UClass>(*GuessedFactory, EFindFirstObjectOptions::ExactClass);
+            if (GuessedFactoryClass)
+            {
+                Factory = NewObject<UFactory>(GetTransientPackage(), GuessedFactoryClass);
+            }
+        }
+    }
+
+    IAssetTools& AssetTools = FModuleManager::LoadModuleChecked<FAssetToolsModule>("AssetTools").Get();
+    UObject* CreatedAsset = AssetTools.CreateAsset(AssetName, PackagePath.LeftChop(1), AssetClass, Factory);
+    if (!CreatedAsset)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Failed to create asset '%s' of class '%s'"), *AssetName, *AssetClassName));
+    }
+
+    CreatedAsset->MarkPackageDirty();
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("asset_name"), AssetName);
+    ResultObj->SetStringField(TEXT("asset_path"), CreatedAsset->GetPathName());
+    ResultObj->SetStringField(TEXT("asset_class"), AssetClass->GetName());
+    if (Factory)
+    {
+        ResultObj->SetStringField(TEXT("factory_used"), Factory->GetClass()->GetName());
+    }
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPEditorCommands::HandleSetAssetProperty(const TSharedPtr<FJsonObject>& Params)
+{
+    FString AssetPath;
+    if (!Params->TryGetStringField(TEXT("asset_path"), AssetPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'asset_path' parameter"));
+    }
+
+    FString PropertyName;
+    if (!Params->TryGetStringField(TEXT("property_name"), PropertyName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'property_name' parameter"));
+    }
+
+    if (!Params->HasField(TEXT("property_value")))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'property_value' parameter"));
+    }
+
+    UObject* Asset = UEditorAssetLibrary::LoadAsset(AssetPath);
+    if (!Asset)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Asset not found: %s"), *AssetPath));
+    }
+
+    TSharedPtr<FJsonValue> PropertyValue = Params->Values.FindRef(TEXT("property_value"));
+
+    FString ErrorMessage;
+    if (!FUnrealMCPCommonUtils::SetObjectProperty(Asset, PropertyName, PropertyValue, ErrorMessage))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(ErrorMessage);
+    }
+
+    Asset->MarkPackageDirty();
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("asset_path"), AssetPath);
+    ResultObj->SetStringField(TEXT("property"), PropertyName);
     return ResultObj;
 }

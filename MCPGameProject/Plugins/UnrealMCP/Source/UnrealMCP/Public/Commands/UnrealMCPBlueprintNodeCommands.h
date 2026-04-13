@@ -34,4 +34,16 @@ private:
     TSharedPtr<FJsonObject> HandleAddBlueprintGenericNode(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleListNodePins(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleCompileBlueprintWithDiagnostics(const TSharedPtr<FJsonObject>& Params);
+
+    // Node maintenance extended (Phase 2)
+    TSharedPtr<FJsonObject> HandleAddBlueprintCommentNode(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleMoveBlueprintNode(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleAddBlueprintRerouteNode(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleDuplicateBlueprintNode(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleUpdateBlueprintCommentNode(const TSharedPtr<FJsonObject>& Params);
+
+    // Dynamic pin editing (Phase 2)
+    TSharedPtr<FJsonObject> HandleAddNodeDynamicPin(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleRemoveNodeDynamicPin(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleChangePinType(const TSharedPtr<FJsonObject>& Params);
 };

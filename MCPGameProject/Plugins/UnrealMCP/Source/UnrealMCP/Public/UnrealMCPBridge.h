@@ -17,6 +17,7 @@
 #include "Commands/UnrealMCPAnimationCommands.h"
 #include "Commands/UnrealMCPGameplayDataCommands.h"
 #include "Commands/UnrealMCPAICommands.h"
+#include "Commands/UnrealMCPFXAudioCommands.h"
 #include "UnrealMCPBridge.generated.h"
 
 class FMCPServerRunnable;
@@ -69,4 +70,5 @@ private:
 	TSharedPtr<FUnrealMCPAnimationCommands> AnimationCommands;
 	TSharedPtr<FUnrealMCPGameplayDataCommands> GameplayDataCommands;
 	TSharedPtr<FUnrealMCPAICommands> AICommands;
-}; 
+	TSharedPtr<FUnrealMCPFXAudioCommands> FXAudioCommands;
+};

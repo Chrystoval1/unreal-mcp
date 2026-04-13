@@ -480,4 +480,269 @@ def register_blueprint_node_tools(mcp: FastMCP):
         except Exception as e:
             return error(f"Error listing node pins: {e}")
 
+    @mcp.tool()
+    def add_blueprint_comment_node(
+        ctx: Context,
+        blueprint_name: str,
+        comment_text: str = "",
+        graph_name: str = "",
+        node_position: Optional[List[float]] = None,
+        comment_size: Optional[List[float]] = None,
+    ) -> Dict[str, Any]:
+        """Add a comment node to a Blueprint graph.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            comment_text: Comment text displayed on the node
+            graph_name: Optional graph name; defaults to the first ubergraph
+            node_position: Graph position as [X, Y]
+            comment_size: Comment box size as [Width, Height]
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "blueprint_name": blueprint_name,
+                "comment_text": comment_text,
+            }
+            if graph_name:
+                params["graph_name"] = graph_name
+            if node_position is not None:
+                params["node_position"] = node_position
+            if comment_size is not None:
+                params["comment_size"] = comment_size
+
+            response = unreal.send_command("add_blueprint_comment_node", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding comment node: {e}")
+
+    @mcp.tool()
+    def move_blueprint_node(
+        ctx: Context,
+        blueprint_name: str,
+        node_id: str,
+        node_position: List[float],
+    ) -> Dict[str, Any]:
+        """Move a Blueprint node to a new [X, Y] position in its graph.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            node_id: GUID of the node to move
+            node_position: New [X, Y] position
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("move_blueprint_node", {
+                "blueprint_name": blueprint_name,
+                "node_id": node_id,
+                "node_position": node_position,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error moving node: {e}")
+
+    @mcp.tool()
+    def add_blueprint_reroute_node(
+        ctx: Context,
+        blueprint_name: str,
+        graph_name: str = "",
+        node_position: Optional[List[float]] = None,
+    ) -> Dict[str, Any]:
+        """Add a reroute (knot) node to a Blueprint graph.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            graph_name: Optional graph name; defaults to first ubergraph
+            node_position: Graph position as [X, Y]
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {"blueprint_name": blueprint_name}
+            if graph_name:
+                params["graph_name"] = graph_name
+            if node_position is not None:
+                params["node_position"] = node_position
+
+            response = unreal.send_command("add_blueprint_reroute_node", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding reroute node: {e}")
+
+    @mcp.tool()
+    def duplicate_blueprint_node(
+        ctx: Context,
+        blueprint_name: str,
+        node_id: str,
+        offset: Optional[List[float]] = None,
+    ) -> Dict[str, Any]:
+        """Duplicate a Blueprint node in its current graph.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            node_id: GUID of the node to duplicate
+            offset: Optional [X, Y] offset from the source node (default [40, 40])
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "blueprint_name": blueprint_name,
+                "node_id": node_id,
+            }
+            if offset is not None:
+                params["offset"] = offset
+
+            response = unreal.send_command("duplicate_blueprint_node", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error duplicating node: {e}")
+
+    @mcp.tool()
+    def update_blueprint_comment_node(
+        ctx: Context,
+        blueprint_name: str,
+        node_id: str,
+        comment_text: Optional[str] = None,
+        comment_size: Optional[List[float]] = None,
+    ) -> Dict[str, Any]:
+        """Update the text or size of an existing comment node.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            node_id: GUID of the comment node
+            comment_text: New comment text (optional)
+            comment_size: New [Width, Height] (optional)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "blueprint_name": blueprint_name,
+                "node_id": node_id,
+            }
+            if comment_text is not None:
+                params["comment_text"] = comment_text
+            if comment_size is not None:
+                params["comment_size"] = comment_size
+
+            response = unreal.send_command("update_blueprint_comment_node", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error updating comment node: {e}")
+
+    @mcp.tool()
+    def add_node_dynamic_pin(
+        ctx: Context,
+        blueprint_name: str,
+        node_id: str,
+    ) -> Dict[str, Any]:
+        """Add a dynamic input pin to a node that supports it.
+
+        Supported node types: Sequence, MakeArray, Select, Switch (Int/String/Name),
+        and commutative binary operators (Add, Multiply, etc.).
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            node_id: GUID of the target node
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("add_node_dynamic_pin", {
+                "blueprint_name": blueprint_name,
+                "node_id": node_id,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding dynamic pin: {e}")
+
+    @mcp.tool()
+    def remove_node_dynamic_pin(
+        ctx: Context,
+        blueprint_name: str,
+        node_id: str,
+        pin_name: str,
+    ) -> Dict[str, Any]:
+        """Remove a dynamic pin from a node that supports it.
+
+        Supported node types: Sequence, MakeArray, Select, Switch (Int/String/Name),
+        and commutative binary operators (Add, Multiply, etc.).
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            node_id: GUID of the target node
+            pin_name: Name of the pin to remove
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("remove_node_dynamic_pin", {
+                "blueprint_name": blueprint_name,
+                "node_id": node_id,
+                "pin_name": pin_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error removing dynamic pin: {e}")
+
+    @mcp.tool()
+    def change_pin_type(
+        ctx: Context,
+        blueprint_name: str,
+        node_id: str,
+        pin_name: str,
+        new_type: str,
+    ) -> Dict[str, Any]:
+        """Change the type of a pin on a node that supports it.
+
+        Works on Select, MakeArray, and other nodes with type-propagated pins.
+        Breaks any existing links on the pin and rebuilds the node.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            node_id: GUID of the target node
+            pin_name: Name of the pin to retype
+            new_type: Target type (bool, int, float, string, name, text,
+                      vector, rotator, transform)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("change_pin_type", {
+                "blueprint_name": blueprint_name,
+                "node_id": node_id,
+                "pin_name": pin_name,
+                "new_type": new_type,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error changing pin type: {e}")
+
     logger.info("Blueprint node tools registered successfully")

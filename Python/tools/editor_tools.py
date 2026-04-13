@@ -353,8 +353,27 @@ def register_editor_tools(mcp: FastMCP):
         destination_path: str = "/Game/Imported",
         destination_name: str = "",
         replace_existing: bool = True,
+        import_type: str = "static_mesh",
+        skeleton: str = "",
+        create_physics_asset: bool = True,
+        combine_meshes: bool = True,
+        generate_collision: bool = False,
+        import_materials: bool = True,
+        import_textures: bool = True,
     ) -> Dict[str, Any]:
-        """Import an external asset file into the Unreal Content Browser."""
+        """Import an external asset file into the Unreal Content Browser.
+
+        Args:
+            source_filename: Absolute path to the source file
+            destination_path: /Game subpath for the imported asset
+            destination_name: Optional override for the imported asset name
+            replace_existing: Replace existing assets on name collision
+            import_type: For FBX only — "static_mesh", "skeletal_mesh", or "animation"
+            skeleton: Required for skeletal_mesh/animation imports (asset path to USkeleton)
+            create_physics_asset: Create a physics asset alongside skeletal meshes
+            combine_meshes: For static meshes, combine sub-meshes into one asset
+            generate_collision: For static meshes, auto-generate simple collision
+        """
         try:
             unreal = _get_connection()
             if not unreal:
@@ -364,9 +383,17 @@ def register_editor_tools(mcp: FastMCP):
                 "source_filename": source_filename,
                 "destination_path": destination_path,
                 "replace_existing": replace_existing,
+                "import_type": import_type,
+                "create_physics_asset": create_physics_asset,
+                "combine_meshes": combine_meshes,
+                "generate_collision": generate_collision,
+                "import_materials": import_materials,
+                "import_textures": import_textures,
             }
             if destination_name:
                 params["destination_name"] = destination_name
+            if skeleton:
+                params["skeleton"] = skeleton
 
             response = unreal.send_command("import_asset", params)
             return unwrap(response)
@@ -411,6 +438,94 @@ def register_editor_tools(mcp: FastMCP):
             return []
 
     @mcp.tool()
+    def list_static_meshes(
+        ctx: Context,
+        search_path: str = "/Game",
+        recursive: bool = True,
+    ) -> List[Dict[str, Any]]:
+        """List all StaticMesh assets under a content path."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return []
+            response = unreal.send_command("list_assets", {
+                "search_path": search_path,
+                "class_name": "StaticMesh",
+                "recursive": recursive,
+                "include_engine_assets": False,
+            })
+            return unwrap_list(response, "assets")
+        except Exception as e:
+            logger.error(f"Error listing static meshes: {e}")
+            return []
+
+    @mcp.tool()
+    def list_skeletal_meshes(
+        ctx: Context,
+        search_path: str = "/Game",
+        recursive: bool = True,
+    ) -> List[Dict[str, Any]]:
+        """List all SkeletalMesh assets under a content path."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return []
+            response = unreal.send_command("list_assets", {
+                "search_path": search_path,
+                "class_name": "SkeletalMesh",
+                "recursive": recursive,
+                "include_engine_assets": False,
+            })
+            return unwrap_list(response, "assets")
+        except Exception as e:
+            logger.error(f"Error listing skeletal meshes: {e}")
+            return []
+
+    @mcp.tool()
+    def list_textures(
+        ctx: Context,
+        search_path: str = "/Game",
+        recursive: bool = True,
+    ) -> List[Dict[str, Any]]:
+        """List all Texture2D assets under a content path."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return []
+            response = unreal.send_command("list_assets", {
+                "search_path": search_path,
+                "class_name": "Texture2D",
+                "recursive": recursive,
+                "include_engine_assets": False,
+            })
+            return unwrap_list(response, "assets")
+        except Exception as e:
+            logger.error(f"Error listing textures: {e}")
+            return []
+
+    @mcp.tool()
+    def list_blueprints(
+        ctx: Context,
+        search_path: str = "/Game",
+        recursive: bool = True,
+    ) -> List[Dict[str, Any]]:
+        """List all Blueprint assets under a content path."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return []
+            response = unreal.send_command("list_assets", {
+                "search_path": search_path,
+                "class_name": "Blueprint",
+                "recursive": recursive,
+                "include_engine_assets": False,
+            })
+            return unwrap_list(response, "assets")
+        except Exception as e:
+            logger.error(f"Error listing blueprints: {e}")
+            return []
+
+    @mcp.tool()
     def inspect_asset(ctx: Context, asset_path: str) -> Dict[str, Any]:
         """Inspect a single asset and return metadata, tags, dependencies, and referencers."""
         try:
@@ -423,6 +538,98 @@ def register_editor_tools(mcp: FastMCP):
 
         except Exception as e:
             return error(f"Error inspecting asset: {e}")
+
+    @mcp.tool()
+    def list_mesh_sockets(ctx: Context, asset_path: str) -> Dict[str, Any]:
+        """List sockets on a StaticMesh or SkeletalMesh asset.
+
+        Args:
+            asset_path: Full path of the mesh asset (e.g. /Game/Meshes/SK_Hero)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("list_mesh_sockets", {"asset_path": asset_path})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error listing mesh sockets: {e}")
+
+    @mcp.tool()
+    def set_asset_property(
+        ctx: Context,
+        asset_path: str,
+        property_name: str,
+        property_value: Any,
+    ) -> Dict[str, Any]:
+        """Set an arbitrary property on any asset and mark it dirty.
+
+        Works for Textures (CompressionSettings, SRGB, LODGroup, VirtualTextureStreaming),
+        StaticMesh build settings, Material params, DataAssets, etc.
+
+        Args:
+            asset_path: Full content path of the asset (e.g. /Game/Textures/T_Hero)
+            property_name: Property name as declared on the asset UClass
+            property_value: New value (bool/int/float/string or nested object)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "set_asset_property",
+                {
+                    "asset_path": asset_path,
+                    "property_name": property_name,
+                    "property_value": property_value,
+                },
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error setting asset property: {e}")
+
+    @mcp.tool()
+    def create_asset(
+        ctx: Context,
+        asset_name: str,
+        asset_class: str,
+        package_path: str = "/Game/",
+        factory_class: str = "",
+    ) -> Dict[str, Any]:
+        """Create a new asset of any class via its factory.
+
+        Supports DataAsset, DataTable, CurveTable, CurveFloat, CurveVector, CurveLinearColor,
+        UserDefinedStruct, UserDefinedEnum, Material, MaterialFunction, BlendSpace, and more.
+        Factory class is auto-guessed for common types; pass factory_class to override.
+
+        Args:
+            asset_name: Name for the new asset (no path)
+            asset_class: Short or full class name (e.g. "DataTable", "CurveFloat", "UserDefinedStruct")
+            package_path: Content browser path (default /Game/)
+            factory_class: Factory UClass name (optional; auto-resolved for common classes)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "asset_name": asset_name,
+                "asset_class": asset_class,
+                "package_path": package_path,
+            }
+            if factory_class:
+                params["factory_class"] = factory_class
+
+            response = unreal.send_command("create_asset", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating asset: {e}")
 
     # ------------------------------------------------------------------
     # Content Browser operations (new Phase 1)

@@ -94,6 +94,247 @@ def register_blueprint_tools(mcp: FastMCP):
         except Exception as e:
             return error(f"Error adding component to blueprint: {e}")
 
+    def _add_typed_component(
+        blueprint_name: str,
+        component_type: str,
+        component_name: str,
+        location: List[float] = None,
+        rotation: List[float] = None,
+        scale: List[float] = None,
+        component_properties: Dict[str, Any] = None,
+    ) -> Dict[str, Any]:
+        """Internal helper: dispatch to add_component_to_blueprint with typed params."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "blueprint_name": blueprint_name,
+                "component_type": component_type,
+                "component_name": component_name,
+                "location": location or [0.0, 0.0, 0.0],
+                "rotation": rotation or [0.0, 0.0, 0.0],
+                "scale": scale or [1.0, 1.0, 1.0],
+            }
+            if component_properties:
+                params["component_properties"] = component_properties
+
+            response = unreal.send_command("add_component_to_blueprint", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding {component_type}: {e}")
+
+    @mcp.tool()
+    def add_skeletal_mesh_component(
+        ctx: Context,
+        blueprint_name: str,
+        component_name: str,
+        skeletal_mesh: str = "",
+        location: List[float] = None,
+        rotation: List[float] = None,
+        scale: List[float] = None,
+    ) -> Dict[str, Any]:
+        """Add a SkeletalMeshComponent to a Blueprint.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            component_name: Name for the new component
+            skeletal_mesh: Asset path to skeletal mesh (optional)
+        """
+        props = {"skeletal_mesh": skeletal_mesh} if skeletal_mesh else None
+        return _add_typed_component(
+            blueprint_name, "SkeletalMesh", component_name,
+            location, rotation, scale, props,
+        )
+
+    @mcp.tool()
+    def add_niagara_component(
+        ctx: Context,
+        blueprint_name: str,
+        component_name: str,
+        niagara_system: str = "",
+        auto_activate: bool = True,
+        location: List[float] = None,
+        rotation: List[float] = None,
+        scale: List[float] = None,
+    ) -> Dict[str, Any]:
+        """Add a NiagaraComponent to a Blueprint.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            component_name: Name for the new component
+            niagara_system: Asset path to the Niagara System
+            auto_activate: Whether the component should auto-activate
+        """
+        props: Dict[str, Any] = {"auto_activate": auto_activate}
+        if niagara_system:
+            props["niagara_system"] = niagara_system
+        return _add_typed_component(
+            blueprint_name, "Niagara", component_name,
+            location, rotation, scale, props,
+        )
+
+    @mcp.tool()
+    def add_audio_component(
+        ctx: Context,
+        blueprint_name: str,
+        component_name: str,
+        sound: str = "",
+        auto_activate: bool = True,
+        volume_multiplier: float = 1.0,
+        location: List[float] = None,
+        rotation: List[float] = None,
+        scale: List[float] = None,
+    ) -> Dict[str, Any]:
+        """Add an AudioComponent to a Blueprint.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            component_name: Name for the new component
+            sound: Asset path to SoundBase
+            auto_activate: Whether the audio plays on activation
+            volume_multiplier: Volume multiplier (default 1.0)
+        """
+        props: Dict[str, Any] = {
+            "auto_activate": auto_activate,
+            "volume_multiplier": volume_multiplier,
+        }
+        if sound:
+            props["sound"] = sound
+        return _add_typed_component(
+            blueprint_name, "Audio", component_name,
+            location, rotation, scale, props,
+        )
+
+    @mcp.tool()
+    def add_widget_component(
+        ctx: Context,
+        blueprint_name: str,
+        component_name: str,
+        widget_class: str = "",
+        draw_size: List[float] = None,
+        location: List[float] = None,
+        rotation: List[float] = None,
+        scale: List[float] = None,
+    ) -> Dict[str, Any]:
+        """Add a WidgetComponent to a Blueprint.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            component_name: Name for the new component
+            widget_class: Asset path to the UserWidget class
+            draw_size: [Width, Height] in pixels
+        """
+        props: Dict[str, Any] = {}
+        if widget_class:
+            props["widget_class"] = widget_class
+        if draw_size:
+            props["draw_size"] = draw_size
+        return _add_typed_component(
+            blueprint_name, "Widget", component_name,
+            location, rotation, scale, props or None,
+        )
+
+    @mcp.tool()
+    def add_spline_component(
+        ctx: Context,
+        blueprint_name: str,
+        component_name: str,
+        closed_loop: bool = False,
+        location: List[float] = None,
+        rotation: List[float] = None,
+        scale: List[float] = None,
+    ) -> Dict[str, Any]:
+        """Add a SplineComponent to a Blueprint.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            component_name: Name for the new component
+            closed_loop: Whether the spline is a closed loop
+        """
+        return _add_typed_component(
+            blueprint_name, "Spline", component_name,
+            location, rotation, scale, {"closed_loop": closed_loop},
+        )
+
+    @mcp.tool()
+    def add_instanced_static_mesh_component(
+        ctx: Context,
+        blueprint_name: str,
+        component_name: str,
+        static_mesh: str = "/Engine/BasicShapes/Cube.Cube",
+        hierarchical: bool = False,
+        location: List[float] = None,
+        rotation: List[float] = None,
+        scale: List[float] = None,
+    ) -> Dict[str, Any]:
+        """Add an InstancedStaticMesh or HierarchicalInstancedStaticMesh component.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            component_name: Name for the new component
+            static_mesh: Asset path to the static mesh
+            hierarchical: If True, use HierarchicalInstancedStaticMeshComponent
+        """
+        component_type = "HierarchicalInstancedStaticMesh" if hierarchical else "InstancedStaticMesh"
+        return _add_typed_component(
+            blueprint_name, component_type, component_name,
+            location, rotation, scale, {"static_mesh": static_mesh},
+        )
+
+    @mcp.tool()
+    def add_spring_arm_component(
+        ctx: Context,
+        blueprint_name: str,
+        component_name: str,
+        target_arm_length: float = 300.0,
+        enable_camera_lag: bool = True,
+        location: List[float] = None,
+        rotation: List[float] = None,
+        scale: List[float] = None,
+    ) -> Dict[str, Any]:
+        """Add a SpringArmComponent to a Blueprint.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            component_name: Name for the new component
+            target_arm_length: Length of the spring arm
+            enable_camera_lag: Whether to enable camera lag smoothing
+        """
+        return _add_typed_component(
+            blueprint_name, "SpringArm", component_name,
+            location, rotation, scale,
+            {
+                "target_arm_length": target_arm_length,
+                "enable_camera_lag": enable_camera_lag,
+            },
+        )
+
+    @mcp.tool()
+    def add_scene_capture_component(
+        ctx: Context,
+        blueprint_name: str,
+        component_name: str,
+        capture_type: str = "2D",
+        location: List[float] = None,
+        rotation: List[float] = None,
+        scale: List[float] = None,
+    ) -> Dict[str, Any]:
+        """Add a SceneCapture component to a Blueprint.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            component_name: Name for the new component
+            capture_type: "2D" or "Cube"
+        """
+        component_type = "SceneCaptureComponentCube" if capture_type == "Cube" else "SceneCaptureComponent2D"
+        return _add_typed_component(
+            blueprint_name, component_type, component_name,
+            location, rotation, scale, None,
+        )
+
     @mcp.tool()
     def set_static_mesh_properties(
         ctx: Context,
@@ -286,6 +527,7 @@ def register_blueprint_tools(mcp: FastMCP):
         blueprint_name: str,
         component_name: str,
         parent_component_name: str,
+        socket_name: str = "",
     ) -> Dict[str, Any]:
         """Attach a component to a parent component in a Blueprint's component hierarchy.
 
@@ -293,17 +535,22 @@ def register_blueprint_tools(mcp: FastMCP):
             blueprint_name: Name of the target Blueprint
             component_name: Name of the child component to attach
             parent_component_name: Name of the parent component to attach to
+            socket_name: Optional socket name on the parent to attach to
         """
         try:
             unreal = _get_connection()
             if not unreal:
                 return CONNECTION_ERROR
 
-            response = unreal.send_command("attach_blueprint_component", {
+            params: Dict[str, Any] = {
                 "blueprint_name": blueprint_name,
                 "component_name": component_name,
                 "parent_component_name": parent_component_name,
-            })
+            }
+            if socket_name:
+                params["socket_name"] = socket_name
+
+            response = unreal.send_command("attach_blueprint_component", params)
             return unwrap(response)
 
         except Exception as e:
@@ -523,6 +770,14 @@ def register_blueprint_tools(mcp: FastMCP):
         is_blueprint_read_only: bool = None,
         expose_on_spawn: bool = None,
         replicated: bool = None,
+        expose_to_cinematics: bool = None,
+        ui_min: float = None,
+        ui_max: float = None,
+        clamp_min: float = None,
+        clamp_max: float = None,
+        bitmask: bool = None,
+        bitmask_enum: str = "",
+        units: str = "",
     ) -> Dict[str, Any]:
         """Set metadata properties on a Blueprint variable.
 
@@ -535,6 +790,14 @@ def register_blueprint_tools(mcp: FastMCP):
             is_blueprint_read_only: Make read-only in Blueprint graph
             expose_on_spawn: Expose as a pin when spawning
             replicated: Enable replication
+            expose_to_cinematics: Enable Sequencer interpolation (CPF_Interp)
+            ui_min: Details panel slider minimum
+            ui_max: Details panel slider maximum
+            clamp_min: Hard clamp minimum value
+            clamp_max: Hard clamp maximum value
+            bitmask: Display integer as a bitmask
+            bitmask_enum: Enum name used for bitmask display
+            units: Engineering units (e.g. "cm", "Degrees", "Seconds")
         """
         try:
             unreal = _get_connection()
@@ -557,6 +820,22 @@ def register_blueprint_tools(mcp: FastMCP):
                 params["expose_on_spawn"] = expose_on_spawn
             if replicated is not None:
                 params["replicated"] = replicated
+            if expose_to_cinematics is not None:
+                params["expose_to_cinematics"] = expose_to_cinematics
+            if ui_min is not None:
+                params["ui_min"] = ui_min
+            if ui_max is not None:
+                params["ui_max"] = ui_max
+            if clamp_min is not None:
+                params["clamp_min"] = clamp_min
+            if clamp_max is not None:
+                params["clamp_max"] = clamp_max
+            if bitmask is not None:
+                params["bitmask"] = bitmask
+            if bitmask_enum:
+                params["bitmask_enum"] = bitmask_enum
+            if units:
+                params["units"] = units
 
             response = unreal.send_command("set_blueprint_variable_properties", params)
             return unwrap(response)
@@ -749,5 +1028,217 @@ def register_blueprint_tools(mcp: FastMCP):
 
         except Exception as e:
             return error(f"Error removing blueprint interface: {e}")
+
+    # ------------------------------------------------------------------
+    # Variable default values and event dispatchers (Phase 2)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def set_blueprint_variable_default_value(
+        ctx: Context,
+        blueprint_name: str,
+        variable_name: str,
+        default_value: str,
+    ) -> Dict[str, Any]:
+        """Set the default value of a Blueprint variable on the class default object.
+
+        The value is imported via the UProperty's text format — the same format
+        that appears in the Details panel when editing a default.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            variable_name: Name of the variable to set
+            default_value: String-encoded default value (e.g. "42", "true",
+                "(X=1,Y=2,Z=3)", or a full object path for object refs)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("set_blueprint_variable_default_value", {
+                "blueprint_name": blueprint_name,
+                "variable_name": variable_name,
+                "default_value": default_value,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error setting variable default value: {e}")
+
+    @mcp.tool()
+    def create_event_dispatcher(
+        ctx: Context,
+        blueprint_name: str,
+        dispatcher_name: str,
+    ) -> Dict[str, Any]:
+        """Create a new event dispatcher (multicast delegate) on a Blueprint.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            dispatcher_name: Name of the new event dispatcher
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("create_event_dispatcher", {
+                "blueprint_name": blueprint_name,
+                "dispatcher_name": dispatcher_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating event dispatcher: {e}")
+
+    @mcp.tool()
+    def add_blueprint_local_variable(
+        ctx: Context,
+        blueprint_name: str,
+        function_name: str,
+        variable_name: str,
+        variable_type: str,
+    ) -> Dict[str, Any]:
+        """Add a local variable to a Blueprint function.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            function_name: Name of the function graph
+            variable_name: Local variable name
+            variable_type: Variable type (bool, int, float, string, name, text,
+                           vector, rotator, transform)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("add_blueprint_local_variable", {
+                "blueprint_name": blueprint_name,
+                "function_name": function_name,
+                "variable_name": variable_name,
+                "variable_type": variable_type,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding local variable: {e}")
+
+    @mcp.tool()
+    def list_blueprint_graphs(
+        ctx: Context,
+        blueprint_name: str,
+    ) -> Dict[str, Any]:
+        """List all graphs in a Blueprint (ubergraph, function, macro, dispatcher).
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("list_blueprint_graphs", {
+                "blueprint_name": blueprint_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error listing blueprint graphs: {e}")
+
+    @mcp.tool()
+    def create_blueprint_macro(
+        ctx: Context,
+        blueprint_name: str,
+        macro_name: str,
+    ) -> Dict[str, Any]:
+        """Create a new macro graph in a Blueprint.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            macro_name: Name of the new macro graph
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("create_blueprint_macro", {
+                "blueprint_name": blueprint_name,
+                "macro_name": macro_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating blueprint macro: {e}")
+
+    @mcp.tool()
+    def add_function_return_value(
+        ctx: Context,
+        blueprint_name: str,
+        function_name: str,
+        param_name: str,
+        param_type: str,
+    ) -> Dict[str, Any]:
+        """Add a return (output) value to a Blueprint function.
+
+        Creates the FunctionResult node if missing, then adds the output pin.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            function_name: Name of the function graph
+            param_name: Name of the return parameter
+            param_type: Return type (bool, int, float, string, name, text,
+                        vector, rotator, transform)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("add_function_return_value", {
+                "blueprint_name": blueprint_name,
+                "function_name": function_name,
+                "param_name": param_name,
+                "param_type": param_type,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding function return value: {e}")
+
+    @mcp.tool()
+    def implement_interface_function(
+        ctx: Context,
+        blueprint_name: str,
+        interface_name: str,
+        function_name: str,
+    ) -> Dict[str, Any]:
+        """Implement an interface function stub on a Blueprint.
+
+        The interface must already be added via add_blueprint_interface.
+        Creates a function graph matching the interface signature.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            interface_name: Name of the interface class (without U/I prefix)
+            function_name: Name of the interface function to implement
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("implement_interface_function", {
+                "blueprint_name": blueprint_name,
+                "interface_name": interface_name,
+                "function_name": function_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error implementing interface function: {e}")
 
     logger.info("Blueprint tools registered successfully")

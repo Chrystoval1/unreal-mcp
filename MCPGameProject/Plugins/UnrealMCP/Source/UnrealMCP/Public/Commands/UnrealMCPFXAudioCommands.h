@@ -18,4 +18,6 @@ private:
     TSharedPtr<FJsonObject> HandleListNiagaraSystems(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleSpawnNiagaraAtLocation(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleSetNiagaraParameter(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleSpawnSoundAtLocation(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandlePlaySound2D(const TSharedPtr<FJsonObject>& Params);
 };
