@@ -1241,4 +1241,180 @@ def register_blueprint_tools(mcp: FastMCP):
         except Exception as e:
             return error(f"Error implementing interface function: {e}")
 
+    @mcp.tool()
+    def add_macro_input(
+        ctx: Context,
+        blueprint_name: str,
+        macro_name: str,
+        pin_name: str,
+        pin_type: str,
+    ) -> Dict[str, Any]:
+        """Add an input pin to a Blueprint macro graph.
+
+        The pin is created on the macro's entry tunnel node so data flows
+        into the macro body.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            macro_name: Name of the macro graph (created via create_blueprint_macro)
+            pin_name: Name for the new input pin
+            pin_type: Pin type (bool, int, float, string, name, text, vector,
+                      rotator, transform, exec)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("add_macro_input", {
+                "blueprint_name": blueprint_name,
+                "macro_name": macro_name,
+                "pin_name": pin_name,
+                "pin_type": pin_type,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding macro input: {e}")
+
+    @mcp.tool()
+    def add_macro_output(
+        ctx: Context,
+        blueprint_name: str,
+        macro_name: str,
+        pin_name: str,
+        pin_type: str,
+    ) -> Dict[str, Any]:
+        """Add an output pin to a Blueprint macro graph.
+
+        The pin is created on the macro's exit tunnel node so data flows
+        out of the macro body.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            macro_name: Name of the macro graph (created via create_blueprint_macro)
+            pin_name: Name for the new output pin
+            pin_type: Pin type (bool, int, float, string, name, text, vector,
+                      rotator, transform, exec)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("add_macro_output", {
+                "blueprint_name": blueprint_name,
+                "macro_name": macro_name,
+                "pin_name": pin_name,
+                "pin_type": pin_type,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding macro output: {e}")
+
+    @mcp.tool()
+    def inspect_macro_graph(
+        ctx: Context,
+        blueprint_name: str,
+        macro_name: str,
+    ) -> Dict[str, Any]:
+        """Inspect a Blueprint macro graph's input/output pins and node count.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            macro_name: Name of the macro graph to inspect
+
+        Returns:
+            A dict with 'inputs', 'outputs' (each a list of pin descriptors)
+            and 'node_count'.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("inspect_macro_graph", {
+                "blueprint_name": blueprint_name,
+                "macro_name": macro_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error inspecting macro graph: {e}")
+
+    @mcp.tool()
+    def add_dispatcher_node(
+        ctx: Context,
+        blueprint_name: str,
+        dispatcher_name: str,
+        node_type: str = "call",
+        node_x: float = 0.0,
+        node_y: float = 0.0,
+    ) -> Dict[str, Any]:
+        """Add an event-dispatcher node to a Blueprint's event graph.
+
+        Creates a Call (Broadcast), Bind (AddDelegate) or Unbind
+        (RemoveDelegate) node for an existing event dispatcher. The dispatcher
+        must already exist (see create_event_dispatcher) and the Blueprint
+        must have been compiled so its generated class exposes the delegate.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            dispatcher_name: Name of the existing event dispatcher
+            node_type: One of "call" (broadcast), "bind" (add), or "unbind"
+                       (remove). Defaults to "call".
+            node_x: X position of the node in the graph
+            node_y: Y position of the node in the graph
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "blueprint_name": blueprint_name,
+                "dispatcher_name": dispatcher_name,
+                "node_type": node_type,
+                "node_x": node_x,
+                "node_y": node_y,
+            }
+            response = unreal.send_command("add_dispatcher_node", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding dispatcher node: {e}")
+
+    @mcp.tool()
+    def reparent_blueprint(
+        ctx: Context,
+        blueprint_name: str,
+        new_parent_class: str,
+    ) -> Dict[str, Any]:
+        """Change a Blueprint's parent class (reparent it).
+
+        Args:
+            blueprint_name: Name or path of the Blueprint to reparent.
+            new_parent_class: The new parent class. Accepts a short class name
+                (e.g. "Pawn"), a native /Script path
+                (e.g. "/Script/Engine.Character"), or a Blueprint generated
+                class path (e.g. "/Game/Blueprints/BP_Base" or its "_C" form).
+
+        Returns:
+            Dict with old_parent / new_parent paths and a reparented flag.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("reparent_blueprint", {
+                "blueprint_name": blueprint_name,
+                "new_parent_class": new_parent_class,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error reparenting blueprint: {e}")
+
     logger.info("Blueprint tools registered successfully")

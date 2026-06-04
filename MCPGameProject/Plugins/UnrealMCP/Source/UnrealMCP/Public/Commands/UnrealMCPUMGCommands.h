@@ -88,4 +88,53 @@ private:
 
     // Phase 2: Slot/layout configuration
     TSharedPtr<FJsonObject> HandleSetWidgetSlotProperties(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 2: Styling (fonts, brushes, button states)
+    TSharedPtr<FJsonObject> HandleSetWidgetStyle(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 2: Widget hierarchy query (by name substring / class)
+    TSharedPtr<FJsonObject> HandleFindWidgets(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 2: Create a function graph inside a Widget Blueprint
+    TSharedPtr<FJsonObject> HandleCreateWidgetFunction(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 2: UMG animations
+    TSharedPtr<FJsonObject> HandleCreateWidgetAnimation(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleListWidgetAnimations(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 2: UMG animation authoring (possessable binding + property tracks)
+    /**
+     * Add a possessable widget binding + property track to a widget animation's MovieScene.
+     * @param Params - widget_name (blueprint), animation_name, target_widget_name, property
+     *                 property: RenderOpacity | RenderTransform | ColorAndOpacity
+     * @return JSON with binding_id (Guid) and track_type, or error.
+     */
+    TSharedPtr<FJsonObject> HandleAddWidgetAnimationTrack(const TSharedPtr<FJsonObject>& Params);
+
+    /**
+     * Write a key into an existing animation property track's channel at a given time.
+     * @param Params - widget_name, animation_name, target_widget_name, property, time, value(s)
+     * @return JSON describing the key written, or error.
+     */
+    TSharedPtr<FJsonObject> HandleAddWidgetAnimationKeyframe(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 2: Property binding (bind widget property to a BP function)
+    TSharedPtr<FJsonObject> HandleCreateWidgetPropertyBinding(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 2: Slot size rules (HBox/VBox fill rules, SizeBox overrides, aspect ratio)
+    TSharedPtr<FJsonObject> HandleSetWidgetSlotSizeRule(const TSharedPtr<FJsonObject>& Params);
+
+    /**
+     * Add a Blueprint graph node that plays/stops/pauses a widget animation at runtime.
+     * Creates a UK2Node_CallFunction targeting UUserWidget::PlayAnimation / StopAnimation /
+     * PauseAnimation in the Widget Blueprint's event graph, wiring the resolved
+     * UWidgetAnimation (via a member-variable Get node, with a default-object fallback) into
+     * the animation input pin. Optionally connects the call's exec input to an event node.
+     * @param Params - widget_name (blueprint), animation_name, mode (play|stop|pause),
+     *                 event_name (optional), num_loops_to_play (optional, play only),
+     *                 playback_speed (optional, play only), start_at_time (optional, play only),
+     *                 node_position [X,Y] (optional)
+     * @return JSON with node_id, function, and connection details, or error.
+     */
+    TSharedPtr<FJsonObject> HandleAddWidgetAnimationPlayNode(const TSharedPtr<FJsonObject>& Params);
 };

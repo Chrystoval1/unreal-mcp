@@ -18,6 +18,8 @@
 #include "Commands/UnrealMCPGameplayDataCommands.h"
 #include "Commands/UnrealMCPAICommands.h"
 #include "Commands/UnrealMCPFXAudioCommands.h"
+#include "Commands/UnrealMCPWorldCommands.h"
+#include "Commands/UnrealMCPAdvancedCommands.h"
 #include "UnrealMCPBridge.generated.h"
 
 class FMCPServerRunnable;
@@ -49,6 +51,14 @@ public:
 	// Command execution
 	FString ExecuteCommand(const FString& CommandType, const TSharedPtr<FJsonObject>& Params);
 
+	// Synchronous dispatch helpers (must be called on the Game Thread).
+	// RouteCommand maps a command name to its handler class and returns the raw handler result.
+	TSharedPtr<FJsonObject> RouteCommand(const FString& CommandType, const TSharedPtr<FJsonObject>& Params);
+	// DispatchWithMeta layers tracing, dry-run, undo/redo and batch grouping on top of RouteCommand.
+	TSharedPtr<FJsonObject> DispatchWithMeta(const FString& CommandType, const TSharedPtr<FJsonObject>& Params);
+	// HandleBatch executes an array of sub-commands, optionally inside a single undo transaction.
+	TSharedPtr<FJsonObject> HandleBatch(const TSharedPtr<FJsonObject>& Params);
+
 private:
 	// Server state
 	bool bIsRunning;
@@ -71,4 +81,6 @@ private:
 	TSharedPtr<FUnrealMCPGameplayDataCommands> GameplayDataCommands;
 	TSharedPtr<FUnrealMCPAICommands> AICommands;
 	TSharedPtr<FUnrealMCPFXAudioCommands> FXAudioCommands;
+	TSharedPtr<FUnrealMCPWorldCommands> WorldCommands;
+	TSharedPtr<FUnrealMCPAdvancedCommands> AdvancedCommands;
 };

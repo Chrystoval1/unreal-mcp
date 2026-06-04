@@ -35,6 +35,7 @@ public class UnrealMCP : ModuleRules
 				"Json",
 				"JsonUtilities",
 				"DeveloperSettings",
+				"EngineSettings",
 			"EnhancedInput"
 			}
 		);
@@ -60,7 +61,13 @@ public class UnrealMCP : ModuleRules
 				"MovieSceneTools",
 				"AIModule",
 				"GameplayTasks",
-				"Niagara"
+				"Niagara",
+				"NavigationSystem",
+				"GameplayTags",
+				"CinematicCamera",
+				"Landscape",
+				"Foliage",
+				"DataLayerEditor"
 			}
 		);
 		
@@ -73,7 +80,11 @@ public class UnrealMCP : ModuleRules
 					"ToolMenus",           // For editor UI
 					"BlueprintEditorLibrary", // For Blueprint utilities
 					"UMGEditor",          // For WidgetBlueprint.h and other UMG editor functionality
-					"MaterialEditor"      // For MaterialEditingLibrary
+					"MaterialEditor",     // For MaterialEditingLibrary
+					"UATHelper",          // For IUATHelperModule (package_project / BuildCookRun)
+					"AnimGraph",          // For AnimBlueprint state-machine graph node authoring
+					"AnimGraphRuntime",   // For runtime anim node structs (FAnimNode_SequencePlayer)
+					"GameProjectGeneration" // For GameProjectUtils::AddCodeToProject (create_cpp_class)
 				}
 			);
 		}

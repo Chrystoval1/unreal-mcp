@@ -107,4 +107,57 @@ private:
 
     // Generic asset creation (Phase 3)
     TSharedPtr<FJsonObject> HandleCreateAsset(const TSharedPtr<FJsonObject>& Params);
+
+    // Fully generic, reflection-driven asset creation for ANY UClass via ANY UFactory
+    TSharedPtr<FJsonObject> HandleCreateAssetOfClass(const TSharedPtr<FJsonObject>& Params);
+
+    // Actor components (Phase 3)
+    TSharedPtr<FJsonObject> HandleAddComponentToActor(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleRemoveComponentFromActor(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleFindActorComponents(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleSetActorComponentTransform(const TSharedPtr<FJsonObject>& Params);
+
+    // Actor queries by folder/level (Phase 3)
+    TSharedPtr<FJsonObject> HandleFindActorsByFolder(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleFindActorsByLevel(const TSharedPtr<FJsonObject>& Params);
+
+    // Viewport / details (Phase 3)
+    TSharedPtr<FJsonObject> HandleFrameSelectedViewport(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleOpenActorDetails(const TSharedPtr<FJsonObject>& Params);
+
+    // Level operations (Phase 3)
+    TSharedPtr<FJsonObject> HandleDuplicateLevel(const TSharedPtr<FJsonObject>& Params);
+
+    // Material tools (Phase 3)
+    TSharedPtr<FJsonObject> HandleCreateDecalMaterial(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleCreatePostProcessMaterial(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleCopyMaterialInstanceParameters(const TSharedPtr<FJsonObject>& Params);
+
+    // Texture properties (Phase 3)
+    TSharedPtr<FJsonObject> HandleSetTextureProperties(const TSharedPtr<FJsonObject>& Params);
+
+    // Asset import pipeline extensions (Phase: import-export)
+    TSharedPtr<FJsonObject> HandleImportGltf(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleImportUsd(const TSharedPtr<FJsonObject>& Params);
+
+    // Asset / level export (Phase: import-export)
+    TSharedPtr<FJsonObject> HandleExportStaticMesh(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleExportSkeletalMesh(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleExportSelectedAssets(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleExportLevelManifest(const TSharedPtr<FJsonObject>& Params);
+
+    // Material graph authoring (Phase: material-graph)
+    TSharedPtr<FJsonObject> HandleAddMaterialExpression(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleConnectMaterialExpressions(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleSetMaterialExpressionParameter(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleRecompileMaterial(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleCreateMaterialFunction(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleAddMaterialFunctionInput(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleAddMaterialFunctionOutput(const TSharedPtr<FJsonObject>& Params);
+
+    // Asset / content QoL (Phase: asset-qol)
+    TSharedPtr<FJsonObject> HandleMigrateAsset(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleFixupRedirectors(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleGenerateThumbnail(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleCreateMaterialInstanceDynamic(const TSharedPtr<FJsonObject>& Params);
 };

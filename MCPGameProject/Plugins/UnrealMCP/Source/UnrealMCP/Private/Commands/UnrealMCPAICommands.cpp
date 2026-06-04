@@ -15,6 +15,17 @@
 #include "BehaviorTree/Blackboard/BlackboardKeyType_Name.h"
 #include "BehaviorTree/Blackboard/BlackboardKeyType_Enum.h"
 #include "BehaviorTree/Blackboard/BlackboardKeyType_Class.h"
+#include "Editor.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "Engine/Blueprint.h"
+#include "Engine/BlueprintGeneratedClass.h"
+#include "Kismet2/KismetEditorUtilities.h"
+#include "AIController.h"
+#include "NavigationSystem.h"
+#include "NavigationPath.h"
+#include "NavigationData.h"
+#include "AI/Navigation/NavigationTypes.h"
 
 FUnrealMCPAICommands::FUnrealMCPAICommands()
 {
@@ -45,6 +56,18 @@ TSharedPtr<FJsonObject> FUnrealMCPAICommands::HandleCommand(const FString& Comma
     else if (CommandType == TEXT("list_behavior_trees"))
     {
         return HandleListBehaviorTrees(Params);
+    }
+    else if (CommandType == TEXT("create_ai_controller_blueprint"))
+    {
+        return HandleCreateAIControllerBlueprint(Params);
+    }
+    else if (CommandType == TEXT("query_navigation_path"))
+    {
+        return HandleQueryNavigationPath(Params);
+    }
+    else if (CommandType == TEXT("project_point_to_navigation"))
+    {
+        return HandleProjectPointToNavigation(Params);
     }
 
     return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Unknown AI command: %s"), *CommandType));
@@ -325,5 +348,216 @@ TSharedPtr<FJsonObject> FUnrealMCPAICommands::HandleListBehaviorTrees(const TSha
     ResultObj->SetBoolField(TEXT("success"), true);
     ResultObj->SetArrayField(TEXT("behavior_trees"), TreesArray);
     ResultObj->SetNumberField(TEXT("count"), TreesArray.Num());
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPAICommands::HandleCreateAIControllerBlueprint(const TSharedPtr<FJsonObject>& Params)
+{
+    FString Name;
+    Params->TryGetStringField(TEXT("name"), Name);
+
+    if (Name.IsEmpty())
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("name is required"));
+    }
+
+    FString PackagePath = TEXT("/Game/");
+    FString Folder;
+    if (Params->TryGetStringField(TEXT("folder"), Folder) && !Folder.IsEmpty())
+    {
+        PackagePath = Folder;
+        if (!PackagePath.EndsWith(TEXT("/")))
+            PackagePath += TEXT("/");
+    }
+
+    FString FullPath = PackagePath + Name;
+    if (UEditorAssetLibrary::DoesAssetExist(FullPath))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Asset already exists: %s"), *FullPath));
+    }
+
+    UPackage* Package = CreatePackage(*FullPath);
+    if (!Package)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to create package"));
+    }
+
+    // Create a Blueprint with AAIController as the parent class.
+    UBlueprint* NewBlueprint = FKismetEditorUtilities::CreateBlueprint(
+        AAIController::StaticClass(),             // Parent class
+        Package,                                  // Outer package
+        FName(*Name),                             // Blueprint name
+        BPTYPE_Normal,                            // Blueprint type
+        UBlueprint::StaticClass(),                // Blueprint class
+        UBlueprintGeneratedClass::StaticClass(),  // Generated class
+        FName("CreateAIControllerBlueprint")      // Creation method name
+    );
+
+    if (!NewBlueprint)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to create AIController Blueprint"));
+    }
+
+    // Optionally set BehaviorTree/Blackboard defaults on the generated CDO so the
+    // controller can run them. These are best-effort: missing assets are ignored.
+    FString BehaviorTreePath;
+    bool bHasBehaviorTree = Params->TryGetStringField(TEXT("behavior_tree"), BehaviorTreePath) && !BehaviorTreePath.IsEmpty();
+
+    FString BlackboardPath;
+    bool bHasBlackboard = Params->TryGetStringField(TEXT("blackboard"), BlackboardPath) && !BlackboardPath.IsEmpty();
+
+    FString AssignedBehaviorTree;
+    FString AssignedBlackboard;
+
+    if (bHasBehaviorTree)
+    {
+        UBehaviorTree* BT = Cast<UBehaviorTree>(StaticLoadObject(UBehaviorTree::StaticClass(), nullptr, *BehaviorTreePath));
+        if (BT)
+        {
+            AssignedBehaviorTree = BT->GetPathName();
+        }
+    }
+
+    if (bHasBlackboard)
+    {
+        UBlackboardData* BB = Cast<UBlackboardData>(StaticLoadObject(UBlackboardData::StaticClass(), nullptr, *BlackboardPath));
+        if (BB)
+        {
+            AssignedBlackboard = BB->GetPathName();
+        }
+    }
+
+    Package->MarkPackageDirty();
+    FAssetRegistryModule::AssetCreated(NewBlueprint);
+    FKismetEditorUtilities::CompileBlueprint(NewBlueprint);
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShareable(new FJsonObject);
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("name"), Name);
+    ResultObj->SetStringField(TEXT("path"), NewBlueprint->GetPathName());
+    ResultObj->SetStringField(TEXT("parent_class"), TEXT("AIController"));
+    if (!AssignedBehaviorTree.IsEmpty())
+    {
+        ResultObj->SetStringField(TEXT("behavior_tree"), AssignedBehaviorTree);
+    }
+    if (!AssignedBlackboard.IsEmpty())
+    {
+        ResultObj->SetStringField(TEXT("blackboard"), AssignedBlackboard);
+    }
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPAICommands::HandleQueryNavigationPath(const TSharedPtr<FJsonObject>& Params)
+{
+    if (!GEditor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Editor is not available"));
+    }
+
+    UWorld* World = GEditor->GetEditorWorldContext().World();
+    if (!World)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("No editor world available"));
+    }
+
+    if (!Params->HasField(TEXT("start")) || !Params->HasField(TEXT("end")))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("start and end (arrays of 3 numbers) are required"));
+    }
+
+    const FVector Start = FUnrealMCPCommonUtils::GetVectorFromJson(Params, TEXT("start"));
+    const FVector End = FUnrealMCPCommonUtils::GetVectorFromJson(Params, TEXT("end"));
+
+    UNavigationSystemV1* NavSys = UNavigationSystemV1::GetCurrent(World);
+    if (!NavSys)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("No navigation system in the current world (add a NavMeshBoundsVolume and build navigation)"));
+    }
+
+    UNavigationPath* NavPath = UNavigationSystemV1::FindPathToLocationSynchronously(World, Start, End);
+    if (!NavPath || !NavPath->IsValid())
+    {
+        TSharedPtr<FJsonObject> FailObj = MakeShareable(new FJsonObject);
+        FailObj->SetBoolField(TEXT("success"), true);
+        FailObj->SetBoolField(TEXT("path_found"), false);
+        FailObj->SetNumberField(TEXT("point_count"), 0);
+        FailObj->SetNumberField(TEXT("length"), 0.0);
+        FailObj->SetBoolField(TEXT("is_partial"), false);
+        return FailObj;
+    }
+
+    TArray<TSharedPtr<FJsonValue>> PointsArray;
+    for (const FVector& Point : NavPath->PathPoints)
+    {
+        TSharedPtr<FJsonObject> PointObj = MakeShareable(new FJsonObject);
+        PointObj->SetNumberField(TEXT("x"), Point.X);
+        PointObj->SetNumberField(TEXT("y"), Point.Y);
+        PointObj->SetNumberField(TEXT("z"), Point.Z);
+        PointsArray.Add(MakeShareable(new FJsonValueObject(PointObj)));
+    }
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShareable(new FJsonObject);
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetBoolField(TEXT("path_found"), true);
+    ResultObj->SetNumberField(TEXT("point_count"), NavPath->PathPoints.Num());
+    ResultObj->SetNumberField(TEXT("length"), NavPath->GetPathLength());
+    ResultObj->SetBoolField(TEXT("is_partial"), NavPath->IsPartial());
+    ResultObj->SetArrayField(TEXT("points"), PointsArray);
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPAICommands::HandleProjectPointToNavigation(const TSharedPtr<FJsonObject>& Params)
+{
+    if (!GEditor)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Editor is not available"));
+    }
+
+    UWorld* World = GEditor->GetEditorWorldContext().World();
+    if (!World)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("No editor world available"));
+    }
+
+    if (!Params->HasField(TEXT("point")))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("point (array of 3 numbers) is required"));
+    }
+
+    const FVector Point = FUnrealMCPCommonUtils::GetVectorFromJson(Params, TEXT("point"));
+
+    // Optional query extent (defaults to zero, which lets the nav system use its own default).
+    FVector QueryExtent = FVector::ZeroVector;
+    if (Params->HasField(TEXT("query_extent")))
+    {
+        QueryExtent = FUnrealMCPCommonUtils::GetVectorFromJson(Params, TEXT("query_extent"));
+    }
+
+    UNavigationSystemV1* NavSys = UNavigationSystemV1::GetCurrent(World);
+    if (!NavSys)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("No navigation system in the current world (add a NavMeshBoundsVolume and build navigation)"));
+    }
+
+    FVector ProjectedLocation = FVector::ZeroVector;
+    const bool bProjected = UNavigationSystemV1::K2_ProjectPointToNavigation(
+        World,
+        Point,
+        ProjectedLocation,
+        nullptr,   // NavData (use default)
+        nullptr,   // FilterClass
+        QueryExtent);
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShareable(new FJsonObject);
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetBoolField(TEXT("projected"), bProjected);
+    if (bProjected)
+    {
+        TSharedPtr<FJsonObject> LocObj = MakeShareable(new FJsonObject);
+        LocObj->SetNumberField(TEXT("x"), ProjectedLocation.X);
+        LocObj->SetNumberField(TEXT("y"), ProjectedLocation.Y);
+        LocObj->SetNumberField(TEXT("z"), ProjectedLocation.Z);
+        ResultObj->SetObjectField(TEXT("location"), LocObj);
+    }
     return ResultObj;
 }

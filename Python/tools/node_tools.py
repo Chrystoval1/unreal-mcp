@@ -745,4 +745,212 @@ def register_blueprint_node_tools(mcp: FastMCP):
         except Exception as e:
             return error(f"Error changing pin type: {e}")
 
+    # ------------------------------------------------------------------
+    # Timers (backlog L341)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def add_set_timer_by_function_name(
+        ctx: Context,
+        blueprint_name: str,
+        timer_function_name: str = "",
+        time: float = 0.0,
+        looping: bool = False,
+        next_tick: bool = False,
+        graph_name: str = "",
+        node_position: Optional[List[float]] = None,
+    ) -> Dict[str, Any]:
+        """Add a "Set Timer by Function Name" node to a Blueprint graph.
+
+        Creates a UKismetSystemLibrary::K2_SetTimer node (or
+        K2_SetTimerForNextTick when next_tick=True) calling a function/custom
+        event on self by name.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            timer_function_name: Function/custom event name the timer invokes
+            time: Timer interval in seconds (ignored when next_tick=True)
+            looping: Whether the timer repeats (ignored when next_tick=True)
+            next_tick: Use the "for next tick" variant instead of a timed one
+            graph_name: Optional target graph name (function/macro/event graph);
+                defaults to the event graph
+            node_position: Optional [X, Y] position in the graph
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "blueprint_name": blueprint_name,
+                "timer_function_name": timer_function_name,
+                "time": time,
+                "looping": looping,
+                "next_tick": next_tick,
+            }
+            if graph_name:
+                params["graph_name"] = graph_name
+            if node_position is not None:
+                params["node_position"] = node_position
+
+            response = unreal.send_command("add_set_timer_by_function_name", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding set timer node: {e}")
+
+    @mcp.tool()
+    def clear_timer_by_function_name(
+        ctx: Context,
+        blueprint_name: str,
+        timer_function_name: str = "",
+        graph_name: str = "",
+        node_position: Optional[List[float]] = None,
+    ) -> Dict[str, Any]:
+        """Add a "Clear Timer by Function Name" node to a Blueprint graph.
+
+        Creates a UKismetSystemLibrary::K2_ClearTimer node targeting a
+        function/custom event on self by name.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            timer_function_name: Function/custom event name whose timer to clear
+            graph_name: Optional target graph name; defaults to the event graph
+            node_position: Optional [X, Y] position in the graph
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "blueprint_name": blueprint_name,
+                "timer_function_name": timer_function_name,
+            }
+            if graph_name:
+                params["graph_name"] = graph_name
+            if node_position is not None:
+                params["node_position"] = node_position
+
+            response = unreal.send_command("clear_timer_by_function_name", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding clear timer node: {e}")
+
+    # ------------------------------------------------------------------
+    # Deeper graph authoring: custom events, timelines, delegate binds
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def add_custom_event(
+        ctx: Context,
+        blueprint_name: str,
+        event_name: str,
+        node_position: Optional[List[float]] = None,
+    ) -> Dict[str, Any]:
+        """Add a Custom Event node to a Blueprint's event graph.
+
+        Creates a UK2Node_CustomEvent whose CustomFunctionName is set to
+        event_name, allocating its default exec/parameter pins.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            event_name: Name to assign to the custom event
+            node_position: Optional [X, Y] position in the graph
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "blueprint_name": blueprint_name,
+                "event_name": event_name,
+            }
+            if node_position is not None:
+                params["node_position"] = node_position
+
+            response = unreal.send_command("add_custom_event", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding custom event: {e}")
+
+    @mcp.tool()
+    def add_timeline(
+        ctx: Context,
+        blueprint_name: str,
+        timeline_name: str = "",
+        node_position: Optional[List[float]] = None,
+    ) -> Dict[str, Any]:
+        """Add a Timeline node (and backing template) to a Blueprint.
+
+        Creates a UTimelineTemplate on the Blueprint and a UK2Node_Timeline in
+        the event graph referencing it. If timeline_name is omitted or already
+        in use, a unique name is generated automatically.
+
+        Args:
+            blueprint_name: Name of the target Blueprint (must be an Actor-based
+                Blueprint that supports timelines)
+            timeline_name: Optional desired timeline variable name
+            node_position: Optional [X, Y] position in the graph
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {"blueprint_name": blueprint_name}
+            if timeline_name:
+                params["timeline_name"] = timeline_name
+            if node_position is not None:
+                params["node_position"] = node_position
+
+            response = unreal.send_command("add_timeline", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding timeline: {e}")
+
+    @mcp.tool()
+    def add_delegate_bind_node(
+        ctx: Context,
+        blueprint_name: str,
+        delegate_name: str,
+        bind_type: str = "add",
+        node_position: Optional[List[float]] = None,
+    ) -> Dict[str, Any]:
+        """Add an event-dispatcher/delegate bind node to a Blueprint graph.
+
+        Creates a UK2Node_AddDelegate (bind) or, when bind_type is "assign", a
+        UK2Node_AssignDelegate for the named multicast delegate/event dispatcher
+        declared on the Blueprint.
+
+        Args:
+            blueprint_name: Name of the target Blueprint
+            delegate_name: Name of the multicast delegate / event dispatcher
+            bind_type: "add" for a plain bind node, or "assign" for a bind node
+                with an attached custom event (default "add")
+            node_position: Optional [X, Y] position in the graph
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "blueprint_name": blueprint_name,
+                "delegate_name": delegate_name,
+                "bind_type": bind_type,
+            }
+            if node_position is not None:
+                params["node_position"] = node_position
+
+            response = unreal.send_command("add_delegate_bind_node", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding delegate bind node: {e}")
+
     logger.info("Blueprint node tools registered successfully")

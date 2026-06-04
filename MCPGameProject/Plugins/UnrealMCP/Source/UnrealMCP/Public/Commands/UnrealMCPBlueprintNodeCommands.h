@@ -46,4 +46,13 @@ private:
     TSharedPtr<FJsonObject> HandleAddNodeDynamicPin(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleRemoveNodeDynamicPin(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleChangePinType(const TSharedPtr<FJsonObject>& Params);
+
+    // Timers (backlog L341)
+    TSharedPtr<FJsonObject> HandleAddSetTimerByFunctionName(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleClearTimerByFunctionName(const TSharedPtr<FJsonObject>& Params);
+
+    // Deeper graph authoring (Phase: events/timelines/delegates)
+    TSharedPtr<FJsonObject> HandleAddCustomEvent(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleAddTimeline(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleAddDelegateBindNode(const TSharedPtr<FJsonObject>& Params);
 };

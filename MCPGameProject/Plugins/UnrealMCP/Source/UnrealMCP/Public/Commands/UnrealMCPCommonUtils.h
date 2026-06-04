@@ -54,6 +54,33 @@ public:
     static UK2Node_Event* FindExistingEventNode(UEdGraph* Graph, const FString& EventName);
 
     // Property utilities
-    static bool SetObjectProperty(UObject* Object, const FString& PropertyName, 
+    static bool SetObjectProperty(UObject* Object, const FString& PropertyName,
                                  const TSharedPtr<FJsonValue>& Value, FString& OutErrorMessage);
-}; 
+
+    /**
+     * Recursively set the value of a single FProperty located at ValuePtr from a JSON value.
+     * Supports scalars (bool/int/int64/float/double/name/string/text), enums, class/soft-class refs,
+     * object/soft-object/asset refs, structs (recursively, including nested), arrays, maps and sets.
+     * @param Property   The property describing the memory at ValuePtr.
+     * @param ValuePtr   Pointer to the value's storage (NOT the container; already offset).
+     * @param Value      JSON value to assign.
+     * @param OwnerObject Optional owning object (used as outer for text import); may be null.
+     * @param OutErrorMessage Filled with a description on failure.
+     */
+    static bool SetPropertyValueFromJson(FProperty* Property, void* ValuePtr,
+                                         const TSharedPtr<FJsonValue>& Value, UObject* OwnerObject,
+                                         FString& OutErrorMessage);
+
+    /**
+     * Resolve a string path/name to a UObject* with several fallbacks:
+     * StaticLoadObject by path, FindObject, then asset registry name lookup.
+     * Returns nullptr if nothing matched.
+     */
+    static UObject* ResolveObjectFromPath(const FString& Path);
+
+    /**
+     * Resolve a string path/name to a UClass* with fallbacks for Blueprint generated
+     * classes (appends _C) and native /Script paths.
+     */
+    static UClass* ResolveClassFromPath(const FString& Path);
+};

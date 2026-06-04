@@ -232,3 +232,224 @@ def register_fx_audio_tools(mcp: FastMCP):
 
         except Exception as e:
             return error(f"Error playing 2D sound: {e}")
+
+    @mcp.tool()
+    def add_niagara_component_to_actor(
+        ctx: Context,
+        actor_name: str,
+        system_path: str = "",
+    ) -> Dict[str, Any]:
+        """Add a NiagaraComponent to a placed actor and activate it.
+
+        Args:
+            actor_name: Label or internal name of the target actor.
+            system_path: Optional content path to a NiagaraSystem asset to assign.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {"actor_name": actor_name}
+            if system_path:
+                params["system_path"] = system_path
+
+            response = unreal.send_command("add_niagara_component_to_actor", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding Niagara component to actor: {e}")
+
+    @mcp.tool()
+    def add_audio_component_to_actor(
+        ctx: Context,
+        actor_name: str,
+        sound_path: str = "",
+        auto_activate: bool = False,
+    ) -> Dict[str, Any]:
+        """Add an AudioComponent to a placed actor.
+
+        Args:
+            actor_name: Label or internal name of the target actor.
+            sound_path: Optional content path to a SoundBase asset to assign.
+            auto_activate: Whether the component plays automatically when activated.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "actor_name": actor_name,
+                "auto_activate": auto_activate,
+            }
+            if sound_path:
+                params["sound_path"] = sound_path
+
+            response = unreal.send_command("add_audio_component_to_actor", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding audio component to actor: {e}")
+
+    @mcp.tool()
+    def stop_actor_audio(
+        ctx: Context,
+        actor_name: str,
+    ) -> Dict[str, Any]:
+        """Stop all AudioComponents on a placed actor.
+
+        Args:
+            actor_name: Label or internal name of the target actor.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "stop_actor_audio", {"actor_name": actor_name}
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error stopping actor audio: {e}")
+
+    @mcp.tool()
+    def play_actor_audio(
+        ctx: Context,
+        actor_name: str,
+        start_time: float = 0.0,
+    ) -> Dict[str, Any]:
+        """Play the AudioComponent attached to a placed actor.
+
+        Args:
+            actor_name: Label or internal name of the target actor.
+            start_time: Start time offset in seconds.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "play_actor_audio",
+                {"actor_name": actor_name, "start_time": start_time},
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error playing actor audio: {e}")
+
+    @mcp.tool()
+    def list_sound_assets_by_class(
+        ctx: Context,
+        class_path: str,
+        path: str = "",
+        search_subclasses: bool = True,
+    ) -> Dict[str, Any]:
+        """List sound assets matching a class path (e.g. MetaSoundSource, SoundCue).
+
+        Use the full script class path so modules like MetaSounds work without a
+        compile-time dependency, e.g.
+        '/Script/MetasoundEngine.MetaSoundSource' or '/Script/Engine.SoundCue'.
+
+        Args:
+            class_path: Full script class path of the asset class to list.
+            path: Optional substring filter applied to the asset path.
+            search_subclasses: Include subclasses of the given class.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "class_path": class_path,
+                "search_subclasses": search_subclasses,
+            }
+            if path:
+                params["path"] = path
+
+            response = unreal.send_command("list_sound_assets_by_class", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error listing sound assets by class: {e}")
+
+    @mcp.tool()
+    def create_niagara_system(
+        ctx: Context,
+        name: str = "NewNiagaraSystem",
+        package_path: str = "/Game",
+        template_system_path: str = "",
+    ) -> Dict[str, Any]:
+        """Create a new Niagara System asset.
+
+        Creates an empty NiagaraSystem (initialised graph + default system
+        scripts) at ``package_path/name``. If ``template_system_path`` is given,
+        the new system is duplicated from that existing NiagaraSystem instead.
+
+        Requires the NiagaraEditor module (the standard Niagara plugin, enabled
+        by default). Returns a graceful error if NiagaraEditor is unavailable.
+
+        Args:
+            name: Asset name for the new Niagara System.
+            package_path: Content folder to create the asset in (e.g. /Game/FX).
+            template_system_path: Optional content path to an existing
+                NiagaraSystem to copy as the starting point.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "name": name,
+                "package_path": package_path,
+            }
+            if template_system_path:
+                params["template_system_path"] = template_system_path
+
+            response = unreal.send_command("create_niagara_system", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating Niagara system: {e}")
+
+    @mcp.tool()
+    def add_niagara_emitter(
+        ctx: Context,
+        system_path: str,
+        emitter_path: str,
+        emitter_name: str = "",
+    ) -> Dict[str, Any]:
+        """Add an emitter to an existing Niagara System from a template emitter.
+
+        Adds a new emitter handle to ``system_path`` based on the parent/template
+        UNiagaraEmitter at ``emitter_path`` (using its exposed version), then
+        recompiles and saves the system.
+
+        Args:
+            system_path: Content path to the target NiagaraSystem asset.
+            emitter_path: Content path to a parent/template NiagaraEmitter asset.
+            emitter_name: Optional name for the new emitter handle. Defaults to
+                the source emitter's name.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "system_path": system_path,
+                "emitter_path": emitter_path,
+            }
+            if emitter_name:
+                params["emitter_name"] = emitter_name
+
+            response = unreal.send_command("add_niagara_emitter", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding Niagara emitter: {e}")

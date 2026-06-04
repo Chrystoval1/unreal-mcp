@@ -360,8 +360,17 @@ def register_editor_tools(mcp: FastMCP):
         generate_collision: bool = False,
         import_materials: bool = True,
         import_textures: bool = True,
+        import_lods: Optional[bool] = None,
+        lod_number: Optional[int] = None,
+        normal_import_method: str = "",
+        import_animations: Optional[bool] = None,
+        import_bone_tracks: Optional[bool] = None,
+        import_custom_attribute: Optional[bool] = None,
+        animation_length: str = "",
     ) -> Dict[str, Any]:
         """Import an external asset file into the Unreal Content Browser.
+
+        For FBX, the optional LOD / normal / animation flags below extend the importer.
 
         Args:
             source_filename: Absolute path to the source file
@@ -373,6 +382,17 @@ def register_editor_tools(mcp: FastMCP):
             create_physics_asset: Create a physics asset alongside skeletal meshes
             combine_meshes: For static meshes, combine sub-meshes into one asset
             generate_collision: For static meshes, auto-generate simple collision
+            import_materials: Import materials from the source file
+            import_textures: Import textures from the source file
+            import_lods: For FBX static/skeletal meshes, import LODs from FBX LOD groups
+            lod_number: For FBX static meshes, number of LODs to import (0 = use file's count)
+            normal_import_method: For FBX meshes, "compute_normals", "import_normals",
+                or "import_normals_and_tangents"
+            import_animations: For FBX skeletal_mesh, also import animations
+            import_bone_tracks: For FBX animation, import bone tracks (default True)
+            import_custom_attribute: For FBX animation, import custom attribute curves
+            animation_length: For FBX animation, "exported_time" (default),
+                "animated_time", or "set_range"
         """
         try:
             unreal = _get_connection()
@@ -394,12 +414,214 @@ def register_editor_tools(mcp: FastMCP):
                 params["destination_name"] = destination_name
             if skeleton:
                 params["skeleton"] = skeleton
+            if import_lods is not None:
+                params["import_lods"] = bool(import_lods)
+            if lod_number is not None:
+                params["lod_number"] = int(lod_number)
+            if normal_import_method:
+                params["normal_import_method"] = normal_import_method
+            if import_animations is not None:
+                params["import_animations"] = bool(import_animations)
+            if import_bone_tracks is not None:
+                params["import_bone_tracks"] = bool(import_bone_tracks)
+            if import_custom_attribute is not None:
+                params["import_custom_attribute"] = bool(import_custom_attribute)
+            if animation_length:
+                params["animation_length"] = animation_length
 
             response = unreal.send_command("import_asset", params)
             return unwrap(response)
 
         except Exception as e:
             return error(f"Error importing asset: {e}")
+
+    @mcp.tool()
+    def import_gltf(
+        ctx: Context,
+        source_filename: str,
+        destination_path: str = "/Game/Imported",
+        destination_name: str = "",
+        replace_existing: bool = True,
+    ) -> Dict[str, Any]:
+        """Import a glTF/GLB file via the Interchange pipeline (extension auto-detected).
+
+        Requires the glTF Importer (Interchange) plugin to be enabled in the project.
+
+        Args:
+            source_filename: Absolute path to the .gltf or .glb file
+            destination_path: /Game subpath for the imported asset
+            destination_name: Optional override for the imported asset name
+            replace_existing: Replace existing assets on name collision
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "source_filename": source_filename,
+                "destination_path": destination_path,
+                "replace_existing": replace_existing,
+            }
+            if destination_name:
+                params["destination_name"] = destination_name
+
+            response = unreal.send_command("import_gltf", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error importing glTF asset: {e}")
+
+    @mcp.tool()
+    def import_usd(
+        ctx: Context,
+        source_filename: str,
+        destination_path: str = "/Game/Imported",
+        destination_name: str = "",
+        replace_existing: bool = True,
+    ) -> Dict[str, Any]:
+        """Import a USD file (.usd/.usda/.usdc/.usdz) by file extension auto-detection.
+
+        Requires the USD Importer plugin to be enabled in the project.
+
+        Args:
+            source_filename: Absolute path to the .usd/.usda/.usdc/.usdz file
+            destination_path: /Game subpath for the imported asset
+            destination_name: Optional override for the imported asset name
+            replace_existing: Replace existing assets on name collision
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "source_filename": source_filename,
+                "destination_path": destination_path,
+                "replace_existing": replace_existing,
+            }
+            if destination_name:
+                params["destination_name"] = destination_name
+
+            response = unreal.send_command("import_usd", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error importing USD asset: {e}")
+
+    @mcp.tool()
+    def export_static_mesh(
+        ctx: Context,
+        asset_path: str,
+        output_filename: str,
+    ) -> Dict[str, Any]:
+        """Export a StaticMesh asset to a file (e.g. FBX or OBJ, by extension).
+
+        Args:
+            asset_path: Content path of the StaticMesh (e.g. /Game/Meshes/SM_Crate)
+            output_filename: Absolute output path including extension (.fbx or .obj)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "export_static_mesh",
+                {"asset_path": asset_path, "output_filename": output_filename},
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error exporting static mesh: {e}")
+
+    @mcp.tool()
+    def export_skeletal_mesh(
+        ctx: Context,
+        asset_path: str,
+        output_filename: str,
+    ) -> Dict[str, Any]:
+        """Export a SkeletalMesh asset to a file (e.g. FBX, by extension).
+
+        Args:
+            asset_path: Content path of the SkeletalMesh (e.g. /Game/Meshes/SK_Hero)
+            output_filename: Absolute output path including extension (.fbx)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "export_skeletal_mesh",
+                {"asset_path": asset_path, "output_filename": output_filename},
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error exporting skeletal mesh: {e}")
+
+    @mcp.tool()
+    def export_selected_assets(
+        ctx: Context,
+        asset_paths: List[str],
+        output_directory: str,
+        extension: str = "fbx",
+    ) -> Dict[str, Any]:
+        """Export a set of assets to a directory, one file per asset.
+
+        Each output file is named <AssetName>.<extension>. The exporter is auto-resolved
+        from the file extension, so the chosen extension must be supported for each asset
+        type (e.g. fbx/obj for meshes).
+
+        Args:
+            asset_paths: List of content paths to export
+            output_directory: Absolute directory to write the files into
+            extension: Output file extension (default "fbx")
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "export_selected_assets",
+                {
+                    "asset_paths": asset_paths,
+                    "output_directory": output_directory,
+                    "extension": extension,
+                },
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error exporting selected assets: {e}")
+
+    @mcp.tool()
+    def export_level_manifest(
+        ctx: Context,
+        output_filename: str,
+    ) -> Dict[str, Any]:
+        """Export a JSON manifest of all actors in the current level.
+
+        The manifest contains, for each actor: name, label, class, class_path, and the
+        location/rotation/scale transform.
+
+        Args:
+            output_filename: Absolute path of the .json file to write
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "export_level_manifest", {"output_filename": output_filename}
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error exporting level manifest: {e}")
 
     @mcp.tool()
     def list_assets(
@@ -457,28 +679,6 @@ def register_editor_tools(mcp: FastMCP):
             return unwrap_list(response, "assets")
         except Exception as e:
             logger.error(f"Error listing static meshes: {e}")
-            return []
-
-    @mcp.tool()
-    def list_skeletal_meshes(
-        ctx: Context,
-        search_path: str = "/Game",
-        recursive: bool = True,
-    ) -> List[Dict[str, Any]]:
-        """List all SkeletalMesh assets under a content path."""
-        try:
-            unreal = _get_connection()
-            if not unreal:
-                return []
-            response = unreal.send_command("list_assets", {
-                "search_path": search_path,
-                "class_name": "SkeletalMesh",
-                "recursive": recursive,
-                "include_engine_assets": False,
-            })
-            return unwrap_list(response, "assets")
-        except Exception as e:
-            logger.error(f"Error listing skeletal meshes: {e}")
             return []
 
     @mcp.tool()
@@ -630,6 +830,55 @@ def register_editor_tools(mcp: FastMCP):
 
         except Exception as e:
             return error(f"Error creating asset: {e}")
+
+    @mcp.tool()
+    def create_asset_of_class(
+        ctx: Context,
+        asset_class: str,
+        name: str,
+        package_path: str = "/Game",
+        factory_class: str = "",
+    ) -> Dict[str, Any]:
+        """Create an asset of ANY UClass using ANY UFactory, fully by reflection.
+
+        This is the generic escape hatch for asset types that have no dedicated
+        command. The asset class is resolved by reflection, and a matching factory
+        is auto-discovered (by scanning every UFactory subclass for one whose
+        SupportedClass matches the asset class). If no factory exists, the asset is
+        constructed directly via NewObject and registered with the asset registry
+        (works for factory-less types such as plain DataAsset subclasses).
+
+        Args:
+            asset_class: A /Script path or class name for the asset's UClass
+                (e.g. "/Script/Engine.DataAsset", "CurveFloat", "/Script/Engine.CurveLinearColor")
+            name: Name for the new asset (no path)
+            package_path: Content Browser path (default "/Game")
+            factory_class: Optional /Script path or name of a UFactory subclass to use.
+                If omitted, a factory is searched for whose SupportedClass matches asset_class.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            if not asset_class:
+                return error("asset_class is required")
+            if not name:
+                return error("name is required")
+
+            params: Dict[str, Any] = {
+                "asset_class": asset_class,
+                "name": name,
+                "package_path": package_path or "/Game",
+            }
+            if factory_class:
+                params["factory_class"] = factory_class
+
+            response = unreal.send_command("create_asset_of_class", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating asset of class: {e}")
 
     # ------------------------------------------------------------------
     # Content Browser operations (new Phase 1)
@@ -1457,5 +1706,812 @@ def register_editor_tools(mcp: FastMCP):
 
         except Exception as e:
             return error(f"Error getting project settings: {e}")
+
+    # ------------------------------------------------------------------
+    # Actor components (Phase 3)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def add_component_to_actor(
+        ctx: Context,
+        actor_name: str,
+        component_class: str,
+        component_name: str = "",
+    ) -> Dict[str, Any]:
+        """Add a new component (by class) to a placed actor.
+
+        Args:
+            actor_name: Name of the target actor
+            component_class: Component class (e.g. "StaticMeshComponent",
+                "PointLightComponent", or a full class path)
+            component_name: Optional name for the new component
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "actor_name": actor_name,
+                "component_class": component_class,
+            }
+            if component_name:
+                params["component_name"] = component_name
+
+            response = unreal.send_command("add_component_to_actor", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding component to actor: {e}")
+
+    @mcp.tool()
+    def remove_component_from_actor(
+        ctx: Context,
+        actor_name: str,
+        component_name: str,
+    ) -> Dict[str, Any]:
+        """Remove a component from a placed actor by component name.
+
+        Args:
+            actor_name: Name of the target actor
+            component_name: Name of the component to remove
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "remove_component_from_actor",
+                {"actor_name": actor_name, "component_name": component_name},
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error removing component from actor: {e}")
+
+    @mcp.tool()
+    def find_actor_components(ctx: Context, actor_name: str) -> Dict[str, Any]:
+        """List all components on a placed actor (name + class).
+
+        Args:
+            actor_name: Name of the target actor
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("find_actor_components", {"actor_name": actor_name})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error finding actor components: {e}")
+
+    @mcp.tool()
+    def set_actor_component_transform(
+        ctx: Context,
+        actor_name: str,
+        component_name: str,
+        location: List[float] = None,
+        rotation: List[float] = None,
+        scale: List[float] = None,
+    ) -> Dict[str, Any]:
+        """Set the relative transform of a scene component on a placed actor.
+
+        Args:
+            actor_name: Name of the target actor
+            component_name: Name of the scene component
+            location: Optional [X, Y, Z] relative location
+            rotation: Optional [Pitch, Yaw, Roll] relative rotation
+            scale: Optional [X, Y, Z] relative scale
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "actor_name": actor_name,
+                "component_name": component_name,
+            }
+            if location is not None:
+                params["location"] = location
+            if rotation is not None:
+                params["rotation"] = rotation
+            if scale is not None:
+                params["scale"] = scale
+
+            response = unreal.send_command("set_actor_component_transform", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error setting actor component transform: {e}")
+
+    # ------------------------------------------------------------------
+    # Actor queries by folder / level (Phase 3)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def find_actors_by_folder(ctx: Context, folder_path: str) -> List[Dict[str, Any]]:
+        """Find actors whose World Outliner folder matches a path.
+
+        Args:
+            folder_path: Folder path to match (e.g. "Lighting/Dynamic").
+                Actors in the folder and its subfolders are returned.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return []
+
+            response = unreal.send_command("find_actors_by_folder", {"folder_path": folder_path})
+            return unwrap_list(response, "actors")
+
+        except Exception as e:
+            logger.error(f"Error finding actors by folder: {e}")
+            return []
+
+    @mcp.tool()
+    def find_actors_by_level(ctx: Context, level_name: str) -> List[Dict[str, Any]]:
+        """Find actors belonging to a named level or sublevel.
+
+        Args:
+            level_name: Level/sublevel name or package name fragment (e.g. "SubLevel")
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return []
+
+            response = unreal.send_command("find_actors_by_level", {"level_name": level_name})
+            return unwrap_list(response, "actors")
+
+        except Exception as e:
+            logger.error(f"Error finding actors by level: {e}")
+            return []
+
+    # ------------------------------------------------------------------
+    # Viewport / details (Phase 3)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def frame_selected_viewport(ctx: Context) -> Dict[str, Any]:
+        """Focus the active viewport camera on the current selection."""
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("frame_selected_viewport", {})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error framing selected viewport: {e}")
+
+    @mcp.tool()
+    def open_actor_details(ctx: Context, name: str) -> Dict[str, Any]:
+        """Select an actor and update the editor Details panel.
+
+        Args:
+            name: Name of the actor to select
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("open_actor_details", {"name": name})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error opening actor details: {e}")
+
+    # ------------------------------------------------------------------
+    # Level operations (Phase 3)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def duplicate_level(
+        ctx: Context,
+        source_path: str,
+        destination_path: str,
+        destination_name: str,
+    ) -> Dict[str, Any]:
+        """Duplicate a level (.umap) asset to a new location.
+
+        Args:
+            source_path: Content path of the source level (e.g. /Game/Maps/Main)
+            destination_path: Destination folder (e.g. /Game/Maps)
+            destination_name: Name for the duplicated level
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "duplicate_level",
+                {
+                    "source_path": source_path,
+                    "destination_path": destination_path,
+                    "destination_name": destination_name,
+                },
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error duplicating level: {e}")
+
+    # ------------------------------------------------------------------
+    # Material tools (Phase 3)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def create_decal_material(
+        ctx: Context,
+        material_name: str,
+        destination_path: str = "/Game/Materials",
+    ) -> Dict[str, Any]:
+        """Create a deferred-decal material (MaterialDomain=DeferredDecal, Translucent).
+
+        Args:
+            material_name: Name for the new material
+            destination_path: Content path (default /Game/Materials)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "create_decal_material",
+                {"material_name": material_name, "destination_path": destination_path},
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating decal material: {e}")
+
+    @mcp.tool()
+    def create_postprocess_material(
+        ctx: Context,
+        material_name: str,
+        destination_path: str = "/Game/Materials",
+    ) -> Dict[str, Any]:
+        """Create a post-process material (MaterialDomain=PostProcess).
+
+        Args:
+            material_name: Name for the new material
+            destination_path: Content path (default /Game/Materials)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "create_postprocess_material",
+                {"material_name": material_name, "destination_path": destination_path},
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating post-process material: {e}")
+
+    @mcp.tool()
+    def copy_material_instance_parameters(
+        ctx: Context,
+        source_path: str,
+        destination_path: str,
+    ) -> Dict[str, Any]:
+        """Copy all scalar/vector/texture parameters from one material instance to another.
+
+        Args:
+            source_path: Content path of the source UMaterialInstanceConstant
+            destination_path: Content path of the destination UMaterialInstanceConstant
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "copy_material_instance_parameters",
+                {"source_path": source_path, "destination_path": destination_path},
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error copying material instance parameters: {e}")
+
+    # ------------------------------------------------------------------
+    # Texture properties (Phase 3)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def set_texture_properties(
+        ctx: Context,
+        texture_path: str,
+        lod_group: str = "",
+        compression_settings: str = "",
+        srgb: Optional[bool] = None,
+        virtual_texture_streaming: Optional[bool] = None,
+    ) -> Dict[str, Any]:
+        """Set properties on a Texture2D asset and update its resource.
+
+        Args:
+            texture_path: Content path of the Texture2D
+            lod_group: TextureGroup enum name (e.g. "TEXTUREGROUP_World" or "World")
+            compression_settings: TextureCompressionSettings enum name
+                (e.g. "TC_Normalmap" or "Normalmap")
+            srgb: Optional sRGB flag
+            virtual_texture_streaming: Optional virtual texture streaming flag
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {"texture_path": texture_path}
+            if lod_group:
+                params["lod_group"] = lod_group
+            if compression_settings:
+                params["compression_settings"] = compression_settings
+            if srgb is not None:
+                params["srgb"] = bool(srgb)
+            if virtual_texture_streaming is not None:
+                params["virtual_texture_streaming"] = bool(virtual_texture_streaming)
+
+            response = unreal.send_command("set_texture_properties", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error setting texture properties: {e}")
+
+    # ------------------------------------------------------------------
+    # Material graph authoring
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def add_material_expression(
+        ctx: Context,
+        material_path: str,
+        expression_class: str,
+        node_pos_x: int = 0,
+        node_pos_y: int = 0,
+        parameter_name: str = "",
+        scalar_value: Optional[float] = None,
+        vector_value: Optional[List[float]] = None,
+        texture_path: str = "",
+        coordinate_index: Optional[int] = None,
+        u_tiling: Optional[float] = None,
+        v_tiling: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """Add a material expression node to a base material's graph.
+
+        Args:
+            material_path: Content path of the UMaterial (e.g. /Game/Materials/M_Base)
+            expression_class: Expression class name (e.g. "MaterialExpressionConstant3Vector",
+                "MaterialExpressionTextureSample", "MaterialExpressionScalarParameter",
+                "MaterialExpressionMultiply", "MaterialExpressionTextureCoordinate").
+                Short names, "U"-prefixed names, or full /Script paths are accepted.
+            node_pos_x: X position of the node in the material graph
+            node_pos_y: Y position of the node in the material graph
+            parameter_name: For Scalar/Vector/Texture parameter expressions, the parameter name
+            scalar_value: For Constant or ScalarParameter, the float value
+            vector_value: For Constant3Vector/Constant4Vector/VectorParameter, an [R,G,B] or [R,G,B,A] list
+            texture_path: For TextureSample expressions, the texture asset path to assign
+            coordinate_index: For TextureCoordinate, the UV channel index
+            u_tiling: For TextureCoordinate, the U tiling factor
+            v_tiling: For TextureCoordinate, the V tiling factor
+
+        Returns:
+            Dict with the created expression's id (use it in connect_material_expressions)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "material_path": material_path,
+                "expression_class": expression_class,
+                "node_pos_x": int(node_pos_x),
+                "node_pos_y": int(node_pos_y),
+            }
+            if parameter_name:
+                params["parameter_name"] = parameter_name
+            if scalar_value is not None:
+                params["scalar_value"] = float(scalar_value)
+            if vector_value is not None:
+                params["vector_value"] = [float(v) for v in vector_value]
+            if texture_path:
+                params["texture_path"] = texture_path
+            if coordinate_index is not None:
+                params["coordinate_index"] = int(coordinate_index)
+            if u_tiling is not None:
+                params["u_tiling"] = float(u_tiling)
+            if v_tiling is not None:
+                params["v_tiling"] = float(v_tiling)
+
+            response = unreal.send_command("add_material_expression", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding material expression: {e}")
+
+    @mcp.tool()
+    def connect_material_expressions(
+        ctx: Context,
+        material_path: str,
+        from_expression: str,
+        from_output: str = "",
+        to_expression: str = "",
+        to_input: str = "",
+        to_property: str = "",
+    ) -> Dict[str, Any]:
+        """Connect a material expression output to another expression's input or a material property.
+
+        Provide either to_property (to wire into a material output) OR to_expression (to wire
+        into another node's input).
+
+        Args:
+            material_path: Content path of the UMaterial
+            from_expression: Source expression id (returned by add_material_expression)
+            from_output: Name of the source output pin (leave empty for the first output)
+            to_expression: Target expression id (when connecting node-to-node)
+            to_input: Name of the target input pin (leave empty for the first input)
+            to_property: Material property name to connect to (e.g. "BaseColor", "Metallic",
+                "Roughness", "Normal", "EmissiveColor", "Opacity", "AmbientOcclusion")
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            if not to_property and not to_expression:
+                return error("Must provide either to_property or to_expression")
+
+            params: Dict[str, Any] = {
+                "material_path": material_path,
+                "from_expression": from_expression,
+            }
+            if from_output:
+                params["from_output"] = from_output
+            if to_property:
+                params["to_property"] = to_property
+            if to_expression:
+                params["to_expression"] = to_expression
+            if to_input:
+                params["to_input"] = to_input
+
+            response = unreal.send_command("connect_material_expressions", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error connecting material expressions: {e}")
+
+    @mcp.tool()
+    def set_material_expression_parameter(
+        ctx: Context,
+        material_path: str,
+        expression_id: str,
+        parameter_name: str = "",
+        scalar_value: Optional[float] = None,
+        vector_value: Optional[List[float]] = None,
+        texture_path: str = "",
+        coordinate_index: Optional[int] = None,
+        u_tiling: Optional[float] = None,
+        v_tiling: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """Set the default value / parameter name on an existing material expression node.
+
+        Args:
+            material_path: Content path of the UMaterial
+            expression_id: Expression id (returned by add_material_expression)
+            parameter_name: New parameter name (for Scalar/Vector/Texture parameter nodes)
+            scalar_value: New float value (Constant / ScalarParameter)
+            vector_value: New [R,G,B] or [R,G,B,A] value (Constant3Vector/Constant4Vector/VectorParameter)
+            texture_path: New texture asset path (TextureSample nodes)
+            coordinate_index: TextureCoordinate UV channel index
+            u_tiling: TextureCoordinate U tiling factor
+            v_tiling: TextureCoordinate V tiling factor
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "material_path": material_path,
+                "expression_id": expression_id,
+            }
+            if parameter_name:
+                params["parameter_name"] = parameter_name
+            if scalar_value is not None:
+                params["scalar_value"] = float(scalar_value)
+            if vector_value is not None:
+                params["vector_value"] = [float(v) for v in vector_value]
+            if texture_path:
+                params["texture_path"] = texture_path
+            if coordinate_index is not None:
+                params["coordinate_index"] = int(coordinate_index)
+            if u_tiling is not None:
+                params["u_tiling"] = float(u_tiling)
+            if v_tiling is not None:
+                params["v_tiling"] = float(v_tiling)
+
+            response = unreal.send_command("set_material_expression_parameter", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error setting material expression parameter: {e}")
+
+    @mcp.tool()
+    def recompile_material(ctx: Context, material_path: str) -> Dict[str, Any]:
+        """Recompile a material to reflect graph changes, then save it.
+
+        Args:
+            material_path: Content path of the UMaterial to recompile
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("recompile_material", {"material_path": material_path})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error recompiling material: {e}")
+
+    @mcp.tool()
+    def create_material_function(
+        ctx: Context,
+        function_name: str,
+        destination_path: str = "/Game/Materials",
+    ) -> Dict[str, Any]:
+        """Create a new UMaterialFunction asset.
+
+        Args:
+            function_name: Name for the new material function
+            destination_path: Content path (default /Game/Materials)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command(
+                "create_material_function",
+                {"function_name": function_name, "destination_path": destination_path},
+            )
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating material function: {e}")
+
+    @mcp.tool()
+    def add_material_function_input(
+        ctx: Context,
+        function_path: str,
+        input_name: str,
+        input_type: str = "",
+        node_pos_x: int = 0,
+        node_pos_y: int = 0,
+    ) -> Dict[str, Any]:
+        """Add a FunctionInput node to a material function.
+
+        Args:
+            function_path: Content path of the UMaterialFunction
+            input_name: Name of the input pin
+            input_type: Optional input type ("Scalar", "Vector2", "Vector3", "Vector4",
+                "Texture2D", "TextureCube", "StaticBool", "Bool", "MaterialAttributes")
+            node_pos_x: X position of the node
+            node_pos_y: Y position of the node
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "function_path": function_path,
+                "input_name": input_name,
+                "node_pos_x": int(node_pos_x),
+                "node_pos_y": int(node_pos_y),
+            }
+            if input_type:
+                params["input_type"] = input_type
+
+            response = unreal.send_command("add_material_function_input", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding material function input: {e}")
+
+    @mcp.tool()
+    def add_material_function_output(
+        ctx: Context,
+        function_path: str,
+        output_name: str,
+        node_pos_x: int = 0,
+        node_pos_y: int = 0,
+    ) -> Dict[str, Any]:
+        """Add a FunctionOutput node to a material function.
+
+        Args:
+            function_path: Content path of the UMaterialFunction
+            output_name: Name of the output pin
+            node_pos_x: X position of the node
+            node_pos_y: Y position of the node
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "function_path": function_path,
+                "output_name": output_name,
+                "node_pos_x": int(node_pos_x),
+                "node_pos_y": int(node_pos_y),
+            }
+
+            response = unreal.send_command("add_material_function_output", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding material function output: {e}")
+
+    # ------------------------------------------------------------------
+    # Asset / content quality-of-life (Phase: asset-qol)
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def migrate_asset(
+        ctx: Context,
+        asset_path: str = "",
+        asset_paths: Optional[List[str]] = None,
+        destination_path: str = "",
+    ) -> Dict[str, Any]:
+        """Migrate an asset and its dependencies to another content root/folder.
+
+        Resolves each asset path to its package and calls
+        IAssetTools::MigratePackages. When a destination is supplied the headless
+        overload is used (prompt suppressed); without one, an interactive editor
+        session may show a destination picker.
+
+        Args:
+            asset_path: Single asset content path (e.g. /Game/Meshes/SM_Rock).
+            asset_paths: Optional list of asset content paths to migrate.
+            destination_path: Optional target content directory (filesystem
+                Content path) for the migrated packages.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {}
+            if asset_paths:
+                params["asset_paths"] = asset_paths
+            if asset_path:
+                params["asset_path"] = asset_path
+            if destination_path:
+                params["destination_path"] = destination_path
+
+            if "asset_paths" not in params and "asset_path" not in params:
+                return error("Provide 'asset_path' or 'asset_paths'")
+
+            response = unreal.send_command("migrate_asset", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error migrating asset: {e}")
+
+    @mcp.tool()
+    def fixup_redirectors(
+        ctx: Context,
+        path: str = "/Game",
+    ) -> Dict[str, Any]:
+        """Fix up all object redirectors under a content path.
+
+        Gathers UObjectRedirector assets recursively under the path and calls
+        IAssetTools::FixupReferencers to repoint references and delete the
+        redirectors.
+
+        Args:
+            path: Content path to scan recursively. Defaults to /Game.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {"path": path or "/Game"}
+
+            response = unreal.send_command("fixup_redirectors", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error fixing up redirectors: {e}")
+
+    @mcp.tool()
+    def generate_thumbnail(
+        ctx: Context,
+        asset_path: str,
+    ) -> Dict[str, Any]:
+        """(Re)generate and save the thumbnail for an asset.
+
+        Renders a thumbnail via ThumbnailTools, caches it into the asset's
+        package thumbnail map, and saves the package.
+
+        Args:
+            asset_path: Content path of the asset (e.g. /Game/Meshes/SM_Rock).
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {"asset_path": asset_path}
+
+            response = unreal.send_command("generate_thumbnail", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error generating thumbnail: {e}")
+
+    @mcp.tool()
+    def create_material_instance_dynamic(
+        ctx: Context,
+        actor_name: str,
+        component_name: str = "",
+        material_slot: int = 0,
+        parent_material_path: str = "",
+        scalar_params: Optional[Dict[str, float]] = None,
+        vector_params: Optional[Dict[str, List[float]]] = None,
+    ) -> Dict[str, Any]:
+        """Create a runtime UMaterialInstanceDynamic on a placed actor's mesh.
+
+        Creates a dynamic material instance (MID) on the actor's mesh component
+        and optionally sets scalar/vector parameters. MIDs are runtime-only and
+        are not saved as assets; this is most useful for PIE/runtime tweaking.
+
+        Args:
+            actor_name: Name or label of the target actor.
+            component_name: Optional mesh component name; defaults to the first
+                mesh component found on the actor.
+            material_slot: Material element index to apply the MID to.
+            parent_material_path: Optional parent material content path. If
+                omitted, the MID derives from the slot's current material.
+            scalar_params: Optional mapping of parameter name -> float value.
+            vector_params: Optional mapping of parameter name -> [r, g, b, a].
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "actor_name": actor_name,
+                "material_slot": int(material_slot),
+            }
+            if component_name:
+                params["component_name"] = component_name
+            if parent_material_path:
+                params["parent_material_path"] = parent_material_path
+            if scalar_params:
+                params["scalar_params"] = scalar_params
+            if vector_params:
+                params["vector_params"] = vector_params
+
+            response = unreal.send_command("create_material_instance_dynamic", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating dynamic material instance: {e}")
 
     logger.info("Editor tools registered successfully")

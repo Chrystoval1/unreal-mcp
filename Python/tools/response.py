@@ -24,16 +24,30 @@ def success(message: str = "", **data: Any) -> Dict[str, Any]:
     return result
 
 
-def error(message: str) -> Dict[str, Any]:
+def error(message: str, hint: Optional[str] = None, **context: Any) -> Dict[str, Any]:
     """Build an error response.
+
+    Backward compatible: ``error("msg")`` still returns
+    ``{"success": False, "error": "msg"}``. Supplying ``hint`` and/or extra
+    keyword context enriches the payload with actionable guidance.
 
     Args:
         message: Human-readable error description.
+        hint: Optional actionable hint (e.g. how to fix the input or which
+            Unreal precondition was not met).
+        **context: Optional extra key/value pairs for diagnostic context
+            (e.g. ``command="spawn_actor"``). ``None`` values are dropped.
 
     Returns:
-        ``{"success": False, "error": "..."}``
+        ``{"success": False, "error": "...", ["hint": "...", ...context]}``
     """
-    return {"success": False, "error": message}
+    result: Dict[str, Any] = {"success": False, "error": message}
+    if hint:
+        result["hint"] = hint
+    for key, value in context.items():
+        if value is not None:
+            result[key] = value
+    return result
 
 
 CONNECTION_ERROR = error("Failed to connect to Unreal Engine")
@@ -80,3 +94,26 @@ def unwrap_list(response: Optional[Dict[str, Any]], key: str) -> list:
     if not data.get("success", True):
         return []
     return data.get(key, [])
+
+
+# --------------------------------------------------------------------------- #
+# Optional validation/coercion helpers (re-exported for convenient reuse).
+#
+# These live in tools.validation; they are re-exported here so callers can do
+# ``from tools.response import coerce_vector3, require`` alongside ``error``.
+# The import is guarded so response.py remains importable even if validation.py
+# is unavailable for any reason.
+# --------------------------------------------------------------------------- #
+try:  # pragma: no cover - defensive re-export
+    from tools.validation import (  # noqa: F401
+        ValidationError,
+        coerce_bool,
+        coerce_float,
+        coerce_int,
+        coerce_vector3,
+        coerce_vector4,
+        require,
+        validate_path,
+    )
+except ImportError:  # pragma: no cover
+    pass

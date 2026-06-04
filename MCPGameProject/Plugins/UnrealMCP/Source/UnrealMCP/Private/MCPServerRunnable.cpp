@@ -57,10 +57,11 @@ uint32 FMCPServerRunnable::Run()
                 ClientSocket->SetReceiveBufferSize(SocketBufferSize, SocketBufferSize);
                 
                 uint8 Buffer[8192];
+                FString AccumulatedText;
                 while (bRunning)
                 {
                     int32 BytesRead = 0;
-                    if (ClientSocket->Recv(Buffer, sizeof(Buffer), BytesRead))
+                    if (ClientSocket->Recv(Buffer, sizeof(Buffer) - 1, BytesRead))
                     {
                         if (BytesRead == 0)
                         {
@@ -68,34 +69,43 @@ uint32 FMCPServerRunnable::Run()
                             break;
                         }
 
-                        // Convert received data to string
+                        // BytesRead is bounded to sizeof(Buffer)-1, so this null terminator is always in-bounds.
                         Buffer[BytesRead] = '\0';
-                        FString ReceivedText = UTF8_TO_TCHAR(Buffer);
-                        UE_LOG(LogTemp, Display, TEXT("MCPServerRunnable: Received: %s"), *ReceivedText);
+                        AccumulatedText.Append(UTF8_TO_TCHAR(Buffer));
 
-                        // Parse JSON
+                        // A single command may span multiple TCP segments; only dispatch once the
+                        // accumulated text parses as one complete JSON object.
                         TSharedPtr<FJsonObject> JsonObject;
-                        TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(ReceivedText);
-                        
-                        if (FJsonSerializer::Deserialize(Reader, JsonObject))
+                        TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(AccumulatedText);
+                        if (FJsonSerializer::Deserialize(Reader, JsonObject) && JsonObject.IsValid())
                         {
-                            // Get command type
+                            AccumulatedText.Empty();
+
                             FString CommandType;
                             if (JsonObject->TryGetStringField(TEXT("type"), CommandType))
                             {
-                                // Execute command
-                                FString Response = Bridge->ExecuteCommand(CommandType, JsonObject->GetObjectField(TEXT("params")));
-                                
-                                // Log response for debugging
+                                TSharedPtr<FJsonObject> ParamsObj;
+                                if (JsonObject->HasTypedField<EJson::Object>(TEXT("params")))
+                                {
+                                    ParamsObj = JsonObject->GetObjectField(TEXT("params"));
+                                }
+                                else
+                                {
+                                    ParamsObj = MakeShareable(new FJsonObject());
+                                }
+
+                                FString Response = Bridge->ExecuteCommand(CommandType, ParamsObj);
                                 UE_LOG(LogTemp, Display, TEXT("MCPServerRunnable: Sending response: %s"), *Response);
-                                
-                                // Send response
+
+                                // Send using the actual UTF-8 byte length (Response.Len() is a TCHAR count).
+                                FTCHARToUTF8 Utf8Response(*Response);
                                 int32 BytesSent = 0;
-                                if (!ClientSocket->Send((uint8*)TCHAR_TO_UTF8(*Response), Response.Len(), BytesSent))
+                                if (!ClientSocket->Send(reinterpret_cast<const uint8*>(Utf8Response.Get()), Utf8Response.Length(), BytesSent))
                                 {
                                     UE_LOG(LogTemp, Warning, TEXT("MCPServerRunnable: Failed to send response"));
                                 }
-                                else {
+                                else
+                                {
                                     UE_LOG(LogTemp, Display, TEXT("MCPServerRunnable: Response sent successfully, bytes: %d"), BytesSent);
                                 }
                             }
@@ -106,34 +116,34 @@ uint32 FMCPServerRunnable::Run()
                         }
                         else
                         {
-                            UE_LOG(LogTemp, Warning, TEXT("MCPServerRunnable: Failed to parse JSON from: %s"), *ReceivedText);
+                            // Incomplete or invalid JSON so far. Guard against unbounded growth from a malformed stream.
+                            if (AccumulatedText.Len() > 16 * 1024 * 1024)
+                            {
+                                UE_LOG(LogTemp, Warning, TEXT("MCPServerRunnable: Discarding oversized/invalid receive buffer (%d chars)"), AccumulatedText.Len());
+                                AccumulatedText.Empty();
+                            }
                         }
                     }
                     else
                     {
                         int32 LastError = (int32)ISocketSubsystem::Get()->GetLastErrorCode();
-                        // Don't break the connection for WouldBlock error, which is normal for non-blocking sockets
                         bool bShouldBreak = true;
-                        
-                        // Check for "would block" error which isn't a real error for non-blocking sockets
-                        if (LastError == SE_EWOULDBLOCK) 
+
+                        if (LastError == SE_EWOULDBLOCK)
                         {
-                            UE_LOG(LogTemp, Verbose, TEXT("MCPServerRunnable: Socket would block, continuing..."));
                             bShouldBreak = false;
-                            // Small sleep to prevent tight loop when no data
                             FPlatformProcess::Sleep(0.01f);
                         }
-                        // Check for other transient errors we might want to tolerate
-                        else if (LastError == SE_EINTR) // Interrupted system call
+                        else if (LastError == SE_EINTR)
                         {
                             UE_LOG(LogTemp, Warning, TEXT("MCPServerRunnable: Socket read interrupted, continuing..."));
                             bShouldBreak = false;
                         }
-                        else 
+                        else
                         {
                             UE_LOG(LogTemp, Warning, TEXT("MCPServerRunnable: Client disconnected or error. Last error code: %d"), LastError);
                         }
-                        
+
                         if (bShouldBreak)
                         {
                             break;

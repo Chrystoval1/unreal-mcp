@@ -76,6 +76,12 @@ private:
     TSharedPtr<FJsonObject> HandleAddMacroOutput(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleInspectMacroGraph(const TSharedPtr<FJsonObject>& Params);
 
+    // Phase 3: Event dispatcher node (call / bind / unbind)
+    TSharedPtr<FJsonObject> HandleAddDispatcherNode(const TSharedPtr<FJsonObject>& Params);
+
+    // Phase 3: Reparent a Blueprint to a new parent class
+    TSharedPtr<FJsonObject> HandleReparentBlueprint(const TSharedPtr<FJsonObject>& Params);
+
     // Helper functions
     TSharedPtr<FJsonObject> AddComponentToBlueprint(const FString& BlueprintName, const FString& ComponentType,
                                                    const FString& ComponentName, const FString& MeshType,

@@ -21,4 +21,7 @@ private:
     TSharedPtr<FJsonObject> HandleGetBlackboardKeys(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleBuildNavigation(const TSharedPtr<FJsonObject>& Params);
     TSharedPtr<FJsonObject> HandleListBehaviorTrees(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleCreateAIControllerBlueprint(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleQueryNavigationPath(const TSharedPtr<FJsonObject>& Params);
+    TSharedPtr<FJsonObject> HandleProjectPointToNavigation(const TSharedPtr<FJsonObject>& Params);
 };

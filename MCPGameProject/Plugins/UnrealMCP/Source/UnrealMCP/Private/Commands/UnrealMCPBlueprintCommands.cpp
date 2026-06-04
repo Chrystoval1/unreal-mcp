@@ -10,6 +10,10 @@
 #include "K2Node_FunctionResult.h"
 #include "K2Node_FunctionEntry.h"
 #include "K2Node_Tunnel.h"
+#include "K2Node_BaseMCDelegate.h"
+#include "K2Node_CallDelegate.h"
+#include "K2Node_AddDelegate.h"
+#include "K2Node_RemoveDelegate.h"
 #include "Components/MeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/BoxComponent.h"
@@ -181,6 +185,14 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleCommand(const FString
     {
         return HandleInspectMacroGraph(Params);
     }
+    else if (CommandType == TEXT("add_dispatcher_node"))
+    {
+        return HandleAddDispatcherNode(Params);
+    }
+    else if (CommandType == TEXT("reparent_blueprint"))
+    {
+        return HandleReparentBlueprint(Params);
+    }
 
     return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Unknown blueprint command: %s"), *CommandType));
 }
@@ -337,26 +349,26 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleAddComponentToBluepri
     UClass* ComponentClass = nullptr;
 
     // Try to find the class with exact name first
-    ComponentClass = FindObject<UClass>(ANY_PACKAGE, *ComponentType);
-    
+    ComponentClass = FindFirstObject<UClass>(*ComponentType, EFindFirstObjectOptions::EnsureIfAmbiguous);
+
     // If not found, try with "Component" suffix
     if (!ComponentClass && !ComponentType.EndsWith(TEXT("Component")))
     {
         FString ComponentTypeWithSuffix = ComponentType + TEXT("Component");
-        ComponentClass = FindObject<UClass>(ANY_PACKAGE, *ComponentTypeWithSuffix);
+        ComponentClass = FindFirstObject<UClass>(*ComponentTypeWithSuffix, EFindFirstObjectOptions::EnsureIfAmbiguous);
     }
-    
+
     // If still not found, try with "U" prefix
     if (!ComponentClass && !ComponentType.StartsWith(TEXT("U")))
     {
         FString ComponentTypeWithPrefix = TEXT("U") + ComponentType;
-        ComponentClass = FindObject<UClass>(ANY_PACKAGE, *ComponentTypeWithPrefix);
-        
+        ComponentClass = FindFirstObject<UClass>(*ComponentTypeWithPrefix, EFindFirstObjectOptions::EnsureIfAmbiguous);
+
         // Try with both prefix and suffix
         if (!ComponentClass && !ComponentType.EndsWith(TEXT("Component")))
         {
             FString ComponentTypeWithBoth = TEXT("U") + ComponentType + TEXT("Component");
-            ComponentClass = FindObject<UClass>(ANY_PACKAGE, *ComponentTypeWithBoth);
+            ComponentClass = FindFirstObject<UClass>(*ComponentTypeWithBoth, EFindFirstObjectOptions::EnsureIfAmbiguous);
         }
     }
     
@@ -999,13 +1011,15 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleCompileBlueprint(cons
 
     // Collect compiler results from the blueprint's message log
     TArray<TSharedPtr<FJsonValue>> DiagnosticsArray;
-    if (Blueprint->UpgradeNotesLog.Num() > 0)
+    if (Blueprint->UpgradeNotesLog.IsValid())
     {
-        for (const FString& Note : Blueprint->UpgradeNotesLog)
+        for (const TSharedRef<FTokenizedMessage>& Msg : Blueprint->UpgradeNotesLog->Messages)
         {
             TSharedPtr<FJsonObject> DiagObj = MakeShared<FJsonObject>();
-            DiagObj->SetStringField(TEXT("message"), Note);
-            DiagObj->SetStringField(TEXT("severity"), TEXT("Warning"));
+            DiagObj->SetStringField(TEXT("message"), Msg->ToText().ToString());
+            const EMessageSeverity::Type Sev = Msg->GetSeverity();
+            DiagObj->SetStringField(TEXT("severity"),
+                Sev == EMessageSeverity::Error ? TEXT("Error") : TEXT("Warning"));
             DiagnosticsArray.Add(MakeShared<FJsonValueObject>(DiagObj));
         }
     }
@@ -2264,7 +2278,7 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleSetBlueprintVariableP
     if (Params->TryGetBoolField(TEXT("is_instance_editable"), bValue))
     {
         FBlueprintEditorUtils::SetBlueprintVariableMetaData(Blueprint, VarName, nullptr,
-            FBlueprintMetadata::MD_Private.ToString(), bValue ? TEXT("false") : TEXT("true"));
+            FBlueprintMetadata::MD_Private, bValue ? TEXT("false") : TEXT("true"));
     }
 
     if (Params->TryGetBoolField(TEXT("is_blueprint_read_only"), bValue))
@@ -2276,7 +2290,7 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleSetBlueprintVariableP
     if (Params->TryGetBoolField(TEXT("expose_on_spawn"), bValue))
     {
         FBlueprintEditorUtils::SetBlueprintVariableMetaData(Blueprint, VarName, nullptr,
-            FBlueprintMetadata::MD_ExposeOnSpawn.ToString(), bValue ? TEXT("true") : TEXT("false"));
+            FBlueprintMetadata::MD_ExposeOnSpawn, bValue ? TEXT("true") : TEXT("false"));
     }
 
     if (Params->TryGetBoolField(TEXT("replicated"), bValue))
@@ -3430,5 +3444,187 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleInspectMacroGraph(con
     ResultObj->SetArrayField(TEXT("inputs"), InputsArr);
     ResultObj->SetArrayField(TEXT("outputs"), OutputsArr);
     ResultObj->SetNumberField(TEXT("node_count"), MacroGraph->Nodes.Num());
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleAddDispatcherNode(const TSharedPtr<FJsonObject>& Params)
+{
+    FString BlueprintName, DispatcherName, NodeType;
+    if (!Params->TryGetStringField(TEXT("blueprint_name"), BlueprintName) ||
+        !Params->TryGetStringField(TEXT("dispatcher_name"), DispatcherName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("blueprint_name and dispatcher_name are required"));
+    }
+
+    // node_type: "call" (Broadcast), "bind" (AddDelegate), or "unbind" (RemoveDelegate). Default: call.
+    if (!Params->TryGetStringField(TEXT("node_type"), NodeType) || NodeType.IsEmpty())
+    {
+        NodeType = TEXT("call");
+    }
+    NodeType = NodeType.ToLower();
+
+    float NodeX = 0.0f, NodeY = 0.0f;
+    {
+        double TmpX = 0.0, TmpY = 0.0;
+        if (Params->TryGetNumberField(TEXT("node_x"), TmpX)) NodeX = static_cast<float>(TmpX);
+        if (Params->TryGetNumberField(TEXT("node_y"), TmpY)) NodeY = static_cast<float>(TmpY);
+    }
+
+    UBlueprint* Blueprint = FUnrealMCPCommonUtils::FindBlueprint(BlueprintName);
+    if (!Blueprint)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Blueprint '%s' not found"), *BlueprintName));
+    }
+
+    UClass* BlueprintClass = Blueprint->GeneratedClass;
+    if (!BlueprintClass)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Blueprint has no generated class; compile it first"));
+    }
+
+    // Find the multicast delegate property that backs the dispatcher.
+    FMulticastDelegateProperty* DelegateProp = FindFProperty<FMulticastDelegateProperty>(BlueprintClass, FName(*DispatcherName));
+    if (!DelegateProp)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Event dispatcher '%s' not found on blueprint '%s'"), *DispatcherName, *BlueprintName));
+    }
+
+    UEdGraph* EventGraph = FUnrealMCPCommonUtils::FindOrCreateEventGraph(Blueprint);
+    if (!EventGraph)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Could not find or create the event graph"));
+    }
+
+    UK2Node_BaseMCDelegate* DelegateNode = nullptr;
+    if (NodeType == TEXT("bind") || NodeType == TEXT("add"))
+    {
+        DelegateNode = NewObject<UK2Node_AddDelegate>(EventGraph);
+    }
+    else if (NodeType == TEXT("unbind") || NodeType == TEXT("remove"))
+    {
+        DelegateNode = NewObject<UK2Node_RemoveDelegate>(EventGraph);
+    }
+    else if (NodeType == TEXT("call") || NodeType == TEXT("broadcast"))
+    {
+        DelegateNode = NewObject<UK2Node_CallDelegate>(EventGraph);
+    }
+    else
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Invalid node_type '%s' (expected call, bind, or unbind)"), *NodeType));
+    }
+
+    if (!DelegateNode)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to allocate dispatcher node"));
+    }
+
+    DelegateNode->SetFromProperty(DelegateProp, true, BlueprintClass);
+    DelegateNode->NodePosX = NodeX;
+    DelegateNode->NodePosY = NodeY;
+    EventGraph->AddNode(DelegateNode, true);
+    DelegateNode->CreateNewGuid();
+    DelegateNode->PostPlacedNewNode();
+    DelegateNode->AllocateDefaultPins();
+
+    FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(Blueprint);
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShareable(new FJsonObject);
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("blueprint"), BlueprintName);
+    ResultObj->SetStringField(TEXT("dispatcher"), DispatcherName);
+    ResultObj->SetStringField(TEXT("node_type"), NodeType);
+    ResultObj->SetStringField(TEXT("node_id"), DelegateNode->NodeGuid.ToString());
+    return ResultObj;
+}
+
+TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleReparentBlueprint(const TSharedPtr<FJsonObject>& Params)
+{
+    // Required: blueprint_name
+    FString BlueprintName;
+    if (!Params->TryGetStringField(TEXT("blueprint_name"), BlueprintName))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'blueprint_name' parameter"));
+    }
+
+    // Required: new_parent_class (class name, /Script path, or Blueprint generated class path)
+    FString NewParentClassName;
+    if (!Params->TryGetStringField(TEXT("new_parent_class"), NewParentClassName) || NewParentClassName.IsEmpty())
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'new_parent_class' parameter"));
+    }
+
+    // Resolve the Blueprint to reparent.
+    UBlueprint* Blueprint = FUnrealMCPCommonUtils::FindBlueprint(BlueprintName);
+    if (!Blueprint)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Blueprint not found: %s"), *BlueprintName));
+    }
+
+    // Resolve the new parent class via the shared helper (handles short names,
+    // /Script paths, and Blueprint generated-class paths).
+    UClass* NewParentClass = FUnrealMCPCommonUtils::ResolveClassFromPath(NewParentClassName);
+    if (!NewParentClass)
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Could not resolve new parent class: %s"), *NewParentClassName));
+    }
+
+    // Guard against invalid reparents.
+    if (NewParentClass->HasAnyClassFlags(CLASS_Deprecated | CLASS_NewerVersionExists))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("New parent class is not usable as a parent: %s"), *NewParentClassName));
+    }
+
+    // The generated class of this Blueprint cannot be its own parent (self / circular).
+    UClass* GeneratedClass = Blueprint->GeneratedClass;
+    if (NewParentClass == GeneratedClass ||
+        (GeneratedClass && NewParentClass->IsChildOf(GeneratedClass)))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Cannot reparent '%s' to '%s': would create a circular hierarchy"),
+                *BlueprintName, *NewParentClassName));
+    }
+
+    UClass* OldParentClass = Blueprint->ParentClass;
+    const FString OldParentName = OldParentClass ? OldParentClass->GetPathName() : TEXT("");
+
+    if (OldParentClass == NewParentClass)
+    {
+        // Nothing to do; report the no-op explicitly.
+        TSharedPtr<FJsonObject> NoOpObj = MakeShared<FJsonObject>();
+        NoOpObj->SetBoolField(TEXT("success"), true);
+        NoOpObj->SetStringField(TEXT("blueprint"), BlueprintName);
+        NoOpObj->SetStringField(TEXT("old_parent"), OldParentName);
+        NoOpObj->SetStringField(TEXT("new_parent"), NewParentClass->GetPathName());
+        NoOpObj->SetBoolField(TEXT("reparented"), false);
+        NoOpObj->SetStringField(TEXT("message"), TEXT("Blueprint already has the requested parent class"));
+        return NoOpObj;
+    }
+
+    // Perform the manual reparent: set the parent, refresh nodes, mark structural change,
+    // then recompile. There is no exported FBlueprintEditorUtils::ReparentBlueprint in
+    // UE 5.5 (only the interactive OpenReparentBlueprintMenu), so this mirrors what the
+    // editor does internally.
+    Blueprint->Modify();
+    Blueprint->ParentClass = NewParentClass;
+
+    FBlueprintEditorUtils::RefreshAllNodes(Blueprint);
+    FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(Blueprint);
+
+    FKismetEditorUtilities::CompileBlueprint(Blueprint);
+
+    // Persist the change to disk (best-effort; do not fail the command on save errors).
+    const bool bSaved = UEditorAssetLibrary::SaveLoadedAsset(Blueprint, false);
+
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetStringField(TEXT("blueprint"), BlueprintName);
+    ResultObj->SetStringField(TEXT("old_parent"), OldParentName);
+    ResultObj->SetStringField(TEXT("new_parent"), NewParentClass->GetPathName());
+    ResultObj->SetBoolField(TEXT("reparented"), true);
+    ResultObj->SetBoolField(TEXT("saved"), bSaved);
     return ResultObj;
 }

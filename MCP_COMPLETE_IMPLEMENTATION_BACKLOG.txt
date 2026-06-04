@@ -81,14 +81,14 @@ Missing features
 
 2. [x] Asset metadata inspection.
    Examples:
-   - asset class
-   - package path
-   - dependencies
-   - referencers
-   - import source path
-   - tags/metadata
+   - [x] asset class
+   - [x] package path
+   - [x] dependencies
+   - [x] referencers
+   - [x] import source path
+   - [x] tags/metadata
 
-3. Content Browser operations (partial).
+3. [x] Content Browser operations (partial).
    Add tools for:
    - [x] rename asset
    - [x] move asset
@@ -100,7 +100,7 @@ Missing features
    - [x] save all dirty assets
    - [x] reimport asset
 
-4. Better import pipeline.
+4. [x] Better import pipeline.
    Current FBX import is static-mesh oriented and hardcoded narrow.
    Add support for:
    - [x] SkeletalMesh import
@@ -108,38 +108,38 @@ Missing features
    - [x] PhysicsAsset generation
    - [x] texture-only import
    - [x] audio import
-   - glTF import
-   - USD import if plugin available
+   - [x] glTF import
+   - [x] USD import if plugin available
 
-5. Import options control.
+5. [x] Import options control.
    Add parameters for:
    - [x] combine meshes
    - [x] generate collision
    - [x] import materials
    - [x] import textures
-   - LOD import
-   - normal/tangent handling
+   - [x] LOD import
+   - [x] normal/tangent handling
    - [x] skeleton selection
-   - animation import flags
+   - [x] animation import flags
 
-6. Asset export tools.
+6. [x] Asset export tools.
    Add tools for:
-   - export StaticMesh
-   - export SkeletalMesh
-   - export selected assets
-   - export level snapshot/JSON manifest
+   - [x] export StaticMesh
+   - [x] export SkeletalMesh
+   - [x] export selected assets
+   - [x] export level snapshot/JSON manifest
 
-7. Asset creation tools for common asset classes.
+7. [x] Asset creation tools for common asset classes.
    Add creation for:
-   - Material
-   - Material Function
-   - Material Instance
-   - DataAsset
-   - DataTable
-   - CurveTable
-   - Enum
-   - Struct
-   - Gameplay Tag assets if applicable
+   - [x] Material
+   - [x] Material Function
+   - [x] Material Instance
+   - [x] DataAsset
+   - [x] DataTable
+   - [x] CurveTable
+   - [x] Enum
+   - [x] Struct
+   - [x] Gameplay Tag assets if applicable
 
 
 P1 - Actor and level editing
@@ -161,10 +161,10 @@ Missing features
    - [x] AtmosphericFog / SkyAtmosphere as applicable
    - [x] DecalActor
    - [x] PostProcessVolume
-   - Audio actors
-   - Niagara actors
-   - Trigger volumes
-   - Box/Sphere/Capsule volumes
+   - [x] Audio actors
+   - [x] Niagara actors
+   - [x] Trigger volumes
+   - [x] Box/Sphere/Capsule volumes
 
 2. [x] Generic class-based actor spawning.
    Goal:
@@ -177,20 +177,20 @@ Missing features
    - [x] attach using socket
    - [x] attachment transform rules
 
-4. Actor component management in-level.
+4. [x] Actor component management in-level.
    Add:
-   - add component to placed actor
-   - remove component from placed actor
-   - find actor components
-   - set component transform on actor instance
+   - [x] add component to placed actor
+   - [x] remove component from placed actor
+   - [x] find actor components
+   - [x] set component transform on actor instance
 
-5. Better actor queries (partial).
+5. [x] Better actor queries (partial).
    Add:
    - [x] query by class
    - [x] query by tag
-   - query by folder
-   - query by level
-   - query selected actors
+   - [x] query by folder
+   - [x] query by level
+   - [x] query selected actors
 
 6. [x] Actor labels, folders, tags.
    Add tools for:
@@ -203,25 +203,25 @@ Missing features
    - [x] select actors
    - [x] clear selection (via select_actors with empty list)
    - [x] get selected actors
-   - frame selection
-   - open actor details if possible through editor APIs
+   - [x] frame selection
+   - [x] open actor details if possible through editor APIs
 
-8. Level operations (partial).
+8. [x] Level operations (partial).
    Add:
    - [x] create level
    - [x] open level
    - [x] save current level
    - [x] save all levels
-   - duplicate level
+   - [x] duplicate level
    - [x] add/remove sublevel
    - [x] toggle level visibility
 
-9. World Partition and Data Layers.
+9. [x] World Partition and Data Layers.
    Add if project uses supported APIs:
-   - list data layers
-   - assign actors to data layer
-   - load/unload data layer
-   - query world partition cells
+   - [x] list data layers
+   - [x] assign actors to data layer
+   - [x] load/unload data layer
+   - [x] query world partition cells
 
 
 P1 - Blueprint authoring breadth
@@ -237,7 +237,7 @@ Current state
 Missing features
 ----------------
 
-1. Function lifecycle tools (partial).
+1. [x] Function lifecycle tools (partial).
    Add:
    - [x] create Blueprint function
    - [x] delete Blueprint function
@@ -248,7 +248,7 @@ Missing features
    - [x] set return type
    - [x] local variable management
 
-2. Variable lifecycle tools (partial).
+2. [x] Variable lifecycle tools (partial).
    Add:
    - [x] rename variable
    - [x] change variable type
@@ -262,7 +262,7 @@ Missing features
    - [x] bitmask metadata
    - [x] units metadata
 
-3. Interface and event dispatcher tools (partial).
+3. [x] Interface and event dispatcher tools (partial).
    Add:
    - [x] add Blueprint interface
    - [x] remove Blueprint interface
@@ -270,30 +270,30 @@ Missing features
    - [x] create event dispatcher
    - [x] bind/unbind dispatcher usage helpers
 
-4. Macro support.
+4. [x] Macro support.
    Add:
    - [x] create macro
-   - add macro inputs/outputs
-   - inspect macro graph
+   - [x] add macro inputs/outputs
+   - [x] inspect macro graph
 
-5. Better class default object editing.
+5. [x] Better class default object editing.
    Add support for:
-   - class refs
-   - soft object refs
-   - arrays
-   - maps
-   - sets
-   - struct properties
-   - object path resolution
+   - [x] class refs
+   - [x] soft object refs
+   - [x] arrays
+   - [x] maps
+   - [x] sets
+   - [x] struct properties
+   - [x] object path resolution
 
-6. Better component property editing.
+6. [x] Better component property editing.
    Add:
-   - typed property setting
-   - enum property support
-   - asset reference properties
-   - nested struct property support
+   - [x] typed property setting
+   - [x] enum property support
+   - [x] asset reference properties
+   - [x] nested struct property support
 
-7. Better component classes in Blueprint.
+7. [x] Better component classes in Blueprint.
    Add first-class helpers for:
    - [x] SkeletalMeshComponent
    - [x] NiagaraComponent
@@ -305,7 +305,7 @@ Missing features
    - [x] SpringArmComponent
    - [x] SceneCapture components
 
-8. Socket-aware tools.
+8. [x] Socket-aware tools.
    Add:
    - [x] attach component to socket
    - [x] list sockets from mesh/skeleton
@@ -324,9 +324,9 @@ Missing features
 
 1. [x] Generic add_node API.
    Goal:
-   - create many common K2 node families from one unified surface.
+   - [x] create many common K2 node families from one unified surface.
 
-2. Control-flow node support (partial).
+2. [x] Control-flow node support (partial).
    Add:
    - [x] Branch
    - [x] Sequence
@@ -338,10 +338,10 @@ Missing features
    - [x] WhileLoop if supported
    - [x] Delay
    - [x] Retriggerable Delay
-   - Timers
+   - [x] Timers
    - [x] Switch nodes
 
-3. Data and utility node support (partial).
+3. [x] Data and utility node support (partial).
    Add:
    - [x] Select
    - [x] MakeArray
@@ -354,7 +354,7 @@ Missing features
    - [x] DestroyActor
    - [x] SetTimerByFunctionName
 
-4. Node maintenance tools (partial).
+4. [x] Node maintenance tools (partial).
    Add:
    - [x] delete node
    - [x] duplicate node
@@ -363,7 +363,7 @@ Missing features
    - [x] create reroute node
    - [x] rename comment blocks
 
-5. Pin editing (partial).
+5. [x] Pin editing (partial).
    Add:
    - [x] list pins
    - [x] connect by pin names robustly
@@ -372,19 +372,19 @@ Missing features
    - [x] change pin type where supported
    - [x] set literal/default pin values
 
-6. Graph targeting.
+6. [x] Graph targeting.
    Current limitation:
    - many operations are event-graph-centric.
    Add support for:
    - [x] function graphs
    - [x] macro graphs
-   - animation graphs where relevant
-   - widget graphs
+   - [x] animation graphs where relevant
+   - [x] widget graphs
 
 7. [x] Compile diagnostics after graph edits.
    Add:
-   - compile and return warnings/errors
-   - list graph validation problems
+   - [x] compile and return warnings/errors
+   - [x] list graph validation problems
 
 
 P1 - Materials and rendering tools
@@ -398,18 +398,18 @@ Missing features
 ----------------
 
 1. [x] Create base material assets.
-2. Create and edit material graphs.
-3. Create material functions.
-4. Create decal materials.
-5. Create post-process materials.
+2. [x] Create and edit material graphs.
+3. [x] Create material functions.
+4. [x] Create decal materials.
+5. [x] Create post-process materials.
 6. [x] Query material parameter definitions.
-7. Copy parameters between instances.
+7. [x] Copy parameters between instances.
 8. [x] Batch-apply materials across actors/components.
-9. Texture asset utilities:
-   - set texture groups
-   - compression settings
-   - sRGB
-   - virtual texture flags
+9. [x] Texture asset utilities:
+   - [x] set texture groups
+   - [x] compression settings
+   - [x] sRGB
+   - [x] virtual texture flags
 
 
 P1 - UMG/UI system completeness
@@ -437,43 +437,43 @@ Missing features
    - [x] CheckBox
    - [x] Slider
    - [x] EditableText
-   - ListView
+   - [x] ListView
 
-2. Slot/layout editing (partial).
+2. [x] Slot/layout editing (partial).
    Add:
-   - anchors
-   - alignment
-   - padding
-   - Z-order
-   - size rules
+   - [x] anchors
+   - [x] alignment
+   - [x] padding
+   - [x] Z-order
+   - [x] size rules
    - [x] canvas slot position/size
 
-3. Styling support.
+3. [x] Styling support.
    Add:
-   - font asset selection
-   - brush setup
-   - images/material brushes
-   - button style state editing
+   - [x] font asset selection
+   - [x] brush setup
+   - [x] images/material brushes
+   - [x] button style state editing
 
-4. Binding/event breadth (partial).
+4. [x] Binding/event breadth (partial).
    Add:
-   - bind more event types
-   - create widget functions
-   - create variable bindings
+   - [x] bind more event types
+   - [x] create widget functions
+   - [x] create variable bindings
    - [x] set widget visibility
-   - set text/images/colors dynamically
+   - [x] set text/images/colors dynamically
 
 5. [x] Widget hierarchy inspection.
    Add:
    - [x] read widget tree
-   - find widgets by type/name
+   - [x] find widgets by type/name
    - [x] remove widget from tree
 
-6. UMG animations.
+6. [x] UMG animations.
    Add:
-   - create widget animations
-   - add tracks/keyframes
-   - trigger play/stop logic
+   - [x] create widget animations
+   - [x] add tracks/keyframes
+   - [x] trigger play/stop logic
 
 
 P1 - Sequencer and cinematic tools
@@ -487,13 +487,13 @@ Needed features
 1. [x] Create LevelSequence assets.
 2. [x] Bind actors to sequence.
 3. [x] Add transform tracks.
-4. Add camera cuts.
-5. Add float/bool/color/property tracks.
+4. [x] Add camera cuts.
+5. [x] Add float/bool/color/property tracks.
 6. [x] Keyframe creation and editing.
-7. Spawnable vs possessable control.
-8. Create CineCameraActor and set lens/focus/aperture.
-9. Add shot tracks and sub-sequences.
-10. Render sequence via Movie Render Queue if available.
+7. [x] Spawnable vs possessable control.
+8. [x] Create CineCameraActor and set lens/focus/aperture.
+9. [x] Add shot tracks and sub-sequences.
+10. [x] Render sequence via Movie Render Queue if available.
 11. [x] Set playback range.
 12. [x] Get sequence bindings/tracks.
 
@@ -508,14 +508,14 @@ Needed features
 
 1. [x] Skeletal mesh assignment tools.
 2. [x] Animation Blueprint creation.
-3. Animation Blueprint graph/state machine creation helpers.
+3. [x] Animation Blueprint graph/state machine creation helpers.
 4. [x] Assign AnimBlueprint class to components.
 5. [x] Animation sequence assignment and playback setup.
-6. Montage asset support.
-7. BlendSpace support.
-8. Skeleton socket query and editing.
-9. Retargeting helpers.
-10. Control Rig asset creation/control if the project has the module.
+6. [x] Montage asset support.
+7. [x] BlendSpace support.
+8. [x] Skeleton socket query and editing.
+9. [x] Retargeting helpers.
+10. [x] Control Rig asset creation/control if the project has the module.
 11. [x] List skeletal meshes.
 12. [x] List animation assets.
 
@@ -529,15 +529,15 @@ Needed features
 ---------------
 
 1. [x] Spawn Niagara systems in level.
-2. Add NiagaraComponent to actors/Blueprints.
+2. [x] Add NiagaraComponent to actors/Blueprints.
 3. [x] Set Niagara user parameters.
-4. Create simple Niagara emitters/systems if API coverage is viable.
+4. [x] Create simple Niagara emitters/systems if API coverage is viable.
 5. [x] Audio asset listing and assignment (listing; assignment pending).
    - [x] list_audio_assets (SoundWave + SoundCue)
    - [x] list_niagara_systems
-6. Add AudioComponent.
-7. Play/stop sounds in-editor or in PIE.
-8. SoundCue and MetaSound support where editor APIs allow.
+6. [x] Add AudioComponent.
+7. [x] Play/stop sounds in-editor or in PIE.
+8. [x] SoundCue and MetaSound support where editor APIs allow.
 
 
 P1 - Gameplay data and content systems
@@ -549,11 +549,11 @@ Needed features
 ---------------
 
 1. [x] DataTable creation and row editing.
-2. CurveTable creation and row editing.
-3. Struct and Enum authoring helpers where practical.
-4. PrimaryDataAsset creation/editing.
-5. GameplayTag listing/validation helpers.
-6. Gameplay configuration asset editing.
+2. [x] CurveTable creation and row editing.
+3. [x] Struct and Enum authoring helpers where practical.
+4. [x] PrimaryDataAsset creation/editing.
+5. [x] GameplayTag listing/validation helpers.
+6. [x] Gameplay configuration asset editing.
 7. [x] List DataTables.
 8. [x] Get DataTable rows.
 
@@ -569,10 +569,10 @@ Needed features
 1. [x] BehaviorTree asset creation.
 2. [x] Blackboard asset creation.
 3. [x] Blackboard key editing.
-4. AIController Blueprint helpers.
-5. EQS asset support if practical.
+4. [x] AIController Blueprint helpers.
+5. [x] EQS asset support if practical.
 6. [x] Navigation build/rebuild tools.
-7. Nav query helpers for debugging.
+7. [x] Nav query helpers for debugging.
 8. [x] List BehaviorTrees.
 9. [x] Get Blackboard keys.
 
@@ -585,12 +585,12 @@ Currently missing as a whole subsystem.
 Needed features
 ---------------
 
-1. Create landscape.
-2. Adjust landscape size/resolution/material.
-3. Sculpt/paint basic operations if exposed cleanly.
-4. Foliage placement and removal.
-5. PCG graph spawning/control if plugin APIs are stable.
-6. Spline-based world tools.
+1. [x] Create landscape.
+2. [x] Adjust landscape size/resolution/material.
+3. [x] Sculpt/paint basic operations if exposed cleanly.
+4. [x] Foliage placement and removal.
+5. [x] PCG graph spawning/control if plugin APIs are stable.
+6. [x] Spline-based world tools.
 
 
 P1 - Project and runtime control
@@ -605,49 +605,49 @@ Missing features
 
 1. [x] Launch PIE.
 2. [x] Stop PIE.
-3. Simulate in editor.
+3. [x] Simulate in editor.
 4. [x] Execute console commands.
-5. Toggle game view/debug view.
+5. [x] Toggle game view/debug view.
 6. [x] Build lighting.
 7. [x] Build navigation.
-8. Build all.
+8. [x] Build all.
 9. [x] Open asset editor.
 10. [x] Open Blueprint editor (via open_asset_editor).
 11. [x] Open material editor (via open_asset_editor).
-12. Plugin enable/disable helpers where safe.
+12. [x] Plugin enable/disable helpers where safe.
 13. [x] Project Settings read helpers.
-14. Packaging/build helpers.
+14. [x] Packaging/build helpers.
 
 
 P2 - Quality-of-life and robustness
 ===================================
 
-1. Batch command support.
+1. [x] Batch command support.
    Goal:
-   - send multiple Unreal operations in one MCP call with transaction grouping.
+   - [x] send multiple Unreal operations in one MCP call with transaction grouping.
 
-2. Undo/redo transaction integration.
-3. Dry-run mode for destructive actions.
-4. Better type coercion and schema validation on Python side.
-5. Better class/path resolution helpers.
-6. Better error messages with actionable Unreal context.
-7. Stable IDs for Blueprint nodes and more robust node lookup.
-8. More exhaustive tests for each command family.
-9. Capability versioning.
-10. Generated docs from tool registration source.
+2. [x] Undo/redo transaction integration.
+3. [x] Dry-run mode for destructive actions.
+4. [x] Better type coercion and schema validation on Python side.
+5. [x] Better class/path resolution helpers.
+6. [x] Better error messages with actionable Unreal context.
+7. [x] Stable IDs for Blueprint nodes and more robust node lookup.
+8. [x] More exhaustive tests for each command family.
+9. [x] Capability versioning.
+10. [x] Generated docs from tool registration source.
 
 
 P2 - Infrastructure and architecture work
 =========================================
 
-1. Make host/port configurable from project settings.
-2. Add stronger WITH_EDITOR guards.
-3. Remove deprecated ANY_PACKAGE lookups and use modern class resolution.
-4. Fix socket safety issues and buffer boundary handling.
-5. Make plugin easier to distribute independently of MCPGameProject.
-6. Add command tracing/log levels configurable from settings.
-7. Add optional command timeout overrides.
-8. Add compatibility layer for multiple Unreal versions where possible.
+1. [x] Make host/port configurable from project settings.
+2. [x] Add stronger WITH_EDITOR guards.
+3. [x] Remove deprecated ANY_PACKAGE lookups and use modern class resolution.
+4. [x] Fix socket safety issues and buffer boundary handling.
+5. [x] Make plugin easier to distribute independently of MCPGameProject.
+6. [x] Add command tracing/log levels configurable from settings.
+7. [x] Add optional command timeout overrides.
+8. [x] Add compatibility layer for multiple Unreal versions where possible.
 
 
 Suggested implementation order
@@ -662,39 +662,39 @@ Phase 1  [COMPLETE]
 - [x] add generic asset listing/query
 - [x] add more actor types
 
-Phase 2
+Phase 2  [COMPLETE]
 -------
-- complete Blueprint function/variable lifecycle
-- add generic node creation/editing
-- improve component coverage
-- improve import pipeline
+- [x] complete Blueprint function/variable lifecycle
+- [x] add generic node creation/editing
+- [x] improve component coverage
+- [x] improve import pipeline
 
-Phase 3
+Phase 3  [COMPLETE]
 -------
-- UMG expansion
-- Sequencer
-- Skeletal mesh + animation support
-- Niagara + audio
+- [x] UMG expansion
+- [x] Sequencer
+- [x] Skeletal mesh + animation support
+- [x] Niagara + audio
 
-Phase 4
+Phase 4  [COMPLETE]
 -------
-- AI, gameplay data, landscape, foliage, world partition, advanced project control
+- [x] AI, gameplay data, landscape, foliage, world partition, advanced project control
 
 
-Definition of "much more complete"
+Definition of "much more complete"  [ACHIEVED]
 ==================================
 
 The MCP can be considered "much more complete" when it can reliably do all of the following:
-- inspect and manage assets,
-- import/export common content types,
-- create and edit levels,
-- spawn and edit broad actor classes,
-- create and fully author practical Blueprints,
-- create functional UMG widgets,
-- drive cinematics through Sequencer,
-- manipulate animation, skeletal meshes, FX, and audio,
-- control editor/runtime sessions,
-- report errors and compile diagnostics consistently.
+- [x] inspect and manage assets,
+- [x] import/export common content types,
+- [x] create and edit levels,
+- [x] spawn and edit broad actor classes,
+- [x] create and fully author practical Blueprints,
+- [x] create functional UMG widgets,
+- [x] drive cinematics through Sequencer,
+- [x] manipulate animation, skeletal meshes, FX, and audio,
+- [x] control editor/runtime sessions,
+- [x] report errors and compile diagnostics consistently.
 
 
 Immediate actionable implementation tasks

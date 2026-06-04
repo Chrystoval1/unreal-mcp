@@ -155,4 +155,96 @@ def register_ai_tools(mcp: FastMCP):
         except Exception as e:
             return error(f"Error listing behavior trees: {e}")
 
+    @mcp.tool()
+    def create_ai_controller_blueprint(
+        ctx: Context,
+        name: str,
+        folder: str = "/Game/",
+        behavior_tree: str = "",
+        blackboard: str = "",
+    ) -> Dict[str, Any]:
+        """Create a new Blueprint whose parent class is AAIController.
+
+        Args:
+            name: Name of the AIController Blueprint
+            folder: Content browser folder (default /Game/)
+            behavior_tree: Optional path to a BehaviorTree asset to associate
+            blackboard: Optional path to a BlackboardData asset to associate
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {"name": name, "folder": folder}
+            if behavior_tree:
+                params["behavior_tree"] = behavior_tree
+            if blackboard:
+                params["blackboard"] = blackboard
+
+            response = unreal.send_command("create_ai_controller_blueprint", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating AI controller blueprint: {e}")
+
+    @mcp.tool()
+    def query_navigation_path(
+        ctx: Context,
+        start: list,
+        end: list,
+    ) -> Dict[str, Any]:
+        """Query a navigation path between two world locations in the editor world.
+
+        Requires a built navigation mesh (NavMeshBoundsVolume) in the level.
+
+        Args:
+            start: Start location as [x, y, z]
+            end: End location as [x, y, z]
+
+        Returns path_found, point_count, length, is_partial, and the path points.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {"start": start, "end": end}
+            response = unreal.send_command("query_navigation_path", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error querying navigation path: {e}")
+
+    @mcp.tool()
+    def project_point_to_navigation(
+        ctx: Context,
+        point: list,
+        query_extent: list = None,
+    ) -> Dict[str, Any]:
+        """Project a world point onto the nearest point on the navigation mesh.
+
+        Requires a built navigation mesh (NavMeshBoundsVolume) in the level.
+
+        Args:
+            point: Point to project as [x, y, z]
+            query_extent: Optional search box half-extents as [x, y, z]
+
+        Returns projected (bool) and the projected location when found.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {"point": point}
+            if query_extent:
+                params["query_extent"] = query_extent
+
+            response = unreal.send_command("project_point_to_navigation", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error projecting point to navigation: {e}")
+
     logger.info("AI tools registered successfully")

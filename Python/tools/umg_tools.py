@@ -478,4 +478,454 @@ def register_umg_tools(mcp: FastMCP):
         except Exception as e:
             return error(f"Error setting widget slot properties: {e}")
 
+    # ------------------------------------------------------------------
+    # Phase 2: Styling, querying, functions, animations
+    # ------------------------------------------------------------------
+
+    @mcp.tool()
+    def set_widget_style(
+        ctx: Context,
+        widget_name: str,
+        component_name: str,
+        font_asset: str = "",
+        typeface: str = "",
+        font_size: Optional[float] = None,
+        color: Optional[List[float]] = None,
+        image_asset: str = "",
+        material_asset: str = "",
+        tint: Optional[List[float]] = None,
+        brush_size: Optional[List[float]] = None,
+        normal_color: Optional[List[float]] = None,
+        hovered_color: Optional[List[float]] = None,
+        pressed_color: Optional[List[float]] = None,
+        disabled_color: Optional[List[float]] = None,
+    ) -> Dict[str, Any]:
+        """Apply rich styling to a widget (fonts, brushes, button state colors).
+
+        TextBlock:
+            font_asset (content path to a UFont), typeface (typeface name),
+            font_size, color [r,g,b,a]
+        Image:
+            image_asset (UTexture2D path) or material_asset (UMaterialInterface path),
+            tint [r,g,b,a], brush_size [w,h], color [r,g,b,a]
+        Border:
+            image_asset or material_asset, color [r,g,b,a] (brush color)
+        Button (FButtonStyle):
+            normal_color / hovered_color / pressed_color / disabled_color [r,g,b,a],
+            image_asset or material_asset applied to Normal/Hovered/Pressed states
+
+        Args:
+            widget_name: Name of the Widget Blueprint
+            component_name: Name of the child widget to style
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "widget_name": widget_name,
+                "component_name": component_name,
+            }
+            if font_asset: params["font_asset"] = font_asset
+            if typeface: params["typeface"] = typeface
+            if font_size is not None: params["font_size"] = font_size
+            if color is not None: params["color"] = color
+            if image_asset: params["image_asset"] = image_asset
+            if material_asset: params["material_asset"] = material_asset
+            if tint is not None: params["tint"] = tint
+            if brush_size is not None: params["brush_size"] = brush_size
+            if normal_color is not None: params["normal_color"] = normal_color
+            if hovered_color is not None: params["hovered_color"] = hovered_color
+            if pressed_color is not None: params["pressed_color"] = pressed_color
+            if disabled_color is not None: params["disabled_color"] = disabled_color
+
+            response = unreal.send_command("set_widget_style", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error setting widget style: {e}")
+
+    @mcp.tool()
+    def find_widgets_in_blueprint(
+        ctx: Context,
+        widget_name: str,
+        name_contains: str = "",
+        widget_class: str = "",
+    ) -> Dict[str, Any]:
+        """Find widgets in a Widget Blueprint by name substring and/or class.
+
+        Args:
+            widget_name: Name of the Widget Blueprint to search
+            name_contains: Only return widgets whose name contains this substring
+            widget_class: Only return widgets of this class (e.g. Button, TextBlock)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {"widget_name": widget_name}
+            if name_contains: params["name_contains"] = name_contains
+            if widget_class: params["widget_class"] = widget_class
+
+            response = unreal.send_command("find_widgets_in_blueprint", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error finding widgets: {e}")
+
+    @mcp.tool()
+    def create_widget_function(
+        ctx: Context,
+        widget_name: str,
+        function_name: str,
+    ) -> Dict[str, Any]:
+        """Create a new function graph inside a Widget Blueprint.
+
+        Args:
+            widget_name: Name of the Widget Blueprint
+            function_name: Name for the new function
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("create_widget_function", {
+                "widget_name": widget_name,
+                "function_name": function_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating widget function: {e}")
+
+    @mcp.tool()
+    def create_widget_animation(
+        ctx: Context,
+        widget_name: str,
+        animation_name: str,
+        duration: float = 1.0,
+    ) -> Dict[str, Any]:
+        """Create a new UWidgetAnimation in a Widget Blueprint.
+
+        Creates the animation with an empty MovieScene and registers it on the
+        blueprint. Tracks/keyframes must be authored in the editor.
+
+        Args:
+            widget_name: Name of the Widget Blueprint
+            animation_name: Name for the new animation
+            duration: Animation length in seconds (default 1.0)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("create_widget_animation", {
+                "widget_name": widget_name,
+                "animation_name": animation_name,
+                "duration": duration,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating widget animation: {e}")
+
+    @mcp.tool()
+    def list_widget_animations(ctx: Context, widget_name: str) -> Dict[str, Any]:
+        """List the animations defined on a Widget Blueprint.
+
+        Args:
+            widget_name: Name of the Widget Blueprint to inspect
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("list_widget_animations", {"widget_name": widget_name})
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error listing widget animations: {e}")
+
+    @mcp.tool()
+    def add_widget_animation_track(
+        ctx: Context,
+        widget_name: str,
+        animation_name: str,
+        target_widget_name: str,
+        property: str,
+    ) -> Dict[str, Any]:
+        """Add a possessable binding + property track to a widget animation.
+
+        Creates a possessable binding for the target widget in the animation's
+        MovieScene (if one does not already exist) and adds a property track for
+        the chosen property. Idempotent: calling again for the same property
+        reuses the existing binding/track.
+
+        Args:
+            widget_name: Name of the Widget Blueprint.
+            animation_name: Name of an existing animation (see create_widget_animation).
+            target_widget_name: Name of the child widget to animate.
+            property: One of 'RenderOpacity' (float track),
+                'ColorAndOpacity' / 'BackgroundColor' / 'ContentColorAndOpacity'
+                (color track), or 'RenderTransform' (2D transform track).
+
+        Returns:
+            Result including 'binding_id' (Guid) and 'track_type'.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("add_widget_animation_track", {
+                "widget_name": widget_name,
+                "animation_name": animation_name,
+                "target_widget_name": target_widget_name,
+                "property": property,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding widget animation track: {e}")
+
+    @mcp.tool()
+    def add_widget_animation_keyframe(
+        ctx: Context,
+        widget_name: str,
+        animation_name: str,
+        target_widget_name: str,
+        property: str,
+        time: float = 0.0,
+        value: Optional[float] = None,
+        color: Optional[List[float]] = None,
+        translation: Optional[List[float]] = None,
+        rotation: Optional[float] = None,
+        scale: Optional[List[float]] = None,
+    ) -> Dict[str, Any]:
+        """Write a keyframe into an existing animation property track.
+
+        The track must already exist (call add_widget_animation_track first).
+        Provide values matching the property's track type:
+          - RenderOpacity: 'value' (float)
+          - ColorAndOpacity/BackgroundColor/ContentColorAndOpacity: 'color' [R,G,B,A]
+          - RenderTransform: any of 'translation' [X,Y], 'rotation' (degrees), 'scale' [X,Y]
+
+        Args:
+            widget_name: Name of the Widget Blueprint.
+            animation_name: Name of the animation.
+            target_widget_name: Name of the animated child widget.
+            property: The property whose track receives the key.
+            time: Key time in seconds.
+            value: Float value for RenderOpacity.
+            color: [R, G, B, A] for color tracks.
+            translation: [X, Y] for RenderTransform translation.
+            rotation: Rotation in degrees for RenderTransform.
+            scale: [X, Y] for RenderTransform scale.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "widget_name": widget_name,
+                "animation_name": animation_name,
+                "target_widget_name": target_widget_name,
+                "property": property,
+                "time": time,
+            }
+            if value is not None:
+                params["value"] = value
+            if color is not None:
+                params["color"] = color
+            if translation is not None:
+                params["translation"] = translation
+            if rotation is not None:
+                params["rotation"] = rotation
+            if scale is not None:
+                params["scale"] = scale
+
+            response = unreal.send_command("add_widget_animation_keyframe", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding widget animation keyframe: {e}")
+
+    @mcp.tool()
+    def create_widget_property_binding(
+        ctx: Context,
+        widget_name: str,
+        component_name: str,
+        property_name: str,
+        function_name: str,
+    ) -> Dict[str, Any]:
+        """Bind a widget property to a Blueprint function (property binding).
+
+        Adds an FDelegateEditorBinding to the Widget Blueprint that binds a
+        widget's delegate property to a function in the blueprint that returns
+        the value. The function must already exist (see create_widget_function).
+
+        Args:
+            widget_name: Name of the Widget Blueprint.
+            component_name: Name of the widget component the binding is on.
+            property_name: The delegate property to bind, e.g. 'ColorAndOpacityDelegate',
+                'TextDelegate', 'ToolTipTextDelegate', 'VisibilityDelegate'.
+            function_name: Name of the blueprint function that returns the value.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("create_widget_property_binding", {
+                "widget_name": widget_name,
+                "component_name": component_name,
+                "property_name": property_name,
+                "function_name": function_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error creating widget property binding: {e}")
+
+    @mcp.tool()
+    def set_widget_slot_size_rule(
+        ctx: Context,
+        widget_name: str,
+        component_name: str,
+        size_rule: str = "",
+        fill_value: Optional[float] = None,
+        width_override: Optional[float] = None,
+        height_override: Optional[float] = None,
+        min_desired_width: Optional[float] = None,
+        min_desired_height: Optional[float] = None,
+        max_desired_width: Optional[float] = None,
+        max_desired_height: Optional[float] = None,
+        min_aspect_ratio: Optional[float] = None,
+        max_aspect_ratio: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """Configure slot size rules and SizeBox sizing for a widget.
+
+        For widgets in a Horizontal/Vertical Box slot, set the ESlateSizeRule
+        ('Automatic' or 'Fill') plus optional fill value. For USizeBox widgets,
+        set width/height overrides, min/max desired dimensions, and aspect ratios.
+
+        Args:
+            widget_name: Name of the Widget Blueprint.
+            component_name: Name of the widget component to configure.
+            size_rule: 'Automatic' or 'Fill' (applies to HBox/VBox slots).
+            fill_value: Fill weight when size_rule is 'Fill'.
+            width_override: SizeBox width override (px).
+            height_override: SizeBox height override (px).
+            min_desired_width: SizeBox minimum desired width (px).
+            min_desired_height: SizeBox minimum desired height (px).
+            max_desired_width: SizeBox maximum desired width (px).
+            max_desired_height: SizeBox maximum desired height (px).
+            min_aspect_ratio: SizeBox minimum aspect ratio.
+            max_aspect_ratio: SizeBox maximum aspect ratio.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "widget_name": widget_name,
+                "component_name": component_name,
+            }
+            if size_rule:
+                params["size_rule"] = size_rule
+            if fill_value is not None:
+                params["fill_value"] = fill_value
+            if width_override is not None:
+                params["width_override"] = width_override
+            if height_override is not None:
+                params["height_override"] = height_override
+            if min_desired_width is not None:
+                params["min_desired_width"] = min_desired_width
+            if min_desired_height is not None:
+                params["min_desired_height"] = min_desired_height
+            if max_desired_width is not None:
+                params["max_desired_width"] = max_desired_width
+            if max_desired_height is not None:
+                params["max_desired_height"] = max_desired_height
+            if min_aspect_ratio is not None:
+                params["min_aspect_ratio"] = min_aspect_ratio
+            if max_aspect_ratio is not None:
+                params["max_aspect_ratio"] = max_aspect_ratio
+
+            response = unreal.send_command("set_widget_slot_size_rule", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error setting widget slot size rule: {e}")
+
+    @mcp.tool()
+    def add_widget_animation_play_node(
+        ctx: Context,
+        widget_name: str,
+        animation_name: str,
+        mode: str = "play",
+        event_name: str = "",
+        num_loops_to_play: Optional[int] = None,
+        playback_speed: Optional[float] = None,
+        start_at_time: Optional[float] = None,
+        node_position: Optional[List[float]] = None,
+    ) -> Dict[str, Any]:
+        """Add a Blueprint graph node that plays/stops/pauses a widget animation.
+
+        Playing a widget animation is a runtime operation, so this authors the
+        Blueprint graph node that calls it. It creates a Call Function node in the
+        Widget Blueprint's event graph targeting UUserWidget::PlayAnimation,
+        StopAnimation, or PauseAnimation (selected by ``mode``), and wires the named
+        animation into the node's animation input pin (via a member-variable Get node,
+        falling back to a literal default object). Optionally connects the call's
+        execution input to an event node so it fires from that event.
+
+        Args:
+            widget_name: Name of the Widget Blueprint.
+            animation_name: Name of the widget animation to play/stop/pause.
+            mode: One of 'play', 'stop', or 'pause'. Defaults to 'play'.
+            event_name: Optional event name (e.g. 'Construct'); when provided, the
+                event node's exec output is connected to the call node's exec input.
+            num_loops_to_play: Loops for 'play' mode (0 = loop indefinitely).
+            playback_speed: Playback speed multiplier for 'play' mode.
+            start_at_time: Start offset in seconds for 'play' mode.
+            node_position: [X, Y] graph position for the created call node.
+
+        Returns:
+            Dict with node_id, function, mode, and wiring/connection flags.
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            params: Dict[str, Any] = {
+                "widget_name": widget_name,
+                "animation_name": animation_name,
+                "mode": mode,
+            }
+            if event_name:
+                params["event_name"] = event_name
+            if num_loops_to_play is not None:
+                params["num_loops_to_play"] = num_loops_to_play
+            if playback_speed is not None:
+                params["playback_speed"] = playback_speed
+            if start_at_time is not None:
+                params["start_at_time"] = start_at_time
+            if node_position is not None:
+                params["node_position"] = node_position
+
+            response = unreal.send_command("add_widget_animation_play_node", params)
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error adding widget animation play node: {e}")
+
     logger.info("UMG tools registered successfully")
