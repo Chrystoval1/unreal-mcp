@@ -125,7 +125,12 @@ class SecretStore:
             self._write_file_secrets(data)
 
     def get_key(self, provider: str) -> Optional[str]:
-        self._check_provider(provider)
+        # Keyless providers (e.g. claude_code, authenticated via OAuth) and any
+        # provider this store doesn't manage simply have no stored API key —
+        # answer "none" rather than raising, so callers that ask about every
+        # provider don't blow up on the keyless ones.
+        if provider not in PROVIDERS:
+            return None
         if self._keyring:
             try:
                 return self._keyring.get_password(SERVICE, f"{provider}_api_key")

@@ -36,6 +36,11 @@ class TestProviderRequest(BaseModel):
     model: Optional[str] = None
 
 
+class OAuthCompleteRequest(BaseModel):
+    # The ``code#state`` string pasted from the Claude Code callback page.
+    code: str = Field(min_length=1)
+
+
 class CatalogRefreshRequest(BaseModel):
     # Either a manifest URL to fetch, or an inline manifest (for offline/manual use).
     url: Optional[str] = None

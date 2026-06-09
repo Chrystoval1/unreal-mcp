@@ -37,6 +37,7 @@ class ProviderInfo:
     get_key_url: str
     free_tier: bool = False
     notes: str = ""
+    keyless: bool = False  # authenticates via external credentials, no stored API key
 
 
 # NOTE: Anthropic IDs are authoritative (current model family). OpenAI/Gemini IDs
@@ -78,11 +79,25 @@ _CATALOG: Dict[str, ProviderInfo] = {
             ModelInfo("gpt-5.4-mini", "GPT-5.4 mini", 0.25, 2.0),
         ],
     ),
+    "claude_code": ProviderInfo(
+        key="claude_code",
+        label="Claude (Claude Code)",
+        default_model="claude-sonnet-4-6",
+        get_key_url="",
+        free_tier=False,
+        keyless=True,
+        notes="Uses your Claude Code OAuth session — no API key required.",
+        models=[
+            ModelInfo("claude-sonnet-4-6", "Claude Sonnet 4.6", 3.0, 15.0),
+            ModelInfo("claude-opus-4-8", "Claude Opus 4.8", 15.0, 75.0),
+            ModelInfo("claude-haiku-4-5-20251001", "Claude Haiku 4.5", 1.0, 5.0),
+        ],
+    ),
 }
 
 
 def all_providers() -> List[ProviderInfo]:
-    return [_CATALOG[k] for k in ("gemini", "anthropic", "openai")]
+    return [_CATALOG[k] for k in ("gemini", "anthropic", "openai", "claude_code")]
 
 
 def get_provider(key: str) -> Optional[ProviderInfo]:
@@ -121,6 +136,7 @@ def to_public_dict() -> Dict[str, object]:
                 "label": p.label,
                 "default_model": p.default_model,
                 "free_tier": p.free_tier,
+                "keyless": p.keyless,
                 "get_key_url": p.get_key_url,
                 "notes": p.notes,
                 "models": [

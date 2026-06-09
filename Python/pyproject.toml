@@ -9,12 +9,13 @@ dependencies = [
   "fastmcp>=0.2.0",
   "uvicorn",
   "fastapi",
-  "pydantic>=2.6.1",
+  "pydantic>=2.11.0",
   "requests",
   "anthropic>=0.105.2",
   "openai>=2.41.0",
   "google-genai>=2.8.0",
   "httpx>=0.28.1",
+  "httpcore>=1.0.9",  # 1.0.7 fails to import on Python 3.14
   "keyring>=25.7.0",
   "cryptography>=48.0.0",
 ]

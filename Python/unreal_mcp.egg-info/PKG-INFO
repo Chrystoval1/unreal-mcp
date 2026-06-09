@@ -8,12 +8,13 @@ Requires-Dist: mcp[cli]>=1.4.1
 Requires-Dist: fastmcp>=0.2.0
 Requires-Dist: uvicorn
 Requires-Dist: fastapi
-Requires-Dist: pydantic>=2.6.1
+Requires-Dist: pydantic>=2.11.0
 Requires-Dist: requests
 Requires-Dist: anthropic>=0.105.2
 Requires-Dist: openai>=2.41.0
 Requires-Dist: google-genai>=2.8.0
 Requires-Dist: httpx>=0.28.1
+Requires-Dist: httpcore>=1.0.9
 Requires-Dist: keyring>=25.7.0
 Requires-Dist: cryptography>=48.0.0
 

@@ -70,35 +70,59 @@
 
   /* ----------------------------- SSE chat ----------------------------- */
 
-  async function streamChat(body, onEvent, signal) {
-    var res = await fetch("/api/chat", {
-      method: "POST", headers: headers({ "Content-Type": "application/json" }),
-      body: JSON.stringify(body), signal: signal,
-    });
-    if (!res.ok) {
-      var t = await res.text(); var d; try { d = JSON.parse(t); } catch (e) { d = {}; }
-      var err = new Error(d.error || ("HTTP " + res.status)); err.data = d; err.status = res.status; throw err;
-    }
-    var reader = res.body.getReader();
-    var dec = new TextDecoder();
-    var buf = "";
-    while (true) {
-      var chunk = await reader.read();
-      if (chunk.done) break;
-      buf += dec.decode(chunk.value, { stream: true });
-      var idx;
-      while ((idx = buf.indexOf("\n\n")) >= 0) {
-        var block = buf.slice(0, idx); buf = buf.slice(idx + 2);
-        var lines = block.split("\n");
-        for (var i = 0; i < lines.length; i++) {
-          var line = lines[i];
-          if (line.indexOf("data:") === 0) {
-            var payload = line.slice(5).trim();
-            if (payload) { try { onEvent(JSON.parse(payload)); } catch (e) { /* ignore */ } }
+  // NOTE: uses XMLHttpRequest, not fetch()+ReadableStream. Unreal's embedded
+  // browser (CEF) does not pipe a streamed/SSE response body to fetch's reader —
+  // the reader completes with zero bytes and no error, so nothing renders. XHR's
+  // incremental `responseText` is delivered reliably in CEF (and real browsers),
+  // so we parse SSE frames out of it as they arrive.
+  function streamChat(body, onEvent, signal) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/chat", true);
+      xhr.setRequestHeader("Authorization", "Bearer " + state.token);
+      xhr.setRequestHeader("Content-Type", "application/json");
+
+      var seen = 0;   // chars of responseText already consumed
+      var buf = "";
+      var BOUNDARY = /\r?\n\r?\n/;   // SSE frames are separated by a blank line — sse_starlette emits CRLF (\r\n\r\n)
+      function pump() {
+        var txt = xhr.responseText;
+        if (txt.length <= seen) return;
+        buf += txt.slice(seen);
+        seen = txt.length;
+        var m;
+        while ((m = BOUNDARY.exec(buf))) {
+          var block = buf.slice(0, m.index); buf = buf.slice(m.index + m[0].length);
+          var lines = block.split(/\r?\n/);
+          for (var i = 0; i < lines.length; i++) {
+            var line = lines[i];
+            if (line.indexOf("data:") === 0) {
+              var payload = line.slice(5).trim();
+              if (payload) { try { onEvent(JSON.parse(payload)); } catch (e) { /* ignore */ } }
+            }
           }
         }
       }
-    }
+
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState >= 3) pump();
+        if (xhr.readyState === 4) {
+          if (xhr.status >= 200 && xhr.status < 300) { resolve(); return; }
+          if (xhr.status === 0) return;  // aborted — handled by onabort
+          var d; try { d = JSON.parse(xhr.responseText); } catch (e) { d = {}; }
+          var err = new Error(d.error || ("HTTP " + xhr.status));
+          err.data = d; err.status = xhr.status; reject(err);
+        }
+      };
+      xhr.onerror = function () { reject(new Error("Network error")); };
+      xhr.onabort = function () { var e = new Error("Aborted"); e.name = "AbortError"; reject(e); };
+
+      if (signal) {
+        if (signal.aborted) { xhr.abort(); return; }
+        signal.addEventListener("abort", function () { try { xhr.abort(); } catch (e) {} });
+      }
+      xhr.send(JSON.stringify(body));
+    });
   }
 
   /* ----------------------------- screens ----------------------------- */
@@ -128,12 +152,16 @@
       var have = state.keys.providers_with_keys.indexOf(p.key) >= 0;
       var card = document.createElement("div");
       card.className = "provider-card";
+      var badge = have ? '<span class="badge have">Key set</span>'
+        : (p.keyless ? '<span class="badge">Sign in</span>'
+          : (p.free_tier ? '<span class="badge">Free tier</span>' : ""));
       card.innerHTML =
         '<div><div class="pc-title">' + esc(p.label) + "</div>" +
-        '<div class="pc-note">' + esc(p.notes || "") + "</div></div>" +
-        (have ? '<span class="badge have">Key set</span>'
-              : (p.free_tier ? '<span class="badge">Free tier</span>' : ""));
-      card.onclick = function () { openKeyForm(p); };
+        '<div class="pc-note">' + esc(p.notes || "") + "</div></div>" + badge;
+      card.onclick = function () {
+        if (p.keyless) { openOAuthForm(p); }
+        else { openKeyForm(p); }
+      };
       wrap.appendChild(card);
     });
     $("storage-mode").textContent = storageLabel();
@@ -185,6 +213,100 @@
     el.className = "key-status" + (ok === true ? " ok" : ok === false ? " err" : "");
   }
 
+  /* ----------------------------- OAuth login ----------------------------- */
+
+  function setOAuthStatus(msg, ok) {
+    var el = $("oauth-status"); el.textContent = msg || "";
+    el.className = "key-status" + (ok === true ? " ok" : ok === false ? " err" : "");
+  }
+
+  async function openOAuthForm(p) {
+    state.onboardingProvider = p;
+    $("key-form").classList.add("hidden");
+    $("oauth-form").classList.remove("hidden");
+    $("oauth-step2").classList.add("hidden");
+    $("oauth-continue").classList.add("hidden");
+    $("oauth-code").value = "";
+    setOAuthStatus("", null);
+    show("onboarding");
+    // If a token is already stored, OFFER to continue — but never auto-jump.
+    try {
+      var st = await api("/api/oauth/claude_code/status");
+      if (st.logged_in) {
+        $("oauth-continue").classList.remove("hidden");
+        setOAuthStatus("You appear to be signed in already.", null);
+      }
+    } catch (e) { /* ignore; user can still sign in */ }
+  }
+
+  async function continueOAuth() {
+    setOAuthStatus("Opening chat…", true);
+    state.provider = state.onboardingProvider.key;
+    await refreshKeys();
+    await enterChat();
+  }
+
+  async function startOAuth() {
+    setOAuthStatus("Opening Claude authorization page…", null);
+    try {
+      var r = await api("/api/oauth/claude_code/start", { method: "POST" });
+      state.oauthUrl = r.authorize_url;
+      openExternal(r.authorize_url);
+      $("oauth-step2").classList.remove("hidden");
+      setOAuthStatus("Approve in your browser, then paste the code below.", null);
+      $("oauth-code").focus();
+    } catch (e) {
+      setOAuthStatus(e.message || "Could not start sign-in.", false);
+    }
+  }
+
+  function openExternal(url) {
+    try {
+      if (window.ue && window.ue.mcpBridge && typeof window.ue.mcpBridge.openUrl === "function") {
+        window.ue.mcpBridge.openUrl(url); return;
+      }
+    } catch (e) {}
+    try { window.open(url, "_blank"); } catch (e) {}
+  }
+
+  async function pasteCode() {
+    // Try the browser clipboard first (works in a real browser), then fall back
+    // to the host's OS clipboard reader (embedded view can't do Cmd+V).
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        var t = await navigator.clipboard.readText();
+        if (t) { $("oauth-code").value = t.trim(); setOAuthStatus("Pasted.", true); return; }
+      }
+    } catch (e) { /* fall through to host clipboard */ }
+    try {
+      var r = await api("/api/clipboard");
+      if (r.text) { $("oauth-code").value = r.text.trim(); setOAuthStatus("Pasted.", true); }
+      else { setOAuthStatus("Clipboard is empty.", false); }
+    } catch (e) {
+      setOAuthStatus("Couldn't read clipboard — type the code manually.", false);
+    }
+  }
+
+  async function completeOAuth() {
+    var code = $("oauth-code").value.trim();
+    if (!code) { setOAuthStatus("Paste the code from the browser first.", false); return; }
+    setOAuthStatus("Finishing sign-in…", null);
+    try {
+      var r = await api("/api/oauth/claude_code/complete", { method: "POST", body: { code: code } });
+      if (r.ok) {
+        setOAuthStatus("Signed in ✓", true);
+        await sleep(300);
+        state.provider = state.onboardingProvider.key;
+        await refreshKeys();
+        await enterChat();
+      } else {
+        setOAuthStatus(r.error || "Sign-in failed.", false);
+      }
+    } catch (e) {
+      setOAuthStatus(e.message || "Sign-in failed.", false);
+    }
+  }
+
   /* ----------------------------- chat UI ----------------------------- */
 
   async function enterChat() {
@@ -200,7 +322,12 @@
 
   function buildProviderSelect() {
     var sel = $("provider-select"); sel.innerHTML = "";
-    state.keys.providers_with_keys.forEach(function (k) {
+    // Selectable = providers with a stored key, plus keyless providers.
+    var selectable = state.keys.providers_with_keys.slice();
+    state.catalog.providers.forEach(function (p) {
+      if (p.keyless && selectable.indexOf(p.key) < 0) selectable.push(p.key);
+    });
+    selectable.forEach(function (k) {
       var info = state.catalog.providers.filter(function (p) { return p.key === k; })[0];
       var o = document.createElement("option"); o.value = k; o.textContent = info ? info.label : k;
       if (k === state.provider) o.selected = true;
@@ -381,7 +508,9 @@
       var have = state.keys.providers_with_keys.indexOf(p.key) >= 0;
       var row = document.createElement("div"); row.className = "key-row";
       row.innerHTML = '<span class="kr-name">' + esc(p.label) + "</span>" +
-        (have ? '<span class="kr-have">key set</span>' : '<span class="muted">no key</span>');
+        (have ? '<span class="kr-have">key set</span>'
+          : (p.keyless ? '<span class="kr-have">OAuth session</span>' : '<span class="muted">no key</span>'));
+      if (p.keyless) { wrap.appendChild(row); return; }  // nothing to configure
       var btn = document.createElement("button"); btn.className = "btn ghost";
       btn.textContent = have ? "Replace / remove" : "Add key";
       btn.onclick = function () { $("settings").classList.add("hidden"); openKeyForm(p); show("onboarding"); $("key-form").classList.remove("hidden"); };
@@ -456,6 +585,14 @@
     $("remove-data").onclick = async function () { await api("/api/keys/remove_all", { method: "POST" }); await refreshKeys(); toast("Your data was removed"); $("settings").classList.add("hidden"); renderOnboarding(); };
     $("key-test").onclick = testAndSaveKey;
     $("key-cancel").onclick = function () { $("key-form").classList.add("hidden"); };
+    $("oauth-login").onclick = startOAuth;
+    $("oauth-continue").onclick = continueOAuth;
+    $("oauth-open").onclick = function () { if (state.oauthUrl) openExternal(state.oauthUrl); };
+    $("oauth-paste").onclick = pasteCode;
+    $("oauth-reopen").onclick = function () { if (state.oauthUrl) openExternal(state.oauthUrl); };
+    $("oauth-complete").onclick = completeOAuth;
+    $("oauth-cancel").onclick = function () { $("oauth-form").classList.add("hidden"); };
+    $("oauth-code").addEventListener("keydown", function (e) { if (e.key === "Enter") completeOAuth(); });
     $("key-input").addEventListener("keydown", function (e) { if (e.key === "Enter") testAndSaveKey(); });
     $("ack-confirm").onclick = confirmAck;
     $("ack-cancel").onclick = function () { $("ack").classList.add("hidden"); };

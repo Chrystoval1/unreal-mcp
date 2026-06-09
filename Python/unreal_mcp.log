@@ -2234,3 +2234,13 @@
 2026-06-04 15:02:15,773 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
 2026-06-04 15:02:15,794 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
 2026-06-04 15:02:15,892 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/catalog/refresh "HTTP/1.1 200 OK"
+2026-06-09 12:02:57,966 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-09 12:02:57,983 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-09 12:02:57,992 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-09 12:02:57,997 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-09 12:02:58,008 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-09 12:02:58,014 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-09 12:02:58,020 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-09 12:02:58,024 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-09 12:02:58,026 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-09 12:02:58,348 - UnrealMCP - INFO - [web_host.py:114] - Chat host listening on http://127.0.0.1:8765

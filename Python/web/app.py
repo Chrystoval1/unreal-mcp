@@ -45,10 +45,11 @@ from web.models import (
     AbortRequest,
     CatalogRefreshRequest,
     ChatRequest,
+    OAuthCompleteRequest,
     SetKeyRequest,
     TestProviderRequest,
 )
-from web.provider_factory import create_provider
+from web.provider_factory import KEYLESS_PROVIDERS, create_provider
 from web.security import AuthMiddleware
 
 logger = logging.getLogger("UnrealMCP")
@@ -116,6 +117,7 @@ def create_app(
     app.state.orchestrator = orchestrator
     app.state.conversations = OrderedDict()  # type: OrderedDict[str, Conversation]
     app.state.cancels = {}  # type: Dict[str, asyncio.Event]
+    app.state.oauth_pending = None  # in-flight Claude Code OAuth (PKCE) flow
 
     # ----------------------------- health + SPA ----------------------------- #
 
@@ -194,6 +196,71 @@ def create_app(
         app.state.conversations.clear()  # also drop in-memory chat history
         return secret_store.status()
 
+    # --------------------------- Claude Code OAuth --------------------------- #
+
+    @app.get("/api/clipboard")
+    async def read_clipboard():
+        """Read the OS clipboard (the embedded browser can't paste with Cmd+V).
+        Loopback + token-gated, so this only exposes the local user's clipboard
+        to the local user."""
+        import subprocess
+        import sys
+
+        try:
+            if sys.platform == "darwin":
+                cmd = ["pbpaste"]
+            elif sys.platform.startswith("win"):
+                cmd = ["powershell", "-NoProfile", "-Command", "Get-Clipboard"]
+            else:
+                cmd = ["xclip", "-selection", "clipboard", "-o"]
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+            return {"text": (out.stdout or "").strip()}
+        except Exception as e:
+            return JSONResponse({"text": "", "error": str(e)}, status_code=200)
+
+    @app.get("/api/oauth/claude_code/status")
+    async def oauth_status():
+        from providers.claude_code_provider import is_logged_in
+
+        return {"logged_in": is_logged_in()}
+
+    @app.post("/api/oauth/claude_code/start")
+    async def oauth_start():
+        from providers import claude_code_oauth as oauth
+
+        verifier, challenge = oauth.generate_pkce()
+        state = oauth.new_state()
+        app.state.oauth_pending = {"verifier": verifier, "state": state}
+        return {"authorize_url": oauth.build_authorize_url(challenge, state)}
+
+    @app.post("/api/oauth/claude_code/complete")
+    async def oauth_complete(req: OAuthCompleteRequest):
+        from providers import claude_code_oauth as oauth
+        from providers.claude_code_provider import save_credentials
+
+        pending = getattr(app.state, "oauth_pending", None)
+        if not pending:
+            return JSONResponse(
+                {"ok": False, "error": "No login in progress. Start again."}, status_code=400
+            )
+        try:
+            creds = await oauth.exchange_code(req.code, pending["verifier"], pending["state"])
+            save_credentials(creds)
+        except Exception as e:
+            return JSONResponse({"ok": False, "error": str(e)}, status_code=200)
+        app.state.oauth_pending = None
+        return {"ok": True}
+
+    @app.post("/api/oauth/claude_code/logout")
+    async def oauth_logout():
+        from providers.claude_code_provider import save_credentials
+
+        try:
+            save_credentials({"claudeAiOauth": {}})
+        except Exception as e:
+            return JSONResponse({"ok": False, "error": str(e)}, status_code=200)
+        return {"ok": True}
+
     # ------------------------------ models ------------------------------ #
 
     @app.get("/api/models")
@@ -249,7 +316,7 @@ def create_app(
     @app.post("/api/chat")
     async def chat(req: ChatRequest, request: Request):
         api_key = secret_store.get_key(req.provider)
-        if not api_key:
+        if not api_key and req.provider not in KEYLESS_PROVIDERS:
             return JSONResponse({"error": "no_key", "provider": req.provider}, status_code=400)
 
         model = req.model or catalog.default_model(req.provider)
@@ -289,7 +356,7 @@ def create_app(
         app.state.cancels[req.conversation_id] = cancel
 
         try:
-            provider = create_provider(req.provider, api_key)
+            provider = create_provider(req.provider, api_key or "")
         except Exception as e:
             return JSONResponse({"error": f"provider_init: {e}"}, status_code=500)
 

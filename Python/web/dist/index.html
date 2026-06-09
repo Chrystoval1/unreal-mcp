@@ -36,6 +36,32 @@
           </div>
           <p id="key-status" class="key-status"></p>
         </div>
+        <div id="oauth-form" class="key-form hidden">
+          <label>Sign in to Claude Code</label>
+          <p class="muted">Click below to open the Claude authorization page in your browser, approve access,
+            then paste the code it gives you back here.</p>
+          <div class="row">
+            <button id="oauth-login" class="btn primary">Sign in with Claude Code</button>
+            <button id="oauth-continue" class="btn ghost hidden">Continue (already signed in)</button>
+          </div>
+          <div id="oauth-step2" class="hidden">
+            <div class="row">
+              <button id="oauth-open" class="btn primary">Open the authorization page</button>
+            </div>
+            <div class="row">
+              <input id="oauth-code" type="text" autocomplete="off" spellcheck="false" placeholder="Paste the code (code#state)" />
+              <button id="oauth-paste" class="btn ghost">Paste</button>
+            </div>
+            <div class="row">
+              <button id="oauth-complete" class="btn primary">Finish sign-in</button>
+              <button id="oauth-reopen" class="btn ghost">Reopen page</button>
+            </div>
+          </div>
+          <div class="row">
+            <button id="oauth-cancel" class="btn ghost">Back</button>
+          </div>
+          <p id="oauth-status" class="key-status"></p>
+        </div>
         <p class="privacy">Prompts and the editor context you reference are sent to your chosen provider.
           Keys stay local (<span id="storage-mode">…</span>).</p>
       </div>

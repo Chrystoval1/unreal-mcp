@@ -1,7 +1,16 @@
 README.md
 pyproject.toml
 unreal_mcp_server.py
+tests/test_anthropic_provider.py
+tests/test_gemini_provider.py
+tests/test_openai_provider.py
+tests/test_orchestrator.py
 tests/test_phase0_registry.py
+tests/test_review_fixes.py
+tests/test_schema.py
+tests/test_secret_store.py
+tests/test_tool_registry.py
+tests/test_web_host.py
 unreal_mcp.egg-info/PKG-INFO
 unreal_mcp.egg-info/SOURCES.txt
 unreal_mcp.egg-info/dependency_links.txt
