@@ -788,3 +788,1449 @@
 2026-03-24 17:18:54,927 - mcp.server.fastmcp.resources.resource_manager - DEBUG - [resource_manager.py:89] - Listing resources
 2026-03-24 17:18:54,929 - mcp.server.lowlevel.server - DEBUG - [server.py:572] - Response sent
 2026-03-24 17:18:54,930 - mcp.server.lowlevel.server - DEBUG - [server.py:572] - Response sent
+2026-06-04 14:03:10,572 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:03:10,634 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:03:10,666 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:03:10,683 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:03:10,722 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:03:10,746 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:03:10,806 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:03:10,822 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:03:10,831 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:03:10,971 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:03:11,026 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:03:11,059 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:03:11,075 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:03:11,117 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:03:11,138 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:03:11,159 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:03:11,173 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:03:11,180 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:03:11,353 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:03:11,416 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:03:11,452 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:03:11,470 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:03:11,508 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:03:11,527 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:03:11,546 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:03:11,559 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:03:11,567 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:40,903 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:17:40,970 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:17:41,009 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:17:41,029 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:17:41,079 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:17:41,104 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:17:41,128 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:17:41,144 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:17:41,152 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:41,292 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:17:41,350 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:17:41,384 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:17:41,401 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:17:41,446 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:17:41,473 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:17:41,497 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:17:41,514 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:17:41,522 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:41,778 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:17:41,831 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:17:41,862 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:17:41,879 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:17:41,923 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:17:41,947 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:17:41,973 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:17:41,991 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:17:42,001 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:42,173 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:17:42,240 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:17:42,277 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:17:42,297 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:17:42,335 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:17:42,356 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:17:42,382 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:17:42,395 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:17:42,404 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:42,542 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:17:42,596 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:17:42,628 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:17:42,646 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:17:42,694 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:17:42,717 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:17:42,738 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:17:42,751 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:17:42,759 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:42,890 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:17:42,943 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:17:42,976 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:17:42,993 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:17:43,033 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:17:43,053 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:17:43,074 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:17:43,087 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:17:43,094 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:43,382 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:17:43,436 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:17:43,469 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:17:43,486 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:17:43,527 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:17:43,551 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:17:43,579 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:17:43,597 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:17:43,608 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:43,667 - UnrealMCP - INFO - [unreal_connection.py:48] - Connecting to Unreal at 127.0.0.1:55557...
+2026-06-04 14:17:43,667 - UnrealMCP - ERROR - [unreal_connection.py:63] - Failed to connect to Unreal: [Errno 61] Connection refused
+2026-06-04 14:17:43,667 - UnrealMCP - WARNING - [unreal_connection.py:190] - Could not connect to Unreal Engine
+2026-06-04 14:17:51,669 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:17:51,723 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:17:51,753 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:17:51,769 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:17:51,809 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:17:51,830 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:17:51,853 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:17:51,868 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:17:51,877 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:52,008 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:17:52,063 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:17:52,096 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:17:52,113 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:17:52,151 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:17:52,170 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:17:52,189 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:17:52,201 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:17:52,209 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:52,342 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:17:52,395 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:17:52,427 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:17:52,444 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:17:52,483 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:17:52,503 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:17:52,522 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:17:52,535 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:17:52,542 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:52,826 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:17:52,879 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:17:52,909 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:17:52,926 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:17:52,965 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:17:52,984 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:17:53,003 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:17:53,014 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:17:53,021 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:53,145 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:17:53,196 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:17:53,226 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:17:53,241 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:17:53,279 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:17:53,297 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:17:53,315 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:17:53,327 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:17:53,334 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:53,455 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:17:53,507 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:17:53,537 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:17:53,552 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:17:53,589 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:17:53,608 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:17:53,627 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:17:53,640 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:17:53,647 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:53,772 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:17:53,823 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:17:53,854 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:17:53,870 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:17:53,908 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:17:53,928 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:17:53,947 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:17:53,961 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:17:53,968 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:17:54,157 - UnrealMCP - INFO - [unreal_connection.py:48] - Connecting to Unreal at 127.0.0.1:55557...
+2026-06-04 14:17:54,157 - UnrealMCP - ERROR - [unreal_connection.py:63] - Failed to connect to Unreal: [Errno 61] Connection refused
+2026-06-04 14:17:54,157 - UnrealMCP - WARNING - [unreal_connection.py:190] - Could not connect to Unreal Engine
+2026-06-04 14:18:07,478 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:18:07,534 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:18:07,566 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:18:07,583 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:18:07,624 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:18:07,643 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:18:07,662 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:18:07,675 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:18:07,683 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:18:07,885 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:18:07,938 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:18:07,968 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:18:07,987 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:18:08,027 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:18:08,045 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:18:08,066 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:18:08,079 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:18:08,087 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:18:08,228 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:18:08,286 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:18:08,319 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:18:08,335 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:18:08,374 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:18:08,393 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:18:08,413 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:18:08,426 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:18:08,433 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:18:08,661 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:18:08,715 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:18:08,746 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:18:08,762 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:18:08,799 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:18:08,820 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:18:08,839 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:18:08,852 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:18:08,859 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:18:08,986 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:18:09,056 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:18:09,092 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:18:09,111 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:18:09,148 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:18:09,166 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:18:09,188 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:18:09,202 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:18:09,210 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:18:09,433 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:18:09,495 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:18:09,539 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:18:09,560 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:18:09,604 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:18:09,621 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:18:09,640 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:18:09,653 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:18:09,661 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:18:09,787 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:18:09,841 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:18:09,872 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:18:09,888 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:18:09,925 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:18:09,945 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:18:09,964 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:18:09,978 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:18:09,987 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:18:10,029 - UnrealMCP - INFO - [unreal_connection.py:48] - Connecting to Unreal at 127.0.0.1:55557...
+2026-06-04 14:18:10,029 - UnrealMCP - ERROR - [unreal_connection.py:63] - Failed to connect to Unreal: [Errno 61] Connection refused
+2026-06-04 14:18:10,029 - UnrealMCP - WARNING - [unreal_connection.py:190] - Could not connect to Unreal Engine
+2026-06-04 14:18:10,674 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:18:10,726 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:18:10,757 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:18:10,773 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:18:10,812 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:18:10,830 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:18:10,848 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:18:10,861 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:18:10,869 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:18:10,994 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:18:11,045 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:18:11,078 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:18:11,094 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:18:11,132 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:18:11,151 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:18:11,170 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:18:11,182 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:18:11,189 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:18:11,314 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:18:11,366 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:18:11,398 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:18:11,415 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:18:11,452 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:18:11,471 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:18:11,491 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:18:11,503 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:18:11,510 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:18:11,789 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:18:11,856 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:18:11,894 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:18:11,913 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:18:11,958 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:18:11,980 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:18:12,000 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:18:12,013 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:18:12,020 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:18:12,147 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:18:12,198 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:18:12,229 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:18:12,266 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:18:12,332 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:18:12,354 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:18:12,373 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:18:12,385 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:18:12,392 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:18:12,517 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:18:12,570 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:18:12,601 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:18:12,617 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:18:12,653 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:18:12,672 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:18:12,691 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:18:12,703 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:18:12,711 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:18:12,838 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:18:12,890 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:18:12,921 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:18:12,936 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:18:12,976 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:18:12,994 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:18:13,013 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:18:13,026 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:18:13,034 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:18:13,228 - UnrealMCP - INFO - [unreal_connection.py:48] - Connecting to Unreal at 127.0.0.1:55557...
+2026-06-04 14:18:13,229 - UnrealMCP - ERROR - [unreal_connection.py:63] - Failed to connect to Unreal: [Errno 61] Connection refused
+2026-06-04 14:18:13,229 - UnrealMCP - WARNING - [unreal_connection.py:190] - Could not connect to Unreal Engine
+2026-06-04 14:19:43,736 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:19:43,791 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:19:43,821 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:19:43,837 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:19:43,873 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:19:43,892 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:19:43,911 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:19:43,924 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:19:43,931 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:19:44,053 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:19:44,107 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:19:44,139 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:19:44,155 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:19:44,192 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:19:44,210 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:19:44,229 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:19:44,241 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:19:44,249 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:19:44,377 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:19:44,429 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:19:44,461 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:19:44,479 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:19:44,517 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:19:44,536 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:19:44,555 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:19:44,568 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:19:44,575 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:19:44,856 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:19:44,906 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:19:44,938 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:19:44,954 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:19:44,990 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:19:45,009 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:19:45,028 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:19:45,040 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:19:45,047 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:19:45,170 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:19:45,222 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:19:45,252 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:19:45,269 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:19:45,307 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:19:45,326 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:19:45,344 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:19:45,356 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:19:45,364 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:19:45,485 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:19:45,537 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:19:45,567 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:19:45,583 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:19:45,620 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:19:45,638 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:19:45,657 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:19:45,669 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:19:45,676 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:19:45,802 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:19:45,854 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:19:45,885 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:19:45,901 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:19:45,939 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:19:45,958 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:19:45,977 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:19:45,989 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:19:45,996 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:19:46,179 - UnrealMCP - INFO - [unreal_connection.py:56] - Connecting to Unreal at 127.0.0.1:55557...
+2026-06-04 14:19:46,180 - UnrealMCP - ERROR - [unreal_connection.py:71] - Failed to connect to Unreal: [Errno 61] Connection refused
+2026-06-04 14:19:46,180 - UnrealMCP - WARNING - [unreal_connection.py:198] - Could not connect to Unreal Engine
+2026-06-04 14:21:20,105 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:20,159 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:20,190 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:20,207 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:20,247 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:20,267 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:20,286 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:20,299 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:20,307 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:20,435 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:20,619 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:20,652 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:20,670 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:20,710 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:20,729 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:20,748 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:20,761 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:20,769 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:20,907 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:20,970 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:21,003 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:21,023 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:21,069 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:21,091 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:21,114 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:21,127 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:21,135 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:21,196 - UnrealMCP - WARNING - [secret_store.py:201] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-1/test_roundtrip_and_encrypted_o0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:21:21,200 - UnrealMCP - WARNING - [secret_store.py:201] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-1/test_persists_across_instances0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:21:21,203 - UnrealMCP - WARNING - [secret_store.py:201] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-1/test_delete_and_remove_all0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:21:21,345 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:21,539 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:21,577 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:21,597 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:21,635 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:21,655 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:21,675 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:21,688 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:21,696 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:21,819 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:21,872 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:21,903 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:21,919 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:21,956 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:21,975 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:21,997 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:22,011 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:22,020 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:22,165 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:22,227 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:22,263 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:22,283 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:22,326 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:22,345 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:22,365 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:22,378 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:22,385 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:22,512 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:22,567 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:22,598 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:22,615 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:22,655 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:22,674 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:22,694 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:22,706 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:22,713 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:22,755 - UnrealMCP - INFO - [unreal_connection.py:56] - Connecting to Unreal at 127.0.0.1:55557...
+2026-06-04 14:21:22,756 - UnrealMCP - ERROR - [unreal_connection.py:71] - Failed to connect to Unreal: [Errno 61] Connection refused
+2026-06-04 14:21:22,756 - UnrealMCP - WARNING - [unreal_connection.py:198] - Could not connect to Unreal Engine
+2026-06-04 14:21:23,011 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:23,072 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:23,110 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:23,128 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:23,168 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:23,188 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:23,208 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:23,221 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:23,228 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:23,280 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/health "HTTP/1.1 200 OK"
+2026-06-04 14:21:23,364 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:23,418 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:23,450 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:23,466 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:23,504 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:23,524 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:23,543 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:23,556 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:23,563 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:23,609 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 401 Unauthorized"
+2026-06-04 14:21:23,702 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:23,757 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:23,791 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:23,807 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:23,845 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:23,864 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:23,882 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:23,895 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:23,903 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:23,948 - UnrealMCP - WARNING - [security.py:68] - Rejected request with bad Host header
+2026-06-04 14:21:23,949 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 403 Forbidden"
+2026-06-04 14:21:24,045 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:24,104 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:24,136 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:24,153 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:24,203 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:24,227 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:24,250 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:24,264 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:24,272 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:24,321 - UnrealMCP - WARNING - [security.py:71] - Rejected request with cross-site Origin
+2026-06-04 14:21:24,322 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 403 Forbidden"
+2026-06-04 14:21:24,589 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:24,651 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:24,683 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:24,699 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:24,738 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:24,756 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:24,775 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:24,788 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:24,796 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:24,843 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 200 OK"
+2026-06-04 14:21:24,930 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:24,983 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:25,015 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:25,034 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:25,078 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:25,097 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:25,116 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:25,128 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:25,136 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:25,183 - UnrealMCP - WARNING - [secret_store.py:201] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-1/test_key_roundtrip0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:21:25,184 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/keys "HTTP/1.1 200 OK"
+2026-06-04 14:21:25,186 - httpx - INFO - [_client.py:1025] - HTTP Request: DELETE http://127.0.0.1/api/keys/openai "HTTP/1.1 200 OK"
+2026-06-04 14:21:25,275 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:25,327 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:25,357 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:25,372 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:25,411 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:25,430 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:25,449 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:25,461 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:25,469 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:25,514 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/keys "HTTP/1.1 400 Bad Request"
+2026-06-04 14:21:25,598 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:25,650 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:25,681 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:25,700 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:25,738 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:25,757 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:25,776 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:25,788 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:25,795 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:25,840 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/catalog "HTTP/1.1 200 OK"
+2026-06-04 14:21:25,929 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:26,152 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:26,185 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:26,201 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:26,240 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:26,259 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:26,279 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:26,293 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:26,301 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:26,353 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/tools/groups "HTTP/1.1 200 OK"
+2026-06-04 14:21:26,453 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:26,506 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:26,536 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:26,553 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:26,592 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:26,612 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:26,631 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:26,644 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:26,651 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:26,697 - UnrealMCP - WARNING - [secret_store.py:201] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-1/test_chat_streams_events_with_0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:21:26,703 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/chat "HTTP/1.1 200 OK"
+2026-06-04 14:21:26,789 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:26,839 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:26,870 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:26,886 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:26,925 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:26,944 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:26,963 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:26,975 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:26,983 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:27,030 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/chat "HTTP/1.1 400 Bad Request"
+2026-06-04 14:21:27,122 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:27,176 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:27,208 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:27,226 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:27,264 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:27,283 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:27,302 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:27,315 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:27,322 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:27,369 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/abort "HTTP/1.1 200 OK"
+2026-06-04 14:21:29,526 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:21:29,580 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:21:29,612 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:21:29,629 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:21:29,671 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:21:29,714 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:21:29,737 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:21:29,753 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:21:29,761 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:21:30,075 - UnrealMCP - INFO - [web_host.py:114] - Chat host listening on http://127.0.0.1:8799
+2026-06-04 14:49:20,470 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:20,526 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:20,558 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:20,574 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:20,613 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:20,636 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:20,663 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:20,678 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:20,686 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:20,826 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:20,889 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:20,933 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:20,952 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:20,998 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:21,021 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:21,043 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:21,056 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:21,064 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:21,338 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:21,390 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:21,424 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:21,442 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:21,480 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:21,499 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:21,517 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:21,529 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:21,535 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:21,600 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-2/test_roundtrip_and_encrypted_o0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:49:21,617 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-2/test_persists_across_instances0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:49:21,620 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-2/test_delete_and_remove_all0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:49:21,768 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:21,821 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:21,853 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:21,869 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:21,908 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:21,927 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:21,946 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:21,960 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:21,968 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:22,263 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:22,318 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:22,350 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:22,367 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:22,406 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:22,424 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:22,442 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:22,454 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:22,462 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:22,586 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:22,638 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:22,669 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:22,686 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:22,724 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:22,743 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:22,762 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:22,774 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:22,780 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:22,903 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:22,955 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:22,989 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:23,007 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:23,049 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:23,068 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:23,086 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:23,098 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:23,105 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:23,144 - UnrealMCP - INFO - [unreal_connection.py:56] - Connecting to Unreal at 127.0.0.1:55557...
+2026-06-04 14:49:23,145 - UnrealMCP - ERROR - [unreal_connection.py:71] - Failed to connect to Unreal: [Errno 61] Connection refused
+2026-06-04 14:49:23,145 - UnrealMCP - WARNING - [unreal_connection.py:198] - Could not connect to Unreal Engine
+2026-06-04 14:49:23,238 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:23,289 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:23,320 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:23,335 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:23,380 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:23,404 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:23,424 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:23,436 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:23,444 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:23,499 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/health "HTTP/1.1 200 OK"
+2026-06-04 14:49:23,751 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:23,812 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:23,843 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:23,861 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:23,901 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:23,919 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:23,939 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:23,954 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:23,962 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:24,013 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 401 Unauthorized"
+2026-06-04 14:49:24,114 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:24,169 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:24,201 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:24,217 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:24,256 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:24,274 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:24,292 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:24,304 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:24,312 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:24,355 - UnrealMCP - WARNING - [security.py:68] - Rejected request with bad Host header
+2026-06-04 14:49:24,356 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 403 Forbidden"
+2026-06-04 14:49:24,441 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:24,494 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:24,523 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:24,539 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:24,578 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:24,596 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:24,614 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:24,626 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:24,633 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:24,676 - UnrealMCP - WARNING - [security.py:71] - Rejected request with cross-site Origin
+2026-06-04 14:49:24,677 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 403 Forbidden"
+2026-06-04 14:49:24,764 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:24,814 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:24,845 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:24,862 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:24,900 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:24,919 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:24,938 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:24,950 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:24,957 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:25,002 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 200 OK"
+2026-06-04 14:49:25,265 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:25,321 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:25,358 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:25,378 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:25,423 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:25,445 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:25,467 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:25,482 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:25,490 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:25,546 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-2/test_key_roundtrip0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:49:25,548 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/keys "HTTP/1.1 200 OK"
+2026-06-04 14:49:25,551 - httpx - INFO - [_client.py:1025] - HTTP Request: DELETE http://127.0.0.1/api/keys/openai "HTTP/1.1 200 OK"
+2026-06-04 14:49:25,652 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:25,714 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:25,751 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:25,771 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:25,815 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:25,837 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:25,858 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:25,870 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:25,878 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:25,930 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/keys "HTTP/1.1 400 Bad Request"
+2026-06-04 14:49:26,036 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:26,098 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:26,135 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:26,153 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:26,192 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:26,211 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:26,231 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:26,244 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:26,252 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:26,297 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/catalog "HTTP/1.1 200 OK"
+2026-06-04 14:49:26,391 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:26,446 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:26,476 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:26,493 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:26,531 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:26,550 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:26,568 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:26,580 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:26,588 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:26,633 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/tools/groups "HTTP/1.1 200 OK"
+2026-06-04 14:49:26,891 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:26,947 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:26,976 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:26,992 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:27,030 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:27,050 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:27,069 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:27,081 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:27,088 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:27,131 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-2/test_chat_streams_events_with_0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:49:27,137 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/chat "HTTP/1.1 200 OK"
+2026-06-04 14:49:27,228 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:27,288 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:27,324 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:27,345 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:27,385 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:27,406 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:27,424 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:27,438 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:27,446 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:27,493 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/chat "HTTP/1.1 400 Bad Request"
+2026-06-04 14:49:27,577 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:49:27,628 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:49:27,659 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:49:27,675 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:49:27,714 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:49:27,732 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:49:27,750 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:49:27,763 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:49:27,770 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:49:27,814 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/abort "HTTP/1.1 200 OK"
+2026-06-04 14:50:40,976 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:41,030 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:41,063 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:41,082 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:41,121 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:41,144 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:41,163 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:41,176 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:41,184 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:41,451 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:41,502 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:41,533 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:41,549 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:41,589 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:41,608 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:41,627 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:41,640 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:41,647 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:41,780 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:41,834 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:41,871 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:41,891 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:41,939 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:41,959 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:41,980 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:41,993 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:42,001 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:42,050 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-3/test_master_key_created_owner_0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:50:42,065 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-3/test_roundtrip_and_encrypted_o0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:50:42,068 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-3/test_persists_across_instances0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:50:42,070 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-3/test_delete_and_remove_all0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:50:42,355 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:42,417 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:42,453 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:42,469 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:42,506 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:42,524 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:42,543 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:42,555 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:42,562 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:42,685 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:42,736 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:42,766 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:42,783 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:42,822 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:42,840 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:42,859 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:42,871 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:42,879 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:43,009 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:43,060 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:43,091 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:43,108 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:43,148 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:43,167 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:43,186 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:43,198 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:43,206 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:43,347 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:43,401 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:43,432 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:43,449 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:43,488 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:43,659 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:43,683 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:43,698 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:43,706 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:43,745 - UnrealMCP - INFO - [unreal_connection.py:56] - Connecting to Unreal at 127.0.0.1:55557...
+2026-06-04 14:50:43,746 - UnrealMCP - ERROR - [unreal_connection.py:71] - Failed to connect to Unreal: [Errno 61] Connection refused
+2026-06-04 14:50:43,746 - UnrealMCP - WARNING - [unreal_connection.py:198] - Could not connect to Unreal Engine
+2026-06-04 14:50:43,836 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:43,886 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:43,916 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:43,933 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:43,969 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:43,990 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:44,008 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:44,020 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:44,026 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:44,082 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/health "HTTP/1.1 200 OK"
+2026-06-04 14:50:44,166 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:44,216 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:44,249 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:44,265 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:44,301 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:44,319 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:44,337 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:44,349 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:44,356 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:44,401 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 401 Unauthorized"
+2026-06-04 14:50:44,487 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:44,540 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:44,570 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:44,586 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:44,623 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:44,642 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:44,661 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:44,674 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:44,681 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:44,725 - UnrealMCP - WARNING - [security.py:68] - Rejected request with bad Host header
+2026-06-04 14:50:44,726 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 403 Forbidden"
+2026-06-04 14:50:44,812 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:44,864 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:44,898 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:44,914 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:44,953 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:44,972 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:44,991 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:45,004 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:45,174 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:45,230 - UnrealMCP - WARNING - [security.py:71] - Rejected request with cross-site Origin
+2026-06-04 14:50:45,231 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 403 Forbidden"
+2026-06-04 14:50:45,318 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:45,378 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:45,410 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:45,440 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:45,541 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:45,590 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:45,634 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:45,657 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:45,670 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:45,745 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 200 OK"
+2026-06-04 14:50:45,868 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:45,958 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:46,003 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:46,022 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:46,063 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:46,082 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:46,101 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:46,114 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:46,121 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:46,167 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-3/test_key_roundtrip0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:50:46,168 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/keys "HTTP/1.1 200 OK"
+2026-06-04 14:50:46,171 - httpx - INFO - [_client.py:1025] - HTTP Request: DELETE http://127.0.0.1/api/keys/openai "HTTP/1.1 200 OK"
+2026-06-04 14:50:46,264 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:46,319 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:46,354 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:46,378 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:46,425 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:46,447 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:46,469 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:46,483 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:46,492 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:46,546 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/keys "HTTP/1.1 400 Bad Request"
+2026-06-04 14:50:46,636 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:46,689 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:46,718 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:46,735 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:46,771 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:46,789 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:46,808 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:46,820 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:46,827 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:46,871 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/catalog "HTTP/1.1 200 OK"
+2026-06-04 14:50:47,149 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:47,208 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:47,242 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:47,258 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:47,299 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:47,319 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:47,339 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:47,352 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:47,359 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:47,406 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/tools/groups "HTTP/1.1 200 OK"
+2026-06-04 14:50:47,492 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:47,546 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:47,576 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:47,592 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:47,629 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:47,647 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:47,666 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:47,678 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:47,685 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:47,727 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-3/test_chat_streams_events_with_0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:50:47,733 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/chat "HTTP/1.1 200 OK"
+2026-06-04 14:50:47,818 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:47,868 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:47,900 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:47,916 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:47,953 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:47,971 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:47,990 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:48,002 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:48,009 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:48,054 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/chat "HTTP/1.1 400 Bad Request"
+2026-06-04 14:50:48,138 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:48,187 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:48,217 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:48,234 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:48,270 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:48,288 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:48,306 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:48,318 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:48,325 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:48,372 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/abort "HTTP/1.1 200 OK"
+2026-06-04 14:50:48,616 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:48,667 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:48,698 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:48,716 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:48,755 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:48,775 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:48,798 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:48,812 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:48,820 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:48,867 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-3/test_chat_single_flight_return0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:50:48,869 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/chat "HTTP/1.1 409 Conflict"
+2026-06-04 14:50:48,960 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:49,011 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:49,041 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:49,057 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:49,094 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:49,112 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:49,130 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:49,142 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:49,149 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:49,198 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/catalog/refresh "HTTP/1.1 400 Bad Request"
+2026-06-04 14:50:49,200 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/catalog/refresh "HTTP/1.1 400 Bad Request"
+2026-06-04 14:50:49,286 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:50:49,336 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:50:49,367 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:50:49,383 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:50:49,421 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:50:49,440 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:50:49,459 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:50:49,472 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:50:49,479 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:50:49,523 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/catalog/refresh "HTTP/1.1 200 OK"
+2026-06-04 14:51:13,307 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:51:13,367 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:51:13,403 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:51:13,422 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:51:13,467 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:51:13,511 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:51:13,534 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:51:13,549 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:51:13,557 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:51:13,774 - UnrealMCP - INFO - [web_host.py:114] - Chat host listening on http://127.0.0.1:8801
+2026-06-04 14:59:38,976 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:39,040 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:39,077 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:39,097 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:39,143 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:39,165 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:39,185 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:39,198 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:39,205 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:39,339 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:39,531 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:39,570 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:39,590 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:39,630 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:39,650 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:39,668 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:39,682 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:39,689 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:39,811 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:39,863 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:39,895 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:39,911 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:39,951 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:39,970 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:39,989 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:40,002 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:40,010 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:40,064 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-4/test_master_key_created_owner_0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:59:40,088 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-4/test_roundtrip_and_encrypted_o0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:59:40,090 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-4/test_persists_across_instances0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:59:40,093 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-4/test_delete_and_remove_all0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:59:40,229 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:40,282 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:40,458 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:40,481 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:40,526 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:40,545 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:40,564 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:40,576 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:40,584 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:40,706 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:40,759 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:40,791 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:40,809 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:40,846 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:40,865 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:40,884 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:40,898 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:40,906 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:41,035 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:41,099 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:41,136 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:41,155 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:41,194 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:41,213 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:41,232 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:41,245 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:41,252 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:41,379 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:41,434 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:41,467 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:41,485 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:41,524 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:41,544 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:41,565 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:41,579 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:41,587 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:41,628 - UnrealMCP - INFO - [unreal_connection.py:56] - Connecting to Unreal at 127.0.0.1:55557...
+2026-06-04 14:59:41,628 - UnrealMCP - ERROR - [unreal_connection.py:71] - Failed to connect to Unreal: [Errno 61] Connection refused
+2026-06-04 14:59:41,629 - UnrealMCP - WARNING - [unreal_connection.py:198] - Could not connect to Unreal Engine
+2026-06-04 14:59:41,890 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:41,955 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:41,990 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:42,007 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:42,046 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:42,066 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:42,085 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:42,098 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:42,105 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:42,160 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/health "HTTP/1.1 200 OK"
+2026-06-04 14:59:42,250 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:42,312 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:42,350 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:42,369 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:42,418 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:42,446 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:42,472 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:42,487 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:42,495 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:42,550 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 401 Unauthorized"
+2026-06-04 14:59:42,654 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:42,716 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:42,753 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:42,772 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:42,818 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:42,841 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:42,863 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:42,878 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:42,887 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:42,940 - UnrealMCP - WARNING - [security.py:68] - Rejected request with bad Host header
+2026-06-04 14:59:42,941 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 403 Forbidden"
+2026-06-04 14:59:43,039 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:43,096 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:43,127 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:43,142 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:43,179 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:43,198 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:43,217 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:43,231 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:43,238 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:43,283 - UnrealMCP - WARNING - [security.py:71] - Rejected request with cross-site Origin
+2026-06-04 14:59:43,283 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 403 Forbidden"
+2026-06-04 14:59:43,372 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:43,600 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:43,639 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:43,658 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:43,696 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:43,717 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:43,735 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:43,747 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:43,755 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:43,798 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 200 OK"
+2026-06-04 14:59:43,884 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:43,936 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:43,967 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:43,984 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:44,026 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:44,046 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:44,069 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:44,084 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:44,093 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:44,149 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-4/test_key_roundtrip0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:59:44,151 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/keys "HTTP/1.1 200 OK"
+2026-06-04 14:59:44,154 - httpx - INFO - [_client.py:1025] - HTTP Request: DELETE http://127.0.0.1/api/keys/openai "HTTP/1.1 200 OK"
+2026-06-04 14:59:44,257 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:44,320 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:44,357 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:44,377 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:44,423 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:44,445 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:44,466 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:44,479 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:44,487 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:44,533 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/keys "HTTP/1.1 400 Bad Request"
+2026-06-04 14:59:44,628 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:44,680 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:44,710 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:44,726 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:44,767 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:44,785 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:44,803 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:44,815 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:44,822 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:44,867 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/catalog "HTTP/1.1 200 OK"
+2026-06-04 14:59:44,953 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:45,006 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:45,038 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:45,228 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:45,276 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:45,298 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:45,317 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:45,330 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:45,337 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:45,383 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/tools/groups "HTTP/1.1 200 OK"
+2026-06-04 14:59:45,473 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:45,525 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:45,555 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:45,572 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:45,610 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:45,632 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:45,654 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:45,668 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:45,677 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:45,723 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-4/test_chat_streams_events_with_0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:59:45,729 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/chat "HTTP/1.1 200 OK"
+2026-06-04 14:59:45,817 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:45,869 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:45,902 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:45,919 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:45,959 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:45,979 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:45,998 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:46,011 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:46,019 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:46,091 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/chat "HTTP/1.1 400 Bad Request"
+2026-06-04 14:59:46,193 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:46,249 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:46,280 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:46,297 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:46,336 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:46,356 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:46,375 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:46,388 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:46,396 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:46,445 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/abort "HTTP/1.1 200 OK"
+2026-06-04 14:59:46,549 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:46,609 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:46,640 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:46,824 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:46,874 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:46,895 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:46,913 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:46,926 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:46,932 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:46,977 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-4/test_chat_single_flight_return0/master.key with reduced protection (no OS keychain available).
+2026-06-04 14:59:46,979 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/chat "HTTP/1.1 409 Conflict"
+2026-06-04 14:59:47,067 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:47,125 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:47,162 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:47,182 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:47,228 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:47,251 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:47,273 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:47,289 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:47,297 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:47,359 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/catalog/refresh "HTTP/1.1 400 Bad Request"
+2026-06-04 14:59:47,361 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/catalog/refresh "HTTP/1.1 400 Bad Request"
+2026-06-04 14:59:47,465 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 14:59:47,527 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 14:59:47,565 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 14:59:47,584 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 14:59:47,629 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 14:59:47,651 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 14:59:47,673 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 14:59:47,688 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 14:59:47,696 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 14:59:47,750 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/catalog/refresh "HTTP/1.1 200 OK"
+2026-06-04 15:02:02,739 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:02,845 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:02,897 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:02,926 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:02,992 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:03,024 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:03,056 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:03,079 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:03,092 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:03,303 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:03,518 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:03,570 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:03,597 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:03,659 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:03,690 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:03,721 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:03,742 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:03,754 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:03,962 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:04,052 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:04,104 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:04,132 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:04,200 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:04,233 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:04,264 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:04,285 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:04,298 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:04,383 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-5/test_master_key_created_owner_0/master.key with reduced protection (no OS keychain available).
+2026-06-04 15:02:04,416 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-5/test_roundtrip_and_encrypted_o0/master.key with reduced protection (no OS keychain available).
+2026-06-04 15:02:04,419 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-5/test_persists_across_instances0/master.key with reduced protection (no OS keychain available).
+2026-06-04 15:02:04,423 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-5/test_delete_and_remove_all0/master.key with reduced protection (no OS keychain available).
+2026-06-04 15:02:04,633 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:04,722 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:04,915 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:04,941 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:05,005 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:05,037 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:05,068 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:05,088 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:05,100 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:05,312 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:05,402 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:05,454 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:05,481 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:05,545 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:05,578 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:05,610 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:05,631 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:05,644 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:05,852 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:05,940 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:05,993 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:06,021 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:06,086 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:06,118 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:06,149 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:06,170 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:06,182 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:06,398 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:06,490 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:06,544 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:06,572 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:06,637 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:06,669 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:06,702 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:06,724 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:06,737 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:06,805 - UnrealMCP - INFO - [unreal_connection.py:56] - Connecting to Unreal at 127.0.0.1:55557...
+2026-06-04 15:02:06,806 - UnrealMCP - ERROR - [unreal_connection.py:71] - Failed to connect to Unreal: [Errno 61] Connection refused
+2026-06-04 15:02:06,806 - UnrealMCP - WARNING - [unreal_connection.py:198] - Could not connect to Unreal Engine
+2026-06-04 15:02:07,129 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:07,225 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:07,276 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:07,304 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:07,367 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:07,398 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:07,430 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:07,451 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:07,462 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:07,550 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/health "HTTP/1.1 200 OK"
+2026-06-04 15:02:07,692 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:07,778 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:07,830 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:07,857 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:07,920 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:07,951 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:07,981 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:08,002 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:08,014 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:08,090 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 401 Unauthorized"
+2026-06-04 15:02:08,232 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:08,320 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:08,372 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:08,398 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:08,463 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:08,496 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:08,526 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:08,547 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:08,559 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:08,632 - UnrealMCP - WARNING - [security.py:68] - Rejected request with bad Host header
+2026-06-04 15:02:08,634 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 403 Forbidden"
+2026-06-04 15:02:08,776 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:08,862 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:08,913 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:08,943 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:09,018 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:09,049 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:09,079 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:09,100 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:09,112 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:09,184 - UnrealMCP - WARNING - [security.py:71] - Rejected request with cross-site Origin
+2026-06-04 15:02:09,185 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 403 Forbidden"
+2026-06-04 15:02:09,327 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:09,585 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:09,637 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:09,663 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:09,726 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:09,758 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:09,789 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:09,809 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:09,822 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:09,896 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/keys "HTTP/1.1 200 OK"
+2026-06-04 15:02:10,038 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:10,125 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:10,177 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:10,204 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:10,269 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:10,300 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:10,332 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:10,352 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:10,365 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:10,447 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-5/test_key_roundtrip0/master.key with reduced protection (no OS keychain available).
+2026-06-04 15:02:10,449 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/keys "HTTP/1.1 200 OK"
+2026-06-04 15:02:10,453 - httpx - INFO - [_client.py:1025] - HTTP Request: DELETE http://127.0.0.1/api/keys/openai "HTTP/1.1 200 OK"
+2026-06-04 15:02:10,594 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:10,683 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:10,735 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:10,762 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:10,825 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:10,856 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:10,888 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:10,908 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:10,920 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:10,996 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/keys "HTTP/1.1 400 Bad Request"
+2026-06-04 15:02:11,137 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:11,223 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:11,274 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:11,302 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:11,365 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:11,396 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:11,427 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:11,448 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:11,460 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:11,537 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/catalog "HTTP/1.1 200 OK"
+2026-06-04 15:02:11,689 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:11,775 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:11,827 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:12,039 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:12,101 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:12,133 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:12,164 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:12,185 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:12,197 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:12,274 - httpx - INFO - [_client.py:1025] - HTTP Request: GET http://127.0.0.1/api/tools/groups "HTTP/1.1 200 OK"
+2026-06-04 15:02:12,416 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:12,503 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:12,555 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:12,582 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:12,644 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:12,675 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:12,707 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:12,727 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:12,739 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:12,812 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-5/test_chat_streams_events_with_0/master.key with reduced protection (no OS keychain available).
+2026-06-04 15:02:12,821 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/chat "HTTP/1.1 200 OK"
+2026-06-04 15:02:12,963 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:13,050 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:13,103 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:13,130 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:13,194 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:13,226 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:13,258 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:13,279 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:13,291 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:13,367 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/chat "HTTP/1.1 400 Bad Request"
+2026-06-04 15:02:13,509 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:13,596 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:13,647 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:13,675 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:13,740 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:13,771 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:13,802 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:13,823 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:13,835 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:13,912 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/abort "HTTP/1.1 200 OK"
+2026-06-04 15:02:14,054 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:14,140 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:14,191 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:14,394 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:14,456 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:14,487 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:14,517 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:14,538 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:14,550 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:14,622 - UnrealMCP - WARNING - [secret_store.py:210] - Stored encryption master key at /private/tmp/claude-501/pytest-of-valentinozarrillo/pytest-5/test_chat_single_flight_return0/master.key with reduced protection (no OS keychain available).
+2026-06-04 15:02:14,626 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/chat "HTTP/1.1 409 Conflict"
+2026-06-04 15:02:14,769 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:14,854 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:14,905 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:14,932 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:14,993 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:15,024 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:15,055 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:15,076 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:15,088 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:15,170 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/catalog/refresh "HTTP/1.1 400 Bad Request"
+2026-06-04 15:02:15,172 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/catalog/refresh "HTTP/1.1 400 Bad Request"
+2026-06-04 15:02:15,317 - UnrealMCP - INFO - [editor_tools.py:2517] - Editor tools registered successfully
+2026-06-04 15:02:15,404 - UnrealMCP - INFO - [blueprint_tools.py:1420] - Blueprint tools registered successfully
+2026-06-04 15:02:15,457 - UnrealMCP - INFO - [node_tools.py:956] - Blueprint node tools registered successfully
+2026-06-04 15:02:15,485 - UnrealMCP - INFO - [project_tools.py:801] - Project tools registered successfully
+2026-06-04 15:02:15,604 - UnrealMCP - INFO - [umg_tools.py:931] - UMG tools registered successfully
+2026-06-04 15:02:15,703 - UnrealMCP - INFO - [sequencer_tools.py:567] - Sequencer tools registered successfully
+2026-06-04 15:02:15,748 - UnrealMCP - INFO - [animation_tools.py:596] - Animation tools registered successfully
+2026-06-04 15:02:15,773 - UnrealMCP - INFO - [gameplay_data_tools.py:432] - Gameplay data tools registered successfully
+2026-06-04 15:02:15,794 - UnrealMCP - INFO - [ai_tools.py:250] - AI tools registered successfully
+2026-06-04 15:02:15,892 - httpx - INFO - [_client.py:1025] - HTTP Request: POST http://127.0.0.1/api/catalog/refresh "HTTP/1.1 200 OK"

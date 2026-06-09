@@ -10,7 +10,13 @@ dependencies = [
   "uvicorn",
   "fastapi",
   "pydantic>=2.6.1",
-  "requests"
+  "requests",
+  "anthropic>=0.105.2",
+  "openai>=2.41.0",
+  "google-genai>=2.8.0",
+  "httpx>=0.28.1",
+  "keyring>=25.7.0",
+  "cryptography>=48.0.0",
 ]
 
 [build-system]
@@ -20,3 +26,15 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools]
 # The main server script is a single-file module
 py-modules = ["unreal_mcp_server"] 
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+    "pytest-asyncio>=1.4.0",
+    "pytest-cov>=7.1.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

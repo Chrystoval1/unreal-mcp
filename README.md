@@ -14,6 +14,15 @@
 
 MCP bridge between AI assistants (Claude, Cursor, Windsurf) and Unreal Engine 5.5+. Create actors, build Blueprints, manipulate the editor — all through natural language via the [Model Context Protocol](https://modelcontextprotocol.io).
 
+> **New: in-editor chat panel.** A dockable **Window ▸ MCP Chat** panel lets you chat with Claude,
+> ChatGPT, or Gemini and have the model drive the Unreal tools directly — **no CLI, no external MCP
+> client required**. It runs a local, loopback-only web host embedded in the editor. Bring your own API
+> key (Gemini has a free tier). See [`Docs/CHAT_PANEL_SPEC.md`](Docs/CHAT_PANEL_SPEC.md) and
+> [`Docs/CHAT_PANEL_DISTRIBUTION.md`](Docs/CHAT_PANEL_DISTRIBUTION.md).
+>
+> Dev quickstart for the panel backend: `cd Python && uv sync && uv run pytest` (97 tests), then
+> `uv run python web_host.py --port 8765 --token dev` and open `http://127.0.0.1:8765/?token=dev`.
+
 ## Architecture
 
 ```

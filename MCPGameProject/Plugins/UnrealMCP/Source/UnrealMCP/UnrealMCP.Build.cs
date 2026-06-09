@@ -84,7 +84,8 @@ public class UnrealMCP : ModuleRules
 					"UATHelper",          // For IUATHelperModule (package_project / BuildCookRun)
 					"AnimGraph",          // For AnimBlueprint state-machine graph node authoring
 					"AnimGraphRuntime",   // For runtime anim node structs (FAnimNode_SequencePlayer)
-					"GameProjectGeneration" // For GameProjectUtils::AddCodeToProject (create_cpp_class)
+					"GameProjectGeneration", // For GameProjectUtils::AddCodeToProject (create_cpp_class)
+					"WebBrowser"          // For SWebBrowser (in-editor chat panel web view)
 				}
 			);
 		}

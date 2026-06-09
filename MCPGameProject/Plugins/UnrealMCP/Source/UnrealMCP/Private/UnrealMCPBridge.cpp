@@ -248,7 +248,25 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
     AsyncTask(ENamedThreads::GameThread, [this, CommandType, Params, Promise = MoveTemp(Promise)]() mutable
     {
         TSharedPtr<FJsonObject> ResponseJson = MakeShareable(new FJsonObject);
-        
+
+        // Editor-state gate: refuse work while Play/Simulate-In-Editor is active
+        // (mutating the editor world then is unsafe). Configurable; defaults on.
+        {
+            const UUnrealMCPSettings* GateSettings = UUnrealMCPSettings::Get();
+            FString BusyReason;
+            if (GateSettings && GateSettings->bBlockCommandsDuringPlay && IsEditorBusy(BusyReason))
+            {
+                ResponseJson->SetStringField(TEXT("status"), TEXT("error"));
+                ResponseJson->SetStringField(TEXT("error"),
+                    FString::Printf(TEXT("Editor busy: %s. Stop Play-In-Editor and try again."), *BusyReason));
+                FString BusyString;
+                TSharedRef<TJsonWriter<>> BusyWriter = TJsonWriterFactory<>::Create(&BusyString);
+                FJsonSerializer::Serialize(ResponseJson.ToSharedRef(), BusyWriter);
+                Promise.SetValue(BusyString);
+                return;
+            }
+        }
+
         try
         {
             TSharedPtr<FJsonObject> ResultJson = DispatchWithMeta(CommandType, Params);
@@ -306,6 +324,40 @@ FString UUnrealMCPBridge::ExecuteCommand(const FString& CommandType, const TShar
     return Future.Get();
 }
 
+
+// -----------------------------------------------------------------------------
+// Hardening (Phase 4): bridge token + editor-state gate.
+// -----------------------------------------------------------------------------
+void UUnrealMCPBridge::SetBridgeToken(const FString& InToken)
+{
+    FScopeLock Lock(&BridgeTokenLock);
+    BridgeToken = InToken;
+}
+
+bool UUnrealMCPBridge::IsBridgeTokenValid(const FString& InToken) const
+{
+    FScopeLock Lock(&BridgeTokenLock);
+    if (BridgeToken.IsEmpty())
+    {
+        return true; // Legacy: no token configured (e.g. stdio MCP clients).
+    }
+    return FCString::Strcmp(*BridgeToken, *InToken) == 0;
+}
+
+bool UUnrealMCPBridge::IsEditorBusy(FString& OutReason) const
+{
+    if (GEditor && GEditor->PlayWorld != nullptr)
+    {
+        OutReason = TEXT("Play-In-Editor is running");
+        return true;
+    }
+    if (GEditor && GEditor->bIsSimulatingInEditor)
+    {
+        OutReason = TEXT("Simulate-In-Editor is running");
+        return true;
+    }
+    return false;
+}
 
 // -----------------------------------------------------------------------------
 // Synchronous command routing (Game Thread). Extracted so batch grouping can

@@ -21,7 +21,7 @@ logger = logging.getLogger("UnrealMCP")
 
 
 def _get_connection():
-    from unreal_mcp_server import get_unreal_connection
+    from tools.unreal_connection import get_unreal_connection
 
     return get_unreal_connection()
 

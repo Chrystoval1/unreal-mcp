@@ -4,228 +4,42 @@ Unreal Engine MCP Server
 A simple MCP server for interacting with Unreal Engine.
 """
 
-import json
 import logging
-import socket
-import sys
 from contextlib import asynccontextmanager
-from typing import Any, AsyncIterator, Dict, Optional
+from typing import Any, AsyncIterator, Dict
 
 from mcp.server.fastmcp import FastMCP
 
-# Configure logging with more detailed format
-logging.basicConfig(
-    level=logging.DEBUG,
-    format="%(asctime)s - %(name)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s",
-    handlers=[
-        logging.FileHandler("unreal_mcp.log"),
-    ],
+from log_setup import configure_logging
+from tools.unreal_connection import (  # noqa: F401  (re-exported for back-compat)
+    UNREAL_HOST,
+    UNREAL_PORT,
+    UnrealConnection,
+    disconnect_unreal,
+    get_unreal_connection,
 )
-logger = logging.getLogger("UnrealMCP")
 
-# Configuration
-UNREAL_HOST = "127.0.0.1"
-UNREAL_PORT = 55557
-
-
-class UnrealConnection:
-    """Connection to an Unreal Engine instance."""
-
-    def __init__(self):
-        self.socket: Optional[socket.socket] = None
-        self.connected: bool = False
-
-    def connect(self) -> bool:
-        """Connect to the Unreal Engine instance."""
-        try:
-            if self.socket:
-                try:
-                    self.socket.close()
-                except Exception:
-                    pass
-                self.socket = None
-
-            logger.info(f"Connecting to Unreal at {UNREAL_HOST}:{UNREAL_PORT}...")
-            self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            self.socket.settimeout(15)
-
-            self.socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
-            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 65536)
-            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 65536)
-
-            self.socket.connect((UNREAL_HOST, UNREAL_PORT))
-            self.connected = True
-            logger.info("Connected to Unreal Engine")
-            return True
-
-        except Exception as e:
-            logger.error(f"Failed to connect to Unreal: {e}")
-            self.connected = False
-            return False
-
-    def disconnect(self):
-        """Disconnect from the Unreal Engine instance."""
-        if self.socket:
-            try:
-                self.socket.close()
-            except Exception:
-                pass
-        self.socket = None
-        self.connected = False
-
-    def receive_full_response(self, sock: socket.socket, buffer_size: int = 4096) -> bytes:
-        """Receive a complete response from Unreal, handling chunked data."""
-        chunks: list[bytes] = []
-        sock.settimeout(15)
-        try:
-            while True:
-                chunk = sock.recv(buffer_size)
-                if not chunk:
-                    if not chunks:
-                        raise Exception("Connection closed before receiving data")
-                    break
-                chunks.append(chunk)
-
-                data = b"".join(chunks)
-                try:
-                    json.loads(data.decode("utf-8"))
-                    logger.info(f"Received complete response ({len(data)} bytes)")
-                    return data
-                except json.JSONDecodeError:
-                    continue
-                except Exception as e:
-                    logger.warning(f"Error processing response chunk: {e}")
-                    continue
-        except socket.timeout:
-            logger.warning("Socket timeout during receive")
-            if chunks:
-                data = b"".join(chunks)
-                try:
-                    json.loads(data.decode("utf-8"))
-                    logger.info(f"Using partial response after timeout ({len(data)} bytes)")
-                    return data
-                except Exception:
-                    pass
-            raise Exception("Timeout receiving Unreal response")
-        except Exception as e:
-            logger.error(f"Error during receive: {e}")
-            raise
-
-    def send_command(self, command: str, params: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
-        """Send a command to Unreal Engine and get the response."""
-        # Always reconnect for each command (Unreal closes connection after each)
-        if self.socket:
-            try:
-                self.socket.close()
-            except Exception:
-                pass
-            self.socket = None
-            self.connected = False
-
-        if not self.connect():
-            logger.error("Failed to connect to Unreal Engine for command")
-            return None
-
-        try:
-            command_obj = {
-                "type": command,
-                "params": params or {},
-            }
-
-            command_json = json.dumps(command_obj)
-            logger.info(f"Sending command: {command_json}")
-            self.socket.sendall(command_json.encode("utf-8"))
-
-            response_data = self.receive_full_response(self.socket)
-            response = json.loads(response_data.decode("utf-8"))
-
-            logger.info(f"Complete response from Unreal: {response}")
-
-            # Normalize error formats
-            if response.get("status") == "error":
-                error_message = response.get("error") or response.get("message", "Unknown Unreal error")
-                if "error" not in response:
-                    response["error"] = error_message
-            elif response.get("success") is False:
-                error_message = response.get("error") or response.get("message", "Unknown Unreal error")
-                response = {"status": "error", "error": error_message}
-
-            # Always close (Unreal closes on its side anyway)
-            try:
-                self.socket.close()
-            except Exception:
-                pass
-            self.socket = None
-            self.connected = False
-
-            return response
-
-        except Exception as e:
-            logger.error(f"Error sending command: {e}")
-            self.connected = False
-            try:
-                self.socket.close()
-            except Exception:
-                pass
-            self.socket = None
-            return {"status": "error", "error": str(e)}
-
-
-# Global connection state
-_unreal_connection: Optional[UnrealConnection] = None
-
-
-def get_unreal_connection() -> Optional[UnrealConnection]:
-    """Get the connection to Unreal Engine."""
-    global _unreal_connection
-    try:
-        if _unreal_connection is None:
-            _unreal_connection = UnrealConnection()
-            if not _unreal_connection.connect():
-                logger.warning("Could not connect to Unreal Engine")
-                _unreal_connection = None
-        else:
-            try:
-                _unreal_connection.socket.sendall(b"\x00")
-            except Exception as e:
-                logger.warning(f"Existing connection failed: {e}")
-                _unreal_connection.disconnect()
-                _unreal_connection = None
-                _unreal_connection = UnrealConnection()
-                if not _unreal_connection.connect():
-                    logger.warning("Could not reconnect to Unreal Engine")
-                    _unreal_connection = None
-                else:
-                    logger.info("Successfully reconnected to Unreal Engine")
-
-        return _unreal_connection
-    except Exception as e:
-        logger.error(f"Error getting Unreal connection: {e}")
-        return None
+# Configure file-only, secret-scrubbing logging.
+# NOTE: stdout is reserved for the MCP stdio protocol — never log to stdout.
+logger = configure_logging()
 
 
 @asynccontextmanager
 async def server_lifespan(server: FastMCP) -> AsyncIterator[Dict[str, Any]]:
     """Handle server startup and shutdown."""
-    global _unreal_connection
     logger.info("UnrealMCP server starting up")
     try:
-        _unreal_connection = get_unreal_connection()
-        if _unreal_connection:
+        if get_unreal_connection():
             logger.info("Connected to Unreal Engine on startup")
         else:
             logger.warning("Could not connect to Unreal Engine on startup")
     except Exception as e:
         logger.error(f"Error connecting to Unreal Engine on startup: {e}")
-        _unreal_connection = None
 
     try:
         yield {}
     finally:
-        if _unreal_connection:
-            _unreal_connection.disconnect()
-            _unreal_connection = None
+        disconnect_unreal()
         logger.info("Unreal MCP server shut down")
 
 
@@ -236,32 +50,11 @@ mcp = FastMCP(
     lifespan=server_lifespan,
 )
 
-# Import and register tools
-from tools.editor_tools import register_editor_tools
-from tools.blueprint_tools import register_blueprint_tools
-from tools.node_tools import register_blueprint_node_tools
-from tools.project_tools import register_project_tools
-from tools.umg_tools import register_umg_tools
-from tools.sequencer_tools import register_sequencer_tools
-from tools.animation_tools import register_animation_tools
-from tools.gameplay_data_tools import register_gameplay_data_tools
-from tools.ai_tools import register_ai_tools
-from tools.fx_audio_tools import register_fx_audio_tools
-from tools.world_tools import register_world_tools
-from tools.advanced_tools import register_advanced_tools
+# Import and register all tools through the shared registry (same 296 tools
+# used by the web chat host — single source of truth, no duplication).
+from tools.registry import register_all_tools
 
-register_editor_tools(mcp)
-register_blueprint_tools(mcp)
-register_blueprint_node_tools(mcp)
-register_project_tools(mcp)
-register_umg_tools(mcp)
-register_sequencer_tools(mcp)
-register_animation_tools(mcp)
-register_gameplay_data_tools(mcp)
-register_ai_tools(mcp)
-register_fx_audio_tools(mcp)
-register_world_tools(mcp)
-register_advanced_tools(mcp)
+register_all_tools(mcp)
 
 
 @mcp.prompt()

@@ -51,6 +51,14 @@ public:
 	// Command execution
 	FString ExecuteCommand(const FString& CommandType, const TSharedPtr<FJsonObject>& Params);
 
+	// --- Hardening (Phase 4) ---
+	/** Set the shared-secret token required on every command (empty = legacy/no auth). */
+	void SetBridgeToken(const FString& InToken);
+	/** True if no token is configured (legacy) or the supplied token matches. */
+	bool IsBridgeTokenValid(const FString& InToken) const;
+	/** True if the editor is in a state where mutating commands are unsafe (PIE, etc.). */
+	bool IsEditorBusy(FString& OutReason) const;
+
 	// Synchronous dispatch helpers (must be called on the Game Thread).
 	// RouteCommand maps a command name to its handler class and returns the raw handler result.
 	TSharedPtr<FJsonObject> RouteCommand(const FString& CommandType, const TSharedPtr<FJsonObject>& Params);
@@ -69,6 +77,10 @@ private:
 	// Server configuration
 	FIPv4Address ServerAddress;
 	uint16 Port;
+
+	// Shared-secret token for the hardened bridge handshake (guarded for cross-thread access).
+	FString BridgeToken;
+	mutable FCriticalSection BridgeTokenLock;
 
 	// Command handler instances
 	TSharedPtr<FUnrealMCPEditorCommands> EditorCommands;

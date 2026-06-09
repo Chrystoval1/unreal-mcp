@@ -48,9 +48,18 @@ public:
 	/** UDeveloperSettings interface: place this section under the "Plugins" category. */
 	virtual FName GetCategoryName() const override;
 
+#if WITH_EDITOR
+	/** Warn loudly when the user binds the bridge to a non-loopback interface. */
+	virtual void PostEditChangeProperty(struct FPropertyChangedEvent& PropertyChangedEvent) override;
+#endif
+
 	/** Host/interface the MCP TCP server binds to. */
-	UPROPERTY(config, EditAnywhere, Category = "Connection", meta = (ToolTip = "Host/interface address the MCP TCP server binds to."))
+	UPROPERTY(config, EditAnywhere, Category = "Connection", meta = (ToolTip = "Host/interface the MCP TCP server binds to. Keep this 127.0.0.1. Binding to 0.0.0.0 exposes editor control (which can run code) to your whole network and enables DNS-rebinding attacks."))
 	FString Host;
+
+	/** Reject MCP commands while Play/Simulate-In-Editor is active. */
+	UPROPERTY(config, EditAnywhere, Category = "Connection", meta = (ToolTip = "Reject MCP commands while Play-In-Editor is running. Recommended: prevents the AI from mutating the editor world during play."))
+	bool bBlockCommandsDuringPlay;
 
 	/** TCP port the MCP server listens on. */
 	UPROPERTY(config, EditAnywhere, Category = "Connection", meta = (ClampMin = "1", ClampMax = "65535", ToolTip = "TCP port the MCP server listens on."))

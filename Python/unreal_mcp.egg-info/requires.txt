@@ -4,3 +4,9 @@ uvicorn
 fastapi
 pydantic>=2.6.1
 requests
+anthropic>=0.105.2
+openai>=2.41.0
+google-genai>=2.8.0
+httpx>=0.28.1
+keyring>=25.7.0
+cryptography>=48.0.0

@@ -84,6 +84,20 @@ uint32 FMCPServerRunnable::Run()
                             FString CommandType;
                             if (JsonObject->TryGetStringField(TEXT("type"), CommandType))
                             {
+                                // Hardened-bridge handshake: reject unauthenticated callers
+                                // (no-op when no token is configured, i.e. legacy stdio clients).
+                                FString ProvidedToken;
+                                JsonObject->TryGetStringField(TEXT("token"), ProvidedToken);
+                                if (!Bridge->IsBridgeTokenValid(ProvidedToken))
+                                {
+                                    UE_LOG(LogTemp, Warning, TEXT("MCPServerRunnable: rejected command with invalid bridge token"));
+                                    const FString Denied = TEXT("{\"status\":\"error\",\"error\":\"Unauthorized: invalid bridge token\"}");
+                                    FTCHARToUTF8 Utf8Denied(*Denied);
+                                    int32 DeniedSent = 0;
+                                    ClientSocket->Send(reinterpret_cast<const uint8*>(Utf8Denied.Get()), Utf8Denied.Length(), DeniedSent);
+                                    continue;
+                                }
+
                                 TSharedPtr<FJsonObject> ParamsObj;
                                 if (JsonObject->HasTypedField<EJson::Object>(TEXT("params")))
                                 {

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; script-src 'self';" />
+  <title>Unreal MCP Chat</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Boot / failure screen -->
+    <div id="boot" class="screen">
+      <div class="boot-inner">
+        <div class="spinner"></div>
+        <p id="boot-msg">Connecting to the chat engine…</p>
+        <button id="boot-retry" class="btn hidden">Retry</button>
+        <button id="boot-browser" class="btn ghost hidden">Open in browser</button>
+      </div>
+    </div>
+
+    <!-- Onboarding -->
+    <div id="onboarding" class="screen hidden">
+      <div class="onboarding-inner">
+        <h1>Choose your AI provider</h1>
+        <p class="muted">Your API key is stored locally and never leaves your machine.</p>
+        <div id="provider-cards" class="provider-cards"></div>
+        <div id="key-form" class="key-form hidden">
+          <label id="key-label">API key</label>
+          <input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your API key" />
+          <a id="key-link" class="muted-link" target="_blank" rel="noreferrer">Get a key →</a>
+          <div class="row">
+            <button id="key-test" class="btn primary">Test &amp; save</button>
+            <button id="key-cancel" class="btn ghost">Back</button>
+          </div>
+          <p id="key-status" class="key-status"></p>
+        </div>
+        <p class="privacy">Prompts and the editor context you reference are sent to your chosen provider.
+          Keys stay local (<span id="storage-mode">…</span>).</p>
+      </div>
+    </div>
+
+    <!-- Main chat -->
+    <div id="chat" class="screen hidden">
+      <header class="topbar">
+        <div class="brand">MCP Chat</div>
+        <div class="selectors">
+          <select id="provider-select" title="Provider"></select>
+          <select id="model-select" title="Model"></select>
+        </div>
+        <button id="settings-btn" class="icon-btn" title="Settings">⚙</button>
+      </header>
+
+      <div id="groups-bar" class="groups-bar"></div>
+
+      <main id="messages" class="messages"></main>
+
+      <div id="banner" class="banner hidden"></div>
+
+      <footer class="composer">
+        <div class="meter" id="meter"></div>
+        <div class="composer-row">
+          <textarea id="input" rows="1" placeholder="Ask the editor to do something…"></textarea>
+          <button id="send" class="btn primary">Send</button>
+          <button id="abort" class="btn danger hidden">Stop</button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Settings modal -->
+    <div id="settings" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>Settings</h2>
+          <button id="settings-close" class="icon-btn">✕</button>
+        </div>
+        <section>
+          <h3>API keys</h3>
+          <div id="keys-list"></div>
+        </section>
+        <section>
+          <h3>Safety</h3>
+          <label class="toggle">
+            <input type="checkbox" id="allow-destructive" />
+            Allow delete/remove actions without asking
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="allow-codeexec" />
+            Allow code-execution tools (console / Python / C++ generation)
+          </label>
+          <p class="warn" id="codeexec-warn">Code-execution tools can run arbitrary code on your machine.
+            Only enable if you trust the model and prompts.</p>
+        </section>
+        <section>
+          <h3>Storage</h3>
+          <p class="muted">Keys stored via: <strong id="storage-mode-2">…</strong></p>
+          <button id="remove-data" class="btn danger ghost">Remove my data</button>
+        </section>
+      </div>
+    </div>
+
+    <!-- Typed-acknowledge dialog for code-exec -->
+    <div id="ack" class="modal hidden">
+      <div class="modal-card small">
+        <h2>Enable code execution?</h2>
+        <p class="warn">This lets the AI run console commands, in-editor Python, and generate C++ —
+          arbitrary code on your computer. Type <strong>ENABLE</strong> to confirm.</p>
+        <input id="ack-input" type="text" placeholder="Type ENABLE" />
+        <div class="row">
+          <button id="ack-confirm" class="btn danger">Confirm</button>
+          <button id="ack-cancel" class="btn ghost">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

@@ -3,6 +3,10 @@
 #include "CoreMinimal.h"
 #include "Modules/ModuleManager.h"
 
+class FPythonHostManager;
+class FSpawnTabArgs;
+class SDockTab;
+
 class FUnrealMCPModule : public IModuleInterface
 {
 public:
@@ -19,4 +23,11 @@ public:
 	{
 		return FModuleManager::Get().IsModuleLoaded("UnrealMCP");
 	}
-}; 
+
+private:
+	void RegisterMenus();
+	TSharedRef<SDockTab> OnSpawnChatTab(const FSpawnTabArgs& Args);
+
+	/** Lifecycle owner of the bundled Python chat host process. */
+	TSharedPtr<FPythonHostManager> HostManager;
+};
