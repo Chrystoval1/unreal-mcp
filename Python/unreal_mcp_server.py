@@ -57,6 +57,36 @@ from tools.registry import register_all_tools
 register_all_tools(mcp)
 
 
+def _offload_sync_tools(server: FastMCP) -> None:
+    """Run sync tool functions on worker threads instead of the event loop.
+
+    FastMCP calls sync tool functions inline on the asyncio event loop; an
+    Unreal command can legitimately take minutes (compile, import, packaging
+    — see HEAVY_COMMAND_TIMEOUTS), which would freeze stdio pings and every
+    queued request for its whole duration. Tool functions never touch
+    FastMCP's per-request Context, so thread offload is safe; wire-level
+    serialization is guaranteed by UnrealConnection's internal lock.
+    """
+    import functools
+
+    import anyio.to_thread
+
+    for tool in server._tool_manager.list_tools():
+        if tool.is_async:
+            continue
+        fn = tool.fn
+
+        @functools.wraps(fn)
+        async def _wrapper(*args, _fn=fn, **kwargs):
+            return await anyio.to_thread.run_sync(functools.partial(_fn, *args, **kwargs))
+
+        tool.fn = _wrapper
+        tool.is_async = True
+
+
+_offload_sync_tools(mcp)
+
+
 @mcp.prompt()
 def info():
     """Information about available Unreal MCP tools and best practices."""

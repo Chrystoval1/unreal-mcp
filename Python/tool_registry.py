@@ -12,6 +12,7 @@ This isolates FastMCP-internal details (``_tool_manager``, ``call_tool``'s
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from typing import Any, Dict, List, Optional
@@ -86,7 +87,15 @@ class ToolRegistry:
         if name not in self._by_name:
             return {"success": False, "error": f"Unknown tool: {name}"}
         try:
-            result = await self._mcp.call_tool(name, arguments or {})
+            # FastMCP runs sync tool functions inline on the event loop; a
+            # blocking Unreal command would freeze SSE pings and /api/abort
+            # for its whole duration (up to minutes for heavy commands). Run
+            # the call on a worker thread with its own event loop so the host
+            # stays responsive. Tool functions never touch FastMCP's
+            # per-request Context, so a fresh loop per call is safe.
+            result = await asyncio.to_thread(
+                lambda: asyncio.run(self._mcp.call_tool(name, arguments or {}))
+            )
         except Exception as e:  # ToolError / validation / transport
             logger.warning(f"Tool '{name}' raised: {e}")
             return {"success": False, "error": str(e)}

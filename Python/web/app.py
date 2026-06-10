@@ -392,6 +392,12 @@ def create_app(
         ev = app.state.cancels.get(req.conversation_id)
         if ev is not None:
             ev.set()
+            # The orchestrator only sees the cancel event BETWEEN tool calls;
+            # also unblock a command currently waiting on the editor (it can
+            # hold the connection for minutes on heavy commands).
+            from tools.unreal_connection import abort_current_command
+
+            abort_current_command()
             return {"aborted": True}
         return {"aborted": False}
 

@@ -61,6 +61,12 @@ def register_gameplay_data_tools(mcp: FastMCP):
     ) -> Dict[str, Any]:
         """Add a row to a DataTable.
 
+        row_data keys must match the row struct's field names; for User
+        Defined Structs use the display names shown by get_struct_fields /
+        the 'columns' list of get_data_table_rows (internal 'Name_N_<guid>'
+        forms are also accepted). Unknown keys are rejected with the list of
+        valid fields instead of being silently ignored.
+
         Args:
             table_name: Name of the DataTable
             row_name: Name/key for the new row
@@ -82,11 +88,73 @@ def register_gameplay_data_tools(mcp: FastMCP):
             return error(f"Error adding data table row: {e}")
 
     @mcp.tool()
+    def update_data_table_row(
+        ctx: Context,
+        table_name: str,
+        row_name: str,
+        row_data: Dict[str, Any] = None,
+    ) -> Dict[str, Any]:
+        """Update fields of an existing DataTable row (partial update).
+
+        Only the fields present in row_data are changed. Keys follow the same
+        rules as add_data_table_row (display names, see get_data_table_rows
+        'columns').
+
+        Args:
+            table_name: Name of the DataTable
+            row_name: Name/key of the existing row
+            row_data: JSON object with the field values to change
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("update_data_table_row", {
+                "table_name": table_name,
+                "row_name": row_name,
+                "row_data": row_data or {},
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error updating data table row: {e}")
+
+    @mcp.tool()
+    def remove_data_table_row(
+        ctx: Context,
+        table_name: str,
+        row_name: str,
+    ) -> Dict[str, Any]:
+        """Remove a row from a DataTable.
+
+        Args:
+            table_name: Name of the DataTable
+            row_name: Name/key of the row to remove
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("remove_data_table_row", {
+                "table_name": table_name,
+                "row_name": row_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error removing data table row: {e}")
+
+    @mcp.tool()
     def get_data_table_rows(
         ctx: Context,
         table_name: str,
     ) -> Dict[str, Any]:
         """Get all rows from a DataTable.
+
+        The response includes 'columns' (the writable field names to use as
+        row_data keys) and per-row 'data' objects keyed by those names.
 
         Args:
             table_name: Name of the DataTable
@@ -245,22 +313,33 @@ def register_gameplay_data_tools(mcp: FastMCP):
         ctx: Context,
         name: str,
         folder: str = "/Game/",
+        variables: list = None,
     ) -> Dict[str, Any]:
         """Create a new User Defined Struct asset.
+
+        When 'variables' is given, the fields are created with those names
+        (replacing the editor's default 'MemberVar_0' bool member) and the
+        response lists each field's display and internal name.
 
         Args:
             name: Name of the struct
             folder: Content browser folder (default /Game/)
+            variables: Optional list of {"name": ..., "type": ...} fields;
+                type is one of bool/int/int64/float/double/string/name/text
         """
         try:
             unreal = _get_connection()
             if not unreal:
                 return CONNECTION_ERROR
 
-            response = unreal.send_command("create_struct", {
+            params: Dict[str, Any] = {
                 "name": name,
                 "folder": folder,
-            })
+            }
+            if variables:
+                params["variables"] = variables
+
+            response = unreal.send_command("create_struct", params)
             return unwrap(response)
 
         except Exception as e:
@@ -271,26 +350,98 @@ def register_gameplay_data_tools(mcp: FastMCP):
         ctx: Context,
         struct_path: str,
         variable_type: str,
+        variable_name: str = "",
     ) -> Dict[str, Any]:
         """Add a member variable to a User Defined Struct.
+
+        The response returns the final 'variable_name' (display name) and
+        'internal_name'; the display name is the key to use in DataTable
+        row_data. Omitting variable_name yields an auto-generated
+        'MemberVar_N' display name.
 
         Args:
             struct_path: Full asset path of the struct (e.g. /Game/MyStruct)
             variable_type: One of bool, int, int64, float, double, string, name, text
+            variable_name: Display name for the new field (recommended)
         """
         try:
             unreal = _get_connection()
             if not unreal:
                 return CONNECTION_ERROR
 
-            response = unreal.send_command("add_struct_variable", {
+            params: Dict[str, Any] = {
                 "struct_path": struct_path,
                 "variable_type": variable_type,
-            })
+            }
+            if variable_name:
+                params["variable_name"] = variable_name
+
+            response = unreal.send_command("add_struct_variable", params)
             return unwrap(response)
 
         except Exception as e:
             return error(f"Error adding struct variable: {e}")
+
+    @mcp.tool()
+    def rename_struct_field(
+        ctx: Context,
+        struct_path: str,
+        old_name: str,
+        new_name: str,
+    ) -> Dict[str, Any]:
+        """Rename a field of a User Defined Struct.
+
+        old_name accepts either the display name (e.g. 'Health') or the
+        internal 'Name_N_<32hex>' form. Renaming updates every dependent
+        asset (DataTables, blueprints) via the editor's structure change
+        propagation. The response's 'internal_name' is the new internal
+        property name.
+
+        Args:
+            struct_path: Full asset path of the struct (e.g. /Game/MyStruct)
+            old_name: Current field name (display or internal form)
+            new_name: New display name for the field
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("rename_struct_field", {
+                "struct_path": struct_path,
+                "old_name": old_name,
+                "new_name": new_name,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error renaming struct field: {e}")
+
+    @mcp.tool()
+    def get_struct_fields(
+        ctx: Context,
+        struct_path: str,
+    ) -> Dict[str, Any]:
+        """List the fields of a User Defined Struct.
+
+        Returns each field's display 'name' (the key to use in DataTable
+        row_data), 'internal_name' and 'type'.
+
+        Args:
+            struct_path: Full asset path of the struct (e.g. /Game/MyStruct)
+        """
+        try:
+            unreal = _get_connection()
+            if not unreal:
+                return CONNECTION_ERROR
+
+            response = unreal.send_command("get_struct_fields", {
+                "struct_path": struct_path,
+            })
+            return unwrap(response)
+
+        except Exception as e:
+            return error(f"Error getting struct fields: {e}")
 
     @mcp.tool()
     def create_enum(

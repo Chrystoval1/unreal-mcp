@@ -32,6 +32,10 @@ def register_blueprint_node_tools(mcp: FastMCP):
     ) -> Dict[str, Any]:
         """Add an event node to a Blueprint's event graph.
 
+        The response's node_id is a stable 32-hex-digit GUID; pass it back
+        verbatim to connect_blueprint_nodes / set_node_pin_value /
+        delete_blueprint_node.
+
         Args:
             blueprint_name: Name of the target Blueprint
             event_name: Name of the event (e.g. ReceiveBeginPlay, ReceiveTick)
@@ -125,13 +129,16 @@ def register_blueprint_node_tools(mcp: FastMCP):
         target_node_id: str,
         target_pin: str,
     ) -> Dict[str, Any]:
-        """Connect two nodes in a Blueprint's event graph.
+        """Connect two nodes in a Blueprint graph.
+
+        Both nodes are located by GUID across every graph of the blueprint
+        (event, function and macro graphs) and must live in the same graph.
 
         Args:
             blueprint_name: Name of the target Blueprint
-            source_node_id: ID of the source node
+            source_node_id: GUID of the source node, as returned by the add_* tools
             source_pin: Name of the output pin on the source node
-            target_node_id: ID of the target node
+            target_node_id: GUID of the target node, as returned by the add_* tools
             target_pin: Name of the input pin on the target node
         """
         try:
