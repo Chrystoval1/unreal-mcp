@@ -10,6 +10,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Misc/Paths.h"
 #include "HAL/PlatformProcess.h"
+#include "Async/Async.h"
 
 #if WITH_EDITOR
 #include "SWebBrowser.h"
@@ -75,27 +76,60 @@ void SUnrealMCPChatPanel::Construct(const FArguments& InArgs, TSharedPtr<FPython
 
 void SUnrealMCPChatPanel::OnLoadCompleted()
 {
+	// The native web view (WebKit on Mac, CEF elsewhere) can fire this delegate
+	// off the game thread; Slate access must be marshalled back or
+	// SetActiveWidgetIndex asserts.
+	TWeakPtr<SUnrealMCPChatPanel> WeakSelf = SharedThis(this);
+	auto Apply = [WeakSelf]()
+	{
+		TSharedPtr<SUnrealMCPChatPanel> Self = WeakSelf.Pin();
+		if (!Self.IsValid())
+		{
+			return;
+		}
 #if WITH_EDITOR
-	// Inject the per-session token as a JS global BEFORE the SPA fires its API
-	// calls (it polls window.__MCP_SESSION_TOKEN__). This is the reliable handshake
-	// path; it avoids BindUObject name-casing pitfalls.
-	if (Browser.IsValid() && !SessionToken.IsEmpty())
-	{
-		const FString Js = FString::Printf(TEXT("window.__MCP_SESSION_TOKEN__ = '%s';"), *SessionToken);
-		Browser->ExecuteJavascript(Js);
-	}
+		// Inject the per-session token as a JS global BEFORE the SPA fires its API
+		// calls (it polls window.__MCP_SESSION_TOKEN__). This is the reliable handshake
+		// path; it avoids BindUObject name-casing pitfalls.
+		if (Self->Browser.IsValid() && !Self->SessionToken.IsEmpty())
+		{
+			const FString Js = FString::Printf(TEXT("window.__MCP_SESSION_TOKEN__ = '%s';"), *Self->SessionToken);
+			Self->Browser->ExecuteJavascript(Js);
+		}
 #endif
-	if (Switcher.IsValid())
+		if (Self->Switcher.IsValid())
+		{
+			Self->Switcher->SetActiveWidgetIndex(IndexBrowser);
+		}
+	};
+	if (IsInGameThread())
 	{
-		Switcher->SetActiveWidgetIndex(IndexBrowser);
+		Apply();
+	}
+	else
+	{
+		AsyncTask(ENamedThreads::GameThread, MoveTemp(Apply));
 	}
 }
 
 void SUnrealMCPChatPanel::OnLoadError()
 {
-	if (Switcher.IsValid())
+	TWeakPtr<SUnrealMCPChatPanel> WeakSelf = SharedThis(this);
+	auto Apply = [WeakSelf]()
 	{
-		Switcher->SetActiveWidgetIndex(IndexFallback);
+		TSharedPtr<SUnrealMCPChatPanel> Self = WeakSelf.Pin();
+		if (Self.IsValid() && Self->Switcher.IsValid())
+		{
+			Self->Switcher->SetActiveWidgetIndex(IndexFallback);
+		}
+	};
+	if (IsInGameThread())
+	{
+		Apply();
+	}
+	else
+	{
+		AsyncTask(ENamedThreads::GameThread, MoveTemp(Apply));
 	}
 }
 

@@ -15,6 +15,8 @@
 #include "LandscapeInfo.h"
 #include "LandscapeEdit.h"                 // FHeightmapAccessor / FAlphamapAccessor
 #include "LandscapeLayerInfoObject.h"      // ULandscapeLayerInfoObject
+#include "LandscapeEditLayer.h"            // ULandscapeEditLayerBase::GetGuid (UE5.7 edit-layer API)
+#include "UnrealMCPCompat.h"               // UE_MCP_VERSION_AT_LEAST
 #include "Materials/MaterialInterface.h"
 
 // Foliage
@@ -168,6 +170,40 @@ namespace
         }
         return nullptr;
     }
+
+    // ---- UE version shims for the edit-layer API -------------------------------
+    // UE5.6 deprecated the public ALandscape::bCanHaveLayersContent field in favour
+    // of the CanHaveLayersContent()/ToggleCanHaveLayersContent() accessors, and
+    // UE5.7 moved FLandscapeLayer's GUID onto the owning ULandscapeEditLayerBase.
+    bool MCP_CanHaveLayersContent(const ALandscape* Landscape)
+    {
+#if UE_MCP_VERSION_AT_LEAST(5, 6)
+        return Landscape->CanHaveLayersContent();
+#else
+        return Landscape->bCanHaveLayersContent;
+#endif
+    }
+
+    void MCP_EnableLayersContent(ALandscape* Landscape)
+    {
+#if UE_MCP_VERSION_AT_LEAST(5, 6)
+        if (!Landscape->CanHaveLayersContent())
+        {
+            Landscape->ToggleCanHaveLayersContent();
+        }
+#else
+        Landscape->bCanHaveLayersContent = true;
+#endif
+    }
+
+    FGuid MCP_GetLayerGuid(const FLandscapeLayer& Layer)
+    {
+#if UE_MCP_VERSION_AT_LEAST(5, 7)
+        return Layer.EditLayer ? Layer.EditLayer->GetGuid() : FGuid();
+#else
+        return Layer.Guid;
+#endif
+    }
 }
 
 FUnrealMCPWorldCommands::FUnrealMCPWorldCommands()
@@ -307,7 +343,7 @@ TSharedPtr<FJsonObject> FUnrealMCPWorldCommands::HandleCreateLandscape(const TSh
         return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to spawn ALandscape actor"));
     }
 
-    Landscape->bCanHaveLayersContent = true;
+    MCP_EnableLayersContent(Landscape);
 
     // Optional landscape material.
     FString MaterialPath;
@@ -514,12 +550,12 @@ TSharedPtr<FJsonObject> FUnrealMCPWorldCommands::HandleSculptLandscape(const TSh
     ALandscape* OwningLandscape = ResolveOwningLandscape(Proxy);
     bool bUsedEditLayer = false;
 
-    if (OwningLandscape && OwningLandscape->bCanHaveLayersContent)
+    if (OwningLandscape && MCP_CanHaveLayersContent(OwningLandscape))
     {
         TArrayView<const FLandscapeLayer> Layers = OwningLandscape->GetLayers();
         if (Layers.Num() > 0)
         {
-            const FGuid LayerGuid = Layers[0].Guid;
+            const FGuid LayerGuid = MCP_GetLayerGuid(Layers[0]);
             FScopedSetLandscapeEditingLayer Scope(OwningLandscape, LayerGuid, [OwningLandscape]()
             {
                 OwningLandscape->RequestLayersContentUpdate(ELandscapeLayerUpdateMode::Update_Heightmap_All);
@@ -646,17 +682,17 @@ TSharedPtr<FJsonObject> FUnrealMCPWorldCommands::HandlePaintLandscapeLayer(const
     ALandscape* OwningLandscape = ResolveOwningLandscape(Proxy);
     bool bUsedEditLayer = false;
 
-    if (OwningLandscape && OwningLandscape->bCanHaveLayersContent)
+    if (OwningLandscape && MCP_CanHaveLayersContent(OwningLandscape))
     {
         TArrayView<const FLandscapeLayer> Layers = OwningLandscape->GetLayers();
         if (Layers.Num() > 0)
         {
-            const FGuid LayerGuid = Layers[0].Guid;
+            const FGuid LayerGuid = MCP_GetLayerGuid(Layers[0]);
             FScopedSetLandscapeEditingLayer Scope(OwningLandscape, LayerGuid, [OwningLandscape]()
             {
                 OwningLandscape->RequestLayersContentUpdate(ELandscapeLayerUpdateMode::Update_Weightmap_All);
             });
-            FAlphamapAccessor<false, false> Accessor(LandscapeInfo, LayerInfo);
+            TAlphamapAccessor<false> Accessor(LandscapeInfo, LayerInfo);
             Accessor.SetData(MinX, MinY, MaxX, MaxY, WeightData.GetData(), ELandscapeLayerPaintingRestriction::None);
             Accessor.Flush();
             bUsedEditLayer = true;
@@ -665,7 +701,7 @@ TSharedPtr<FJsonObject> FUnrealMCPWorldCommands::HandlePaintLandscapeLayer(const
 
     if (!bUsedEditLayer)
     {
-        FAlphamapAccessor<false, false> Accessor(LandscapeInfo, LayerInfo);
+        TAlphamapAccessor<false> Accessor(LandscapeInfo, LayerInfo);
         Accessor.SetData(MinX, MinY, MaxX, MaxY, WeightData.GetData(), ELandscapeLayerPaintingRestriction::None);
         Accessor.Flush();
     }

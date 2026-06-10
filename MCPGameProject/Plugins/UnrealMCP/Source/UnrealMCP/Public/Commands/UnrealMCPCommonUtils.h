@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Json.h"
+#include "EdGraph/EdGraphPin.h" // FEdGraphPinType
 
 // Forward declarations
 class AActor;
@@ -83,4 +84,18 @@ public:
      * classes (appends _C) and native /Script paths.
      */
     static UClass* ResolveClassFromPath(const FString& Path);
+
+    /**
+     * Resolve a user-supplied type string to a Blueprint pin type.
+     * Supports:
+     *   - primitives: bool, int, int64, float/double, byte, string, name, text
+     *   - common structs: Vector, Rotator, Transform, Color/LinearColor, Vector2D
+     *   - any struct by name or asset path (e.g. "S_InventoryItem" or "/Game/Blueprints/S_InventoryItem")
+     *   - enums by name
+     *   - object/class references by class name or path (e.g. "object:StaticMesh", "class:Actor")
+     *   - array containers via a trailing "[]" (e.g. "int[]", "/Game/.../S_Item[]")
+     * Returns a pin type with PinCategory == NAME_None when the type cannot be
+     * resolved — callers MUST treat that as an error, never fall back silently.
+     */
+    static FEdGraphPinType ResolvePinType(const FString& TypeString);
 };

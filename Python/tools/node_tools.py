@@ -32,10 +32,6 @@ def register_blueprint_node_tools(mcp: FastMCP):
     ) -> Dict[str, Any]:
         """Add an event node to a Blueprint's event graph.
 
-        The response's node_id is a stable 32-hex-digit GUID; pass it back
-        verbatim to connect_blueprint_nodes / set_node_pin_value /
-        delete_blueprint_node.
-
         Args:
             blueprint_name: Name of the target Blueprint
             event_name: Name of the event (e.g. ReceiveBeginPlay, ReceiveTick)
@@ -93,28 +89,36 @@ def register_blueprint_node_tools(mcp: FastMCP):
         function_name: str,
         params: Dict[str, Any] = None,
         node_position: List[int] = None,
+        graph_name: str = "",
     ) -> Dict[str, Any]:
-        """Add a function call node to a Blueprint's event graph.
+        """Add a function call node to a Blueprint graph.
 
         Args:
             blueprint_name: Name of the target Blueprint
-            target: Target object for the function (component name or self)
+            target: Target for the function: a component name, "self", or a
+                library class name (e.g. "KismetStringLibrary", "GameplayStatics")
+                for static functions
             function_name: Name of the function to call
             params: Optional parameters to set on the function node
             node_position: Optional [X, Y] position in the graph
+            graph_name: Optional graph to add the node to (e.g. a custom function
+                name like "AddItem"). Defaults to the EventGraph.
         """
         try:
             unreal = _get_connection()
             if not unreal:
                 return CONNECTION_ERROR
 
-            response = unreal.send_command("add_blueprint_function_node", {
+            payload = {
                 "blueprint_name": blueprint_name,
                 "target": target,
                 "function_name": function_name,
                 "params": params or {},
                 "node_position": node_position or [0, 0],
-            })
+            }
+            if graph_name:
+                payload["graph_name"] = graph_name
+            response = unreal.send_command("add_blueprint_function_node", payload)
             return unwrap(response)
 
         except Exception as e:
@@ -128,31 +132,35 @@ def register_blueprint_node_tools(mcp: FastMCP):
         source_pin: str,
         target_node_id: str,
         target_pin: str,
+        graph_name: str = "",
     ) -> Dict[str, Any]:
-        """Connect two nodes in a Blueprint graph.
-
-        Both nodes are located by GUID across every graph of the blueprint
-        (event, function and macro graphs) and must live in the same graph.
+        """Connect two nodes in any Blueprint graph (event graph or function graphs).
 
         Args:
             blueprint_name: Name of the target Blueprint
-            source_node_id: GUID of the source node, as returned by the add_* tools
+            source_node_id: Node GUID or node object name (e.g. "K2Node_VariableSet_0").
+                Node object names repeat across graphs (every function has its own
+                "K2Node_FunctionEntry_0") — pass graph_name to disambiguate, or use GUIDs.
             source_pin: Name of the output pin on the source node
-            target_node_id: GUID of the target node, as returned by the add_* tools
+            target_node_id: Node GUID or node object name
             target_pin: Name of the input pin on the target node
+            graph_name: Optional graph to scope the node lookup (e.g. "AddItem")
         """
         try:
             unreal = _get_connection()
             if not unreal:
                 return CONNECTION_ERROR
 
-            response = unreal.send_command("connect_blueprint_nodes", {
+            payload = {
                 "blueprint_name": blueprint_name,
                 "source_node_id": source_node_id,
                 "source_pin": source_pin,
                 "target_node_id": target_node_id,
                 "target_pin": target_pin,
-            })
+            }
+            if graph_name:
+                payload["graph_name"] = graph_name
+            response = unreal.send_command("connect_blueprint_nodes", payload)
             return unwrap(response)
 
         except Exception as e:
@@ -171,7 +179,13 @@ def register_blueprint_node_tools(mcp: FastMCP):
         Args:
             blueprint_name: Name of the target Blueprint
             variable_name: Name of the variable
-            variable_type: Type (Boolean, Integer, Float, Vector, String, etc.)
+            variable_type: Type. Supports primitives (Boolean, Integer, Int64,
+                Float, Byte, String, Name, Text), common structs (Vector,
+                Vector2D, Rotator, Transform, Color), any struct or enum by name
+                or asset path (e.g. "S_InventoryItem" or
+                "/Game/Blueprints/S_InventoryItem"), object/class refs
+                ("object:StaticMesh", "class:Actor"), and ARRAYS via a trailing
+                "[]" (e.g. "int[]", "/Game/Blueprints/S_InventoryItem[]").
             is_exposed: Whether to expose the variable to the editor
         """
         try:
@@ -273,25 +287,34 @@ def register_blueprint_node_tools(mcp: FastMCP):
         ctx: Context,
         blueprint_name: str,
         node_type: str = None,
-        event_type: str = None,
+        event_name: str = None,
+        graph_name: str = None,
     ) -> Dict[str, Any]:
-        """Find nodes in a Blueprint's event graph.
+        """List nodes in a Blueprint's graphs. All filters optional.
+
+        Returns entries with node_id (GUID), node_name, class, graph and title —
+        use these ids with connect_blueprint_nodes / set_node_pin_value.
 
         Args:
             blueprint_name: Name of the target Blueprint
-            node_type: Optional type of node to find (Event, Function, Variable, etc.)
-            event_type: Optional specific event type to find (BeginPlay, Tick, etc.)
+            node_type: Optional node class filter, substring match
+                (e.g. "Event", "FunctionEntry", "FunctionResult", "VariableSet", "CallFunction")
+            event_name: Optional exact event name filter (e.g. "ReceiveBeginPlay")
+            graph_name: Optional graph to search (default: all graphs)
         """
         try:
             unreal = _get_connection()
             if not unreal:
                 return CONNECTION_ERROR
 
-            response = unreal.send_command("find_blueprint_nodes", {
-                "blueprint_name": blueprint_name,
-                "node_type": node_type,
-                "event_type": event_type,
-            })
+            payload: Dict[str, Any] = {"blueprint_name": blueprint_name}
+            if node_type:
+                payload["node_type"] = node_type
+            if event_name:
+                payload["event_name"] = event_name
+            if graph_name:
+                payload["graph_name"] = graph_name
+            response = unreal.send_command("find_blueprint_nodes", payload)
             return unwrap(response)
 
         except Exception as e:
@@ -333,7 +356,7 @@ def register_blueprint_node_tools(mcp: FastMCP):
         blueprint_name: str,
         node_id: str,
         pin_name: str,
-        value: str,
+        value: Any,
     ) -> Dict[str, Any]:
         """Set a default/literal value on a node pin.
 
@@ -341,13 +364,17 @@ def register_blueprint_node_tools(mcp: FastMCP):
             blueprint_name: Name of the target Blueprint
             node_id: ID of the node
             pin_name: Name of the pin to set the value on
-            value: Default value as a string
+            value: Default value (string, number or bool)
         """
         try:
             unreal = _get_connection()
             if not unreal:
                 return CONNECTION_ERROR
 
+            if isinstance(value, bool):
+                value = "true" if value else "false"
+            elif not isinstance(value, str):
+                value = str(value)
             response = unreal.send_command("set_node_pin_value", {
                 "blueprint_name": blueprint_name,
                 "node_id": node_id,
@@ -400,6 +427,8 @@ def register_blueprint_node_tools(mcp: FastMCP):
         graph_name: str = "EventGraph",
         node_position: List[int] = None,
         variable_name: str = "",
+        struct_type: str = "",
+        target_class: str = "",
     ) -> Dict[str, Any]:
         """Add a generic node to a Blueprint graph by type name.
 
@@ -414,9 +443,17 @@ def register_blueprint_node_tools(mcp: FastMCP):
                 Utility: PrintString, SpawnActor, DestroyActor,
                     SetTimerByFunctionName, GetAllActorsOfClass
                 Variables: VariableGet, VariableSet (requires variable_name)
-            graph_name: Target graph name (default EventGraph)
+                Structs: MakeStruct, BreakStruct (requires struct_type — use
+                    these for custom structs, NOT add_blueprint_function_node)
+                Misc: MakeArray, Select, Cast (requires target_class),
+                    SwitchInt, SwitchString, SwitchName
+            graph_name: Target graph name (default EventGraph; pass a function
+                name like "AddItem" to build inside that function)
             node_position: Optional [X, Y] position in the graph
             variable_name: Required for VariableGet/VariableSet node types
+            struct_type: Required for MakeStruct/BreakStruct — struct name or
+                asset path (e.g. "S_InventoryItem" or "/Game/Blueprints/S_InventoryItem")
+            target_class: Required for Cast — class name or path
         """
         try:
             unreal = _get_connection()
@@ -431,6 +468,10 @@ def register_blueprint_node_tools(mcp: FastMCP):
             }
             if variable_name:
                 params["variable_name"] = variable_name
+            if struct_type:
+                params["struct_type"] = struct_type
+            if target_class:
+                params["target_class"] = target_class
 
             response = unreal.send_command("add_blueprint_generic_node", params)
             return unwrap(response)

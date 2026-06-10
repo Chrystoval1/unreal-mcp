@@ -11,6 +11,7 @@ stdout is the MCP protocol channel. Logging goes to a file only.
 """
 
 import logging
+import os
 import re
 from typing import List, Pattern
 
@@ -63,6 +64,10 @@ def configure_logging(
     logger_name: str = "UnrealMCP",
 ) -> logging.Logger:
     """Configure file-only, secret-scrubbing logging. Idempotent."""
+    # Anchor relative log paths next to this module: the host is launched by the
+    # editor with an arbitrary CWD (e.g. Engine/Binaries), not the plugin dir.
+    if not os.path.isabs(log_file):
+        log_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), log_file)
     fmt = "%(asctime)s - %(name)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s"
     formatter = logging.Formatter(fmt)
     scrub_filter = SecretScrubFilter()

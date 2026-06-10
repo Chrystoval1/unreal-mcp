@@ -19,6 +19,7 @@ from providers.base import (
     ErrorEvent,
     Provider,
     StreamEvent,
+    TextDelta,
     ToolCall,
     ToolResult,
     TurnComplete,
@@ -72,7 +73,6 @@ class DoneEvent(StreamEvent):
     input_tokens: int = 0
     output_tokens: int = 0
     turns: int = 0
-    detail: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -81,19 +81,16 @@ class DoneEvent(StreamEvent):
             "input_tokens": self.input_tokens,
             "output_tokens": self.output_tokens,
             "turns": self.turns,
-            "detail": self.detail,
         }
 
 
 @dataclass
 class OrchestratorConfig:
-    max_turns: int = 40
-    max_total_tokens: int = 200_000
-    # Consecutive identical tool calls (same name AND same arguments)
-    # tolerated before the run is stopped. Calls with different arguments
-    # never trip this, so building a large blueprint node-by-node with the
-    # same tool is unaffected.
-    max_same_tool_repeats: int = 6
+    # Safety caps for one response. None/0 = unlimited (default: no guards;
+    # the user aborts via the UI if the model runs away).
+    max_turns: Optional[int] = None
+    max_total_tokens: Optional[int] = None
+    max_same_tool_repeats: Optional[int] = None
 
 
 class ChatOrchestrator:
@@ -117,14 +114,19 @@ class ChatOrchestrator:
         cancel = cancel or asyncio.Event()
         total_in = 0
         total_out = 0
-        last_call_key: Optional[str] = None
-        repeat_count = 0
+        repeats: Dict[str, int] = {}
+        any_text_emitted = False
 
-        for turn in range(1, self.config.max_turns + 1):
+        turn = 0
+        while True:
+            turn += 1
+            if self.config.max_turns and turn > self.config.max_turns:
+                break
             specs = self.registry.list_specs()
             tools = active_tools(specs, loaded_groups)
 
             turn_complete: Optional[TurnComplete] = None
+            first_text_of_turn = True
             try:
                 async for ev in provider.stream_turn(
                     model=model,
@@ -136,6 +138,14 @@ class ChatOrchestrator:
                     if isinstance(ev, TurnComplete):
                         turn_complete = ev
                     else:
+                        # The UI renders one bubble per response: separate each
+                        # turn's text with a paragraph break so consecutive turns
+                        # don't run together into a single wall of text.
+                        if isinstance(ev, TextDelta) and first_text_of_turn:
+                            first_text_of_turn = False
+                            if any_text_emitted:
+                                yield TextDelta(text="\n\n")
+                            any_text_emitted = True
                         yield ev
                         if isinstance(ev, ErrorEvent):
                             yield DoneEvent("error", total_in, total_out, turn)
@@ -198,47 +208,47 @@ class ChatOrchestrator:
                 if call.name == "load_tool_group" and not result.is_error:
                     yield GroupsLoadedEvent(sorted(loaded_groups))
 
-                try:
-                    args_key = json.dumps(call.arguments or {}, sort_keys=True, default=str)
-                except Exception:
-                    args_key = str(call.arguments)
-                call_key = f"{call.name}:{args_key}"
-                if call_key == last_call_key:
-                    repeat_count += 1
-                else:
-                    last_call_key = call_key
-                    repeat_count = 1
-                if repeat_count > self.config.max_same_tool_repeats:
-                    logger.warning(
-                        "Loop guard tripped: '%s' called %d times in a row with identical arguments",
-                        call.name, repeat_count,
+                # Loop guard: only identical invocations (same tool AND same
+                # arguments) count as repeats. Graph wiring legitimately calls
+                # the same tool dozens of times with different arguments.
+                if not self.config.max_same_tool_repeats:
+                    continue
+                repeat_key = f"{call.name}:{json.dumps(call.arguments or {}, sort_keys=True, default=str)}"
+                repeats[repeat_key] = repeats.get(repeat_key, 0) + 1
+                if repeats[repeat_key] > self.config.max_same_tool_repeats:
+                    logger.warning("Loop guard tripped on tool '%s' (identical call repeated)", call.name)
+                    yield ErrorEvent(
+                        message=(
+                            f"Stopped: tool '{call.name}' was called more than "
+                            f"{self.config.max_same_tool_repeats} times with identical "
+                            "arguments (loop guard). Send a new message to continue."
+                        )
                     )
-                    yield DoneEvent(
-                        "loop_guard", total_in, total_out, turn,
-                        detail=(
-                            f"Stopped: '{call.name}' was called {repeat_count} times in a row "
-                            f"with identical arguments. Send a new message to continue."
-                        ),
-                    )
+                    yield DoneEvent("loop_guard", total_in, total_out, turn)
                     return
 
-            if total_in + total_out >= self.config.max_total_tokens:
-                yield DoneEvent(
-                    "budget", total_in, total_out, turn,
-                    detail=(
-                        f"Stopped: token budget of {self.config.max_total_tokens} reached. "
-                        f"Send a new message to continue."
-                    ),
+            if self.config.max_total_tokens and total_in + total_out >= self.config.max_total_tokens:
+                logger.warning(
+                    "Token budget reached (%d in + %d out >= %d)",
+                    total_in, total_out, self.config.max_total_tokens,
                 )
+                yield ErrorEvent(
+                    message=(
+                        "Stopped: token budget for this response was reached. "
+                        "Send a new message to continue."
+                    )
+                )
+                yield DoneEvent("budget", total_in, total_out, turn)
                 return
 
-        yield DoneEvent(
-            "max_turns", total_in, total_out, self.config.max_turns,
-            detail=(
-                f"Stopped: reached the {self.config.max_turns}-turn cap for one response. "
-                f"Send a new message to continue where it left off."
-            ),
+        logger.warning("Max turns reached (%d)", self.config.max_turns)
+        yield ErrorEvent(
+            message=(
+                f"Stopped: maximum of {self.config.max_turns} turns reached for this "
+                "response. Send a new message to continue."
+            )
         )
+        yield DoneEvent("max_turns", total_in, total_out, self.config.max_turns)
 
     # ------------------------------------------------------------------ #
 

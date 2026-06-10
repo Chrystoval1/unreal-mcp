@@ -1,5 +1,6 @@
 #include "Commands/UnrealMCPProjectCommands.h"
 #include "Commands/UnrealMCPCommonUtils.h"
+#include "Misc/StringOutputDevice.h"        // FStringOutputDevice (no longer included transitively in UE5.7)
 #include "GameFramework/InputSettings.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"

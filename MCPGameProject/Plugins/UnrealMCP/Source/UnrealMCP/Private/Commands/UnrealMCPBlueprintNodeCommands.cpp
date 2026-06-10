@@ -49,7 +49,8 @@ DEFINE_LOG_CATEGORY_STATIC(LogUnrealMCP, Log, All);
 // format FGuid::Parse understands (digits, hyphens, braces). All-zero ids are
 // rejected: nodes saved before guids were assigned all share the zero guid,
 // so matching them would pick an arbitrary node.
-static UEdGraphNode* FindNodeByGuidInBlueprint(UBlueprint* Blueprint, const FString& NodeId, UEdGraph*& OutGraph)
+static UEdGraphNode* FindNodeByGuidInBlueprint(UBlueprint* Blueprint, const FString& NodeId, UEdGraph*& OutGraph,
+                                               const FString& GraphScope = FString())
 {
     OutGraph = nullptr;
 
@@ -65,7 +66,7 @@ static UEdGraphNode* FindNodeByGuidInBlueprint(UBlueprint* Blueprint, const FStr
 
     for (UEdGraph* Graph : AllGraphs)
     {
-        if (!Graph)
+        if (!Graph || (!GraphScope.IsEmpty() && Graph->GetName() != GraphScope))
         {
             continue;
         }
@@ -75,9 +76,11 @@ static UEdGraphNode* FindNodeByGuidInBlueprint(UBlueprint* Blueprint, const FStr
             {
                 continue;
             }
+            // Non-GUID ids also match the node's object name (as reported by
+            // analyze_blueprint_graph, e.g. "K2Node_VariableSet_0").
             const bool bMatches = bParsed
                 ? (Node->NodeGuid == RequestedGuid)
-                : (Node->NodeGuid.ToString() == NodeId);
+                : (Node->NodeGuid.ToString() == NodeId || Node->GetName() == NodeId);
             if (bMatches)
             {
                 OutGraph = Graph;
@@ -255,25 +258,59 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintNodeCommands::HandleConnectBlueprintN
         return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Blueprint not found: %s"), *BlueprintName));
     }
 
+    // Optional: scope the lookup to one graph. Node object names (unlike GUIDs)
+    // are only unique within a graph — e.g. every function graph has its own
+    // "K2Node_FunctionEntry_0" — so pass graph_name when connecting by name.
+    FString GraphScope;
+    Params->TryGetStringField(TEXT("graph_name"), GraphScope);
+
+    // Builds a "node_name (guid) [graph]" listing so a failed lookup tells the
+    // model what it can actually connect.
+    auto DescribeAvailableNodes = [&Blueprint, &GraphScope]() -> FString
+    {
+        TArray<UEdGraph*> AllGraphs;
+        Blueprint->GetAllGraphs(AllGraphs);
+        TArray<FString> Entries;
+        for (UEdGraph* Graph : AllGraphs)
+        {
+            if (!Graph || (!GraphScope.IsEmpty() && Graph->GetName() != GraphScope))
+            {
+                continue;
+            }
+            for (UEdGraphNode* Node : Graph->Nodes)
+            {
+                if (Node && Entries.Num() < 40)
+                {
+                    Entries.Add(FString::Printf(TEXT("%s (%s) [%s]"),
+                        *Node->GetName(), *Node->NodeGuid.ToString(), *Graph->GetName()));
+                }
+            }
+        }
+        return FString::Join(Entries, TEXT(", "));
+    };
+
     // Find the nodes anywhere in the blueprint (event, function or macro graphs)
     UEdGraph* SourceGraph = nullptr;
     UEdGraph* TargetGraph = nullptr;
-    UEdGraphNode* SourceNode = FindNodeByGuidInBlueprint(Blueprint, SourceNodeId, SourceGraph);
+    UEdGraphNode* SourceNode = FindNodeByGuidInBlueprint(Blueprint, SourceNodeId, SourceGraph, GraphScope);
     if (!SourceNode)
     {
-        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Source node not found: %s"), *SourceNodeId));
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(
+            TEXT("Source node not found: %s. Available nodes: %s"), *SourceNodeId, *DescribeAvailableNodes()));
     }
 
-    UEdGraphNode* TargetNode = FindNodeByGuidInBlueprint(Blueprint, TargetNodeId, TargetGraph);
+    UEdGraphNode* TargetNode = FindNodeByGuidInBlueprint(Blueprint, TargetNodeId, TargetGraph, GraphScope);
     if (!TargetNode)
     {
-        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Target node not found: %s"), *TargetNodeId));
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(
+            TEXT("Target node not found: %s. Available nodes: %s"), *TargetNodeId, *DescribeAvailableNodes()));
     }
 
     if (SourceGraph != TargetGraph)
     {
         return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(
-            TEXT("Source and target nodes are in different graphs ('%s' vs '%s')"),
+            TEXT("Source and target nodes are in different graphs ('%s' vs '%s'). ")
+            TEXT("Node object names repeat across graphs — pass 'graph_name' to scope the lookup, or use GUIDs."),
             *SourceGraph->GetName(), *TargetGraph->GetName()));
     }
 
@@ -446,11 +483,34 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintNodeCommands::HandleAddBlueprintFunct
         return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Blueprint not found: %s"), *BlueprintName));
     }
 
-    // Get the event graph
-    UEdGraph* EventGraph = FUnrealMCPCommonUtils::FindOrCreateEventGraph(Blueprint);
-    if (!EventGraph)
+    // Target graph: the event graph by default, or any named graph (function,
+    // macro, ...) when 'graph_name' is provided.
+    UEdGraph* EventGraph = nullptr;
+    FString GraphName;
+    if (Params->TryGetStringField(TEXT("graph_name"), GraphName) && !GraphName.IsEmpty())
     {
-        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to get event graph"));
+        TArray<UEdGraph*> AllGraphs;
+        Blueprint->GetAllGraphs(AllGraphs);
+        for (UEdGraph* Graph : AllGraphs)
+        {
+            if (Graph && Graph->GetName() == GraphName)
+            {
+                EventGraph = Graph;
+                break;
+            }
+        }
+        if (!EventGraph)
+        {
+            return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Graph not found: %s"), *GraphName));
+        }
+    }
+    else
+    {
+        EventGraph = FUnrealMCPCommonUtils::FindOrCreateEventGraph(Blueprint);
+        if (!EventGraph)
+        {
+            return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to get event graph"));
+        }
     }
 
     // Find the function
@@ -853,38 +913,21 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintNodeCommands::HandleAddBlueprintVaria
         return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Blueprint not found: %s"), *BlueprintName));
     }
 
-    // Create variable based on type
-    FEdGraphPinType PinType;
-    
-    // Set up pin type based on variable_type string
-    if (VariableType == TEXT("Boolean"))
-    {
-        PinType.PinCategory = UEdGraphSchema_K2::PC_Boolean;
-    }
-    else if (VariableType == TEXT("Integer") || VariableType == TEXT("Int"))
-    {
-        PinType.PinCategory = UEdGraphSchema_K2::PC_Int;
-    }
-    else if (VariableType == TEXT("Float"))
-    {
-        PinType.PinCategory = UEdGraphSchema_K2::PC_Float;
-    }
-    else if (VariableType == TEXT("String"))
-    {
-        PinType.PinCategory = UEdGraphSchema_K2::PC_String;
-    }
-    else if (VariableType == TEXT("Vector"))
-    {
-        PinType.PinCategory = UEdGraphSchema_K2::PC_Struct;
-        PinType.PinSubCategoryObject = TBaseStructure<FVector>::Get();
-    }
-    else
+    // Resolve the type — supports primitives, custom structs/enums by name or
+    // asset path, object refs, and "[]" array containers (e.g. "int[]",
+    // "/Game/Blueprints/S_InventoryItem[]").
+    FEdGraphPinType PinType = FUnrealMCPCommonUtils::ResolvePinType(VariableType);
+    if (PinType.PinCategory.IsNone())
     {
         return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Unsupported variable type: %s"), *VariableType));
     }
 
     // Create the variable
-    FBlueprintEditorUtils::AddMemberVariable(Blueprint, FName(*VariableName), PinType);
+    if (!FBlueprintEditorUtils::AddMemberVariable(Blueprint, FName(*VariableName), PinType))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Failed to add variable '%s' (name may already be in use)"), *VariableName));
+    }
 
     // Set variable properties
     FBPVariableDescription* NewVar = nullptr;
@@ -1020,11 +1063,11 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintNodeCommands::HandleFindBlueprintNode
         return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'blueprint_name' parameter"));
     }
 
-    FString NodeType;
-    if (!Params->TryGetStringField(TEXT("node_type"), NodeType))
-    {
-        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'node_type' parameter"));
-    }
+    // All filters are optional: no filter lists every node in the blueprint.
+    FString NodeType, EventName, GraphName;
+    Params->TryGetStringField(TEXT("node_type"), NodeType);
+    Params->TryGetStringField(TEXT("event_name"), EventName);
+    Params->TryGetStringField(TEXT("graph_name"), GraphName);
 
     // Find the blueprint
     UBlueprint* Blueprint = FUnrealMCPCommonUtils::FindBlueprint(BlueprintName);
@@ -1033,41 +1076,50 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintNodeCommands::HandleFindBlueprintNode
         return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Blueprint not found: %s"), *BlueprintName));
     }
 
-    // Get the event graph
-    UEdGraph* EventGraph = FUnrealMCPCommonUtils::FindOrCreateEventGraph(Blueprint);
-    if (!EventGraph)
-    {
-        return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to get event graph"));
-    }
+    TArray<UEdGraph*> AllGraphs;
+    Blueprint->GetAllGraphs(AllGraphs);
 
-    // Create a JSON array for the node GUIDs
-    TArray<TSharedPtr<FJsonValue>> NodeGuidArray;
-    
-    // Filter nodes by the exact requested type
-    if (NodeType == TEXT("Event"))
+    TArray<TSharedPtr<FJsonValue>> NodeArray;
+    for (UEdGraph* Graph : AllGraphs)
     {
-        FString EventName;
-        if (!Params->TryGetStringField(TEXT("event_name"), EventName))
+        if (!Graph || (!GraphName.IsEmpty() && Graph->GetName() != GraphName))
         {
-            return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Missing 'event_name' parameter for Event node search"));
+            continue;
         }
-        
-        // Look for nodes with exact event name (e.g., ReceiveBeginPlay)
-        for (UEdGraphNode* Node : EventGraph->Nodes)
+        for (UEdGraphNode* Node : Graph->Nodes)
         {
-            UK2Node_Event* EventNode = Cast<UK2Node_Event>(Node);
-            if (EventNode && EventNode->EventReference.GetMemberName() == FName(*EventName))
+            if (!Node)
             {
-                UE_LOG(LogTemp, Display, TEXT("Found event node with name %s: %s"), *EventName, *EventNode->NodeGuid.ToString());
-                NodeGuidArray.Add(MakeShared<FJsonValueString>(EventNode->NodeGuid.ToString()));
+                continue;
             }
+            // node_type matches against the node class name, e.g. "Event",
+            // "FunctionEntry", "FunctionResult", "VariableSet", "CallFunction".
+            if (!NodeType.IsEmpty() && !Node->GetClass()->GetName().Contains(NodeType))
+            {
+                continue;
+            }
+            if (!EventName.IsEmpty())
+            {
+                UK2Node_Event* EventNode = Cast<UK2Node_Event>(Node);
+                if (!EventNode || EventNode->EventReference.GetMemberName() != FName(*EventName))
+                {
+                    continue;
+                }
+            }
+            TSharedPtr<FJsonObject> Entry = MakeShared<FJsonObject>();
+            Entry->SetStringField(TEXT("node_id"), Node->NodeGuid.ToString());
+            Entry->SetStringField(TEXT("node_name"), Node->GetName());
+            Entry->SetStringField(TEXT("class"), Node->GetClass()->GetName());
+            Entry->SetStringField(TEXT("graph"), Graph->GetName());
+            Entry->SetStringField(TEXT("title"), Node->GetNodeTitle(ENodeTitleType::ListView).ToString());
+            NodeArray.Add(MakeShared<FJsonValueObject>(Entry));
         }
     }
-    // Add other node types as needed (InputAction, etc.)
-    
-    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
-    ResultObj->SetArrayField(TEXT("node_guids"), NodeGuidArray);
 
+    TSharedPtr<FJsonObject> ResultObj = MakeShared<FJsonObject>();
+    ResultObj->SetBoolField(TEXT("success"), true);
+    ResultObj->SetArrayField(TEXT("nodes"), NodeArray);
+    ResultObj->SetNumberField(TEXT("count"), NodeArray.Num());
     return ResultObj;
 }
 
@@ -1660,6 +1712,15 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintNodeCommands::HandleAddBlueprintGener
         if (!StructType)
         {
             StructType = FindObject<UScriptStruct>(nullptr, *StructPath);
+        }
+        if (!StructType)
+        {
+            // Asset/short paths ("/Game/X/S_Item") and bare names ("S_Item").
+            StructType = Cast<UScriptStruct>(FUnrealMCPCommonUtils::ResolveObjectFromPath(StructPath));
+        }
+        if (!StructType && !StructPath.StartsWith(TEXT("/")))
+        {
+            StructType = FindFirstObject<UScriptStruct>(*StructPath, EFindFirstObjectOptions::None);
         }
         if (!StructType)
         {

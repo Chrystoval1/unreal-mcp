@@ -2007,49 +2007,14 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleGetBlueprintFunctionD
 // Phase 1: Blueprint function lifecycle
 // =====================================================================
 
+// Shared resolver — supports primitives, custom structs/enums by name or path,
+// object/class refs and "[]" array containers. Returns PinCategory == NAME_None
+// for unknown types: callers must surface an error, never coerce silently
+// (the old silent fall-back-to-String here caused tools to report success while
+// leaving variables typed as String).
 static FEdGraphPinType ResolvePinTypeFromString(const FString& TypeStr)
 {
-    FEdGraphPinType PinType;
-    if (TypeStr == TEXT("Boolean") || TypeStr == TEXT("bool"))
-        PinType.PinCategory = UEdGraphSchema_K2::PC_Boolean;
-    else if (TypeStr == TEXT("Integer") || TypeStr == TEXT("int") || TypeStr == TEXT("Int"))
-        PinType.PinCategory = UEdGraphSchema_K2::PC_Int;
-    else if (TypeStr == TEXT("Float") || TypeStr == TEXT("float") || TypeStr == TEXT("Double") || TypeStr == TEXT("double"))
-    {
-        PinType.PinCategory = UEdGraphSchema_K2::PC_Real;
-        PinType.PinSubCategory = UEdGraphSchema_K2::PC_Double;
-    }
-    else if (TypeStr == TEXT("String") || TypeStr == TEXT("FString"))
-        PinType.PinCategory = UEdGraphSchema_K2::PC_String;
-    else if (TypeStr == TEXT("Vector") || TypeStr == TEXT("FVector"))
-    {
-        PinType.PinCategory = UEdGraphSchema_K2::PC_Struct;
-        PinType.PinSubCategoryObject = TBaseStructure<FVector>::Get();
-    }
-    else if (TypeStr == TEXT("Rotator") || TypeStr == TEXT("FRotator"))
-    {
-        PinType.PinCategory = UEdGraphSchema_K2::PC_Struct;
-        PinType.PinSubCategoryObject = TBaseStructure<FRotator>::Get();
-    }
-    else if (TypeStr == TEXT("Transform") || TypeStr == TEXT("FTransform"))
-    {
-        PinType.PinCategory = UEdGraphSchema_K2::PC_Struct;
-        PinType.PinSubCategoryObject = TBaseStructure<FTransform>::Get();
-    }
-    else if (TypeStr == TEXT("Name") || TypeStr == TEXT("FName"))
-        PinType.PinCategory = UEdGraphSchema_K2::PC_Name;
-    else if (TypeStr == TEXT("Text") || TypeStr == TEXT("FText"))
-        PinType.PinCategory = UEdGraphSchema_K2::PC_Text;
-    else if (TypeStr == TEXT("Byte"))
-        PinType.PinCategory = UEdGraphSchema_K2::PC_Byte;
-    else if (TypeStr == TEXT("Object"))
-    {
-        PinType.PinCategory = UEdGraphSchema_K2::PC_Object;
-        PinType.PinSubCategoryObject = UObject::StaticClass();
-    }
-    else
-        PinType.PinCategory = UEdGraphSchema_K2::PC_String;
-    return PinType;
+    return FUnrealMCPCommonUtils::ResolvePinType(TypeStr);
 }
 
 TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleCreateBlueprintFunction(const TSharedPtr<FJsonObject>& Params)
@@ -2102,12 +2067,13 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleCreateBlueprintFuncti
             if (ParamName.IsEmpty() || ParamType.IsEmpty()) continue;
 
             FEdGraphPinType PinType = ResolvePinTypeFromString(ParamType);
+            if (PinType.PinCategory.IsNone()) continue;
 
             for (UEdGraphNode* Node : FunctionGraph->Nodes)
             {
                 if (Node->GetClass()->GetName().Contains(TEXT("FunctionEntry")))
                 {
-                    Node->CreatePin(EGPD_Output, PinType.PinCategory, FName(*ParamName));
+                    Node->CreatePin(EGPD_Output, PinType, FName(*ParamName));
                     break;
                 }
             }
@@ -2129,12 +2095,13 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleCreateBlueprintFuncti
             if (ParamName.IsEmpty() || ParamType.IsEmpty()) continue;
 
             FEdGraphPinType PinType = ResolvePinTypeFromString(ParamType);
+            if (PinType.PinCategory.IsNone()) continue;
 
             for (UEdGraphNode* Node : FunctionGraph->Nodes)
             {
                 if (Node->GetClass()->GetName().Contains(TEXT("FunctionResult")))
                 {
-                    Node->CreatePin(EGPD_Input, PinType.PinCategory, FName(*ParamName));
+                    Node->CreatePin(EGPD_Input, PinType, FName(*ParamName));
                     break;
                 }
             }
@@ -2411,6 +2378,10 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleAddFunctionParameter(
     }
 
     FEdGraphPinType PinType = ResolvePinTypeFromString(ParamType);
+    if (PinType.PinCategory.IsNone())
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(FString::Printf(TEXT("Unknown type: %s"), *ParamType));
+    }
 
     bool bIsOutput = DirectionStr.Equals(TEXT("output"), ESearchCase::IgnoreCase) ||
                      DirectionStr.Equals(TEXT("out"), ESearchCase::IgnoreCase);
@@ -2434,7 +2405,7 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleAddFunctionParameter(
     }
 
     EEdGraphPinDirection PinDir = bIsOutput ? EGPD_Input : EGPD_Output;
-    TargetNode->CreatePin(PinDir, PinType.PinCategory, FName(*ParamName));
+    TargetNode->CreatePin(PinDir, PinType, FName(*ParamName));
     TargetNode->GetGraph()->NotifyGraphChanged();
     FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(Blueprint);
 
@@ -2704,7 +2675,30 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleSetBlueprintVariableD
     FString BlueprintName, VariableName, DefaultValue;
     Params->TryGetStringField(TEXT("blueprint_name"), BlueprintName);
     Params->TryGetStringField(TEXT("variable_name"), VariableName);
-    Params->TryGetStringField(TEXT("default_value"), DefaultValue);
+    // Accept any JSON scalar for default_value (number/bool/string) — clients
+    // naturally send 20 rather than "20" for int variables.
+    if (const TSharedPtr<FJsonValue> RawDefault = Params->TryGetField(TEXT("default_value")))
+    {
+        if (!RawDefault->TryGetString(DefaultValue))
+        {
+            switch (RawDefault->Type)
+            {
+            case EJson::Number:
+            {
+                const double Num = RawDefault->AsNumber();
+                DefaultValue = (FMath::FloorToDouble(Num) == Num)
+                    ? FString::Printf(TEXT("%lld"), static_cast<int64>(Num))
+                    : FString::SanitizeFloat(Num);
+                break;
+            }
+            case EJson::Boolean:
+                DefaultValue = RawDefault->AsBool() ? TEXT("true") : TEXT("false");
+                break;
+            default:
+                break;
+            }
+        }
+    }
 
     if (BlueprintName.IsEmpty() || VariableName.IsEmpty())
     {
@@ -2793,22 +2787,42 @@ TSharedPtr<FJsonObject> FUnrealMCPBlueprintCommands::HandleCreateEventDispatcher
         }
     }
 
+    const FName DispatcherFName(*DispatcherName);
+
+    // A dispatcher is a member variable of multicast-delegate type backed by a
+    // delegate signature graph. Without the member variable, compiling never
+    // generates the FMulticastDelegateProperty and Broadcast/Bind nodes can't
+    // resolve the dispatcher. (Mirrors FBlueprintEditor::AddNewDelegate.)
+    FEdGraphPinType DelegateType;
+    DelegateType.PinCategory = UEdGraphSchema_K2::PC_MCDelegate;
+    if (!FBlueprintEditorUtils::AddMemberVariable(Blueprint, DispatcherFName, DelegateType))
+    {
+        return FUnrealMCPCommonUtils::CreateErrorResponse(
+            FString::Printf(TEXT("Failed to add dispatcher variable '%s' (name may already be in use)"), *DispatcherName));
+    }
+
     UEdGraph* NewGraph = FBlueprintEditorUtils::CreateNewGraph(
         Blueprint,
-        FName(*DispatcherName),
+        DispatcherFName,
         UEdGraph::StaticClass(),
         UEdGraphSchema_K2::StaticClass()
     );
 
     if (!NewGraph)
     {
+        FBlueprintEditorUtils::RemoveMemberVariable(Blueprint, DispatcherFName);
         return FUnrealMCPCommonUtils::CreateErrorResponse(TEXT("Failed to create dispatcher graph"));
     }
 
-    FBlueprintEditorUtils::AddFunctionGraph<UClass>(Blueprint, NewGraph, false, nullptr);
+    NewGraph->bEditable = false;
+
+    const UEdGraphSchema_K2* K2Schema = GetDefault<UEdGraphSchema_K2>();
+    K2Schema->CreateDefaultNodesForGraph(*NewGraph);
+    K2Schema->CreateFunctionGraphTerminators(*NewGraph, (UClass*)nullptr);
+    K2Schema->AddExtraFunctionFlags(NewGraph, (FUNC_BlueprintCallable | FUNC_BlueprintEvent | FUNC_Public));
+    K2Schema->MarkFunctionEntryAsEditable(NewGraph, true);
+
     Blueprint->DelegateSignatureGraphs.Add(NewGraph);
-    // Function graphs list was populated by AddFunctionGraph — remove to keep it as dispatcher only
-    Blueprint->FunctionGraphs.Remove(NewGraph);
 
     FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(Blueprint);
 

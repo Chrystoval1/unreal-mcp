@@ -1123,3 +1123,150 @@ bool FUnrealMCPCommonUtils::SetObjectProperty(UObject* Object, const FString& Pr
     void* PropertyAddr = Property->ContainerPtrToValuePtr<void>(Object);
     return SetPropertyValueFromJson(Property, PropertyAddr, Value, Object, OutErrorMessage);
 } 
+FEdGraphPinType FUnrealMCPCommonUtils::ResolvePinType(const FString& TypeString)
+{
+    FEdGraphPinType PinType;
+    PinType.PinCategory = NAME_None;
+
+    FString TypeStr = TypeString.TrimStartAndEnd();
+    if (TypeStr.IsEmpty())
+    {
+        return PinType;
+    }
+
+    // Container: trailing "[]" or an "array:" prefix marks an array of the inner type.
+    bool bIsArray = false;
+    if (TypeStr.EndsWith(TEXT("[]")))
+    {
+        bIsArray = true;
+        TypeStr = TypeStr.LeftChop(2).TrimStartAndEnd();
+    }
+    else if (TypeStr.StartsWith(TEXT("array:"), ESearchCase::IgnoreCase))
+    {
+        bIsArray = true;
+        TypeStr = TypeStr.RightChop(6).TrimStartAndEnd();
+    }
+
+    const FString Lower = TypeStr.ToLower();
+
+    if (Lower == TEXT("bool") || Lower == TEXT("boolean"))
+    {
+        PinType.PinCategory = UEdGraphSchema_K2::PC_Boolean;
+    }
+    else if (Lower == TEXT("int") || Lower == TEXT("integer") || Lower == TEXT("int32"))
+    {
+        PinType.PinCategory = UEdGraphSchema_K2::PC_Int;
+    }
+    else if (Lower == TEXT("int64"))
+    {
+        PinType.PinCategory = UEdGraphSchema_K2::PC_Int64;
+    }
+    else if (Lower == TEXT("float") || Lower == TEXT("double") || Lower == TEXT("real"))
+    {
+        PinType.PinCategory = UEdGraphSchema_K2::PC_Real;
+        PinType.PinSubCategory = UEdGraphSchema_K2::PC_Double;
+    }
+    else if (Lower == TEXT("byte") || Lower == TEXT("uint8"))
+    {
+        PinType.PinCategory = UEdGraphSchema_K2::PC_Byte;
+    }
+    else if (Lower == TEXT("string") || Lower == TEXT("fstring"))
+    {
+        PinType.PinCategory = UEdGraphSchema_K2::PC_String;
+    }
+    else if (Lower == TEXT("name") || Lower == TEXT("fname"))
+    {
+        PinType.PinCategory = UEdGraphSchema_K2::PC_Name;
+    }
+    else if (Lower == TEXT("text") || Lower == TEXT("ftext"))
+    {
+        PinType.PinCategory = UEdGraphSchema_K2::PC_Text;
+    }
+    else if (Lower == TEXT("vector") || Lower == TEXT("fvector"))
+    {
+        PinType.PinCategory = UEdGraphSchema_K2::PC_Struct;
+        PinType.PinSubCategoryObject = TBaseStructure<FVector>::Get();
+    }
+    else if (Lower == TEXT("vector2d") || Lower == TEXT("fvector2d"))
+    {
+        PinType.PinCategory = UEdGraphSchema_K2::PC_Struct;
+        PinType.PinSubCategoryObject = TBaseStructure<FVector2D>::Get();
+    }
+    else if (Lower == TEXT("rotator") || Lower == TEXT("frotator"))
+    {
+        PinType.PinCategory = UEdGraphSchema_K2::PC_Struct;
+        PinType.PinSubCategoryObject = TBaseStructure<FRotator>::Get();
+    }
+    else if (Lower == TEXT("transform") || Lower == TEXT("ftransform"))
+    {
+        PinType.PinCategory = UEdGraphSchema_K2::PC_Struct;
+        PinType.PinSubCategoryObject = TBaseStructure<FTransform>::Get();
+    }
+    else if (Lower == TEXT("color") || Lower == TEXT("linearcolor") || Lower == TEXT("flinearcolor"))
+    {
+        PinType.PinCategory = UEdGraphSchema_K2::PC_Struct;
+        PinType.PinSubCategoryObject = TBaseStructure<FLinearColor>::Get();
+    }
+    else if (TypeStr.StartsWith(TEXT("class:"), ESearchCase::IgnoreCase))
+    {
+        if (UClass* Class = ResolveClassFromPath(TypeStr.RightChop(6).TrimStartAndEnd()))
+        {
+            PinType.PinCategory = UEdGraphSchema_K2::PC_Class;
+            PinType.PinSubCategoryObject = Class;
+        }
+    }
+    else if (TypeStr.StartsWith(TEXT("object:"), ESearchCase::IgnoreCase))
+    {
+        if (UClass* Class = ResolveClassFromPath(TypeStr.RightChop(7).TrimStartAndEnd()))
+        {
+            PinType.PinCategory = UEdGraphSchema_K2::PC_Object;
+            PinType.PinSubCategoryObject = Class;
+        }
+    }
+    else
+    {
+        // Struct (user-defined or native), enum, then object class — by path or name.
+        UScriptStruct* Struct = nullptr;
+        UEnum* Enum = nullptr;
+        if (TypeStr.StartsWith(TEXT("/")))
+        {
+            UObject* Loaded = ResolveObjectFromPath(TypeStr);
+            Struct = Cast<UScriptStruct>(Loaded);
+            Enum = Cast<UEnum>(Loaded);
+        }
+        else
+        {
+            Struct = FindFirstObject<UScriptStruct>(*TypeStr, EFindFirstObjectOptions::None);
+            if (!Struct && TypeStr.StartsWith(TEXT("F")))
+            {
+                Struct = FindFirstObject<UScriptStruct>(*TypeStr.RightChop(1), EFindFirstObjectOptions::None);
+            }
+            if (!Struct)
+            {
+                Enum = FindFirstObject<UEnum>(*TypeStr, EFindFirstObjectOptions::None);
+            }
+        }
+
+        if (Struct)
+        {
+            PinType.PinCategory = UEdGraphSchema_K2::PC_Struct;
+            PinType.PinSubCategoryObject = Struct;
+        }
+        else if (Enum)
+        {
+            PinType.PinCategory = UEdGraphSchema_K2::PC_Byte;
+            PinType.PinSubCategoryObject = Enum;
+        }
+        else if (UClass* Class = ResolveClassFromPath(TypeStr))
+        {
+            PinType.PinCategory = UEdGraphSchema_K2::PC_Object;
+            PinType.PinSubCategoryObject = Class;
+        }
+    }
+
+    if (!PinType.PinCategory.IsNone() && bIsArray)
+    {
+        PinType.ContainerType = EPinContainerType::Array;
+    }
+    return PinType;
+}

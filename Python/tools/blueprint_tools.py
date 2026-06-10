@@ -956,7 +956,14 @@ def register_blueprint_tools(mcp: FastMCP):
         Args:
             blueprint_name: Name of the target Blueprint
             variable_name: Name of the variable to change
-            new_type: New type (Boolean, Integer, Float, String, Vector, Rotator, Transform, Name, Text, Object, Byte)
+            new_type: New type. Supports primitives (Boolean, Integer, Int64,
+                Float, Byte, String, Name, Text), common structs (Vector,
+                Vector2D, Rotator, Transform, Color), any struct or enum by name
+                or asset path (e.g. "S_InventoryItem" or
+                "/Game/Blueprints/S_InventoryItem"), object/class refs
+                ("object:StaticMesh", "class:Actor"), and ARRAYS via a trailing
+                "[]" (e.g. "int[]", "/Game/Blueprints/S_InventoryItem[]").
+                Unknown types now return an error instead of silently becoming String.
         """
         try:
             unreal = _get_connection()
@@ -1038,7 +1045,7 @@ def register_blueprint_tools(mcp: FastMCP):
         ctx: Context,
         blueprint_name: str,
         variable_name: str,
-        default_value: str,
+        default_value: Any,
     ) -> Dict[str, Any]:
         """Set the default value of a Blueprint variable on the class default object.
 
@@ -1048,8 +1055,9 @@ def register_blueprint_tools(mcp: FastMCP):
         Args:
             blueprint_name: Name of the target Blueprint
             variable_name: Name of the variable to set
-            default_value: String-encoded default value (e.g. "42", "true",
-                "(X=1,Y=2,Z=3)", or a full object path for object refs)
+            default_value: Default value — a number/bool, or a string-encoded
+                value (e.g. "42", "true", "(X=1,Y=2,Z=3)", or a full object
+                path for object refs)
         """
         try:
             unreal = _get_connection()
@@ -1073,6 +1081,10 @@ def register_blueprint_tools(mcp: FastMCP):
         dispatcher_name: str,
     ) -> Dict[str, Any]:
         """Create a new event dispatcher (multicast delegate) on a Blueprint.
+
+        Creates both the delegate member variable and its signature graph.
+        Compile the Blueprint afterwards before adding Broadcast/Bind nodes with
+        add_dispatcher_node (the delegate property only exists after a compile).
 
         Args:
             blueprint_name: Name of the target Blueprint
